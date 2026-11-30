@@ -362,7 +362,9 @@ const Model = (() => {
   }
 
   function migrate(input) {
-    const db = copy(input), issues = envelope(db);
+    const db = copy(input);
+    if (db.version < 45 && !Array.isArray(db.badgeChangeLogs)) db.badgeChangeLogs = [];
+    const issues = envelope(db);
     if (issues.length) throw new Error(issues.slice(0,5).join('；'));
     if (db.version === VERSION) return db;
     db.searchHints ||= [];
