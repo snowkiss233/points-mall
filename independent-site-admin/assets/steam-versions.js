@@ -119,7 +119,16 @@ const PlatformVersions = (() => {
       const before=bindings(old),after=bindings(draft);
       if(JSON.stringify(before)!==JSON.stringify(after))db.audit.unshift({time:new Date().toISOString(),action:'平台版本关联变更明细',operator:'演示运营',versionId:draft.uid,before:Model.copy(before),after:Model.copy(after)});
     }
-    return baseFromForm(db,k,draft);
+    const saved=baseFromForm(db,k,draft);
+    if(k==='products'){
+      const before=old?.refs?.['角标标签']||'',after=saved.refs?.['角标标签']||'';
+      if(before!==after){
+        const version=Model.get(db,'versions',saved.refs?.['版本']||''),binding=version&&bindings(version).find(item=>!item.invalidatedAt),badgeId=after||before,badge=Model.get(db,'dictItems',badgeId);
+        db.badgeChangeLogs||=[];
+        db.badgeChangeLogs.unshift({uid:Model.uid('badge-log'),'变更时间':new Date().toISOString(),'商品ID':saved['商品ID']||saved.uid,'商品名称':saved['商品名称']||'','游戏版本':version?.['版本名称']||'—','角标':badge?.value||'—','变更动作':after?'新增':'移除','变更来源':'人工','变更原因':'后台手动维护','操作人/任务':draft['操作人']||'演示运营','变更前':before?(Model.get(db,'dictItems',before)?.value||'原角标'):'无角标','变更后':after?(badge?.value||'新角标'):'无角标','平台':binding?(Model.get(db,'platforms',binding.platformId)?.['平台名称']||binding.platformCode):'—','平台购买项类型':binding?.targetType||'—','平台购买项ID':binding?.targetId||'—',refs:{}});
+      }
+    }
+    return saved;
   };
   return {adapters,key,game,code,platform,bindings,binding,status,platformOptions,choices,bindingError,makeBinding,replaceBinding,resolve,normalize};
 })();

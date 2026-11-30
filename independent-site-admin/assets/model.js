@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 44;
+  const VERSION = 45;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -222,7 +222,7 @@ const Model = (() => {
   function validate(db) {
     const errors = envelope(db);
     if (errors.length) return errors;
-    const primary = {products:'商品名称',activationRegions:'激活地区',games:'游戏名称',tags:'标签',platforms:'平台名称',channels:'渠道名称',users:'用户UID',blacklist:'手机号',orders:'订单编号',refunds:'退款编号',suppliers:'供货商',sources:'商品名称',apiSources:'商品名称',batches:'ID',stock:'CDKEY',categories:'分类名称',subcategories:'分类名称',versions:'版本名称',promotions:'活动名称',payInfo:'支付通道名称',articles:'文章标题',recommend:'栏目名称',searchPlaceholder:'底纹文案',admins:'账号',roles:'角色名称',permissions:'权限名称',dict:'字典名称',dictItems:'value'};
+    const primary = {products:'商品名称',badgeChangeLogs:'商品名称',activationRegions:'激活地区',games:'游戏名称',tags:'标签',platforms:'平台名称',channels:'渠道名称',users:'用户UID',blacklist:'手机号',orders:'订单编号',refunds:'退款编号',suppliers:'供货商',sources:'商品名称',apiSources:'商品名称',batches:'ID',stock:'CDKEY',categories:'分类名称',subcategories:'分类名称',versions:'版本名称',promotions:'活动名称',payInfo:'支付通道名称',articles:'文章标题',recommend:'栏目名称',searchPlaceholder:'底纹文案',admins:'账号',roles:'角色名称',permissions:'权限名称',dict:'字典名称',dictItems:'value'};
     const fail = (key,row,message) => errors.push(`${SCHEMA[key]?.name || key} ${row.uid}：${message}`);
     for (const [key, schema] of Object.entries(SCHEMA)) for (const row of db[key] || []) {
       if (primary[key] && !text(row[primary[key]])) fail(key,row,`缺少有效的${primary[key]}`);
@@ -563,6 +563,24 @@ const Model = (() => {
       const products=[...(db.products||[]),...(db.trash||[]).filter(item=>item.key==='products').map(item=>item.row)];
       for(const product of products)product['货源卡密类型']=product['账号类型']==='账号'?(accountFields.includes(product['货源卡密类型'])?product['货源卡密类型']:'卡号、卡密'):'';
       db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'商品账号类型更名为履约方式；货源卡密类型更名为履约展示字段，并按账号履约迁移展示字段'});
+    }
+    if(db.version<45){
+      db.badgeChangeLogs ||= [];
+      if(!db.badgeChangeLogs.length){
+        const samples=[
+          {uid:'badge-log-demo-1','变更时间':'2026-11-30 15:20:00','商品ID':'DEMO1003','商品名称':'黑神话：悟空 标准版','游戏版本':'标准版','角标':'史低','变更动作':'新增','变更来源':'系统自动','变更原因':'Steam 中国区当前售价达到监控以来最低价','操作人/任务':'史低角标巡检任务','变更前':'无角标','变更后':'史低','平台':'Steam','平台购买项类型':'Package','平台购买项ID':'演示 Package ID',refs:{}},
+          {uid:'badge-log-demo-2','变更时间':'2026-11-30 14:10:00','商品ID':'DEMO1004','商品名称':'黑神话：悟空 豪华版','游戏版本':'豪华版','角标':'史低','变更动作':'移除','变更来源':'系统自动','变更原因':'Steam 当前售价已高于监控记录最低价','操作人/任务':'史低角标巡检任务','变更前':'史低','变更后':'无角标','平台':'Steam','平台购买项类型':'Bundle','平台购买项ID':'演示 Bundle ID',refs:{}},
+          {uid:'badge-log-demo-3','变更时间':'2026-11-29 18:05:00','商品ID':'DEMO1005','商品名称':'绝地求生 G-COIN','游戏版本':'标准版','角标':'推荐','变更动作':'新增','变更来源':'人工','变更原因':'后台手动维护','操作人/任务':'演示运营','变更前':'无角标','变更后':'推荐','平台':'—','平台购买项类型':'—','平台购买项ID':'—',refs:{}},
+          {uid:'badge-log-demo-4','变更时间':'2026-11-28 11:32:00','商品ID':'DEMO1006','商品名称':'城市：天际线','游戏版本':'标准版','角标':'特惠','变更动作':'移除','变更来源':'人工','变更原因':'后台手动维护','操作人/任务':'演示运营','变更前':'特惠','变更后':'无角标','平台':'—','平台购买项类型':'—','平台购买项ID':'—',refs:{}}
+        ];
+        db.badgeChangeLogs.push(...samples);
+      }
+      const parent=db.permissions?.find(row=>row['权限名称']==='商品管理'&&row['菜单类型']==='一级菜单');
+      let permission=db.permissions?.find(row=>row['权限名称']==='商品角标变更日志'&&row['菜单类型']==='子菜单');
+      if(parent&&!permission){permission={uid:'perm-badgeChangeLogs','权限名称':SCHEMA.badgeChangeLogs.name,'菜单类型':'子菜单','父级菜单':'商品管理','组件':'badgeChangeLogs','路径':ROUTES.badgeChangeLogs,'状态':'启用','创建时间':new Date().toISOString(),refs:{'父级菜单':parent.uid}};db.permissions.push(permission);}
+      const admin=db.roles?.find(row=>row['角色名称']==='管理员');
+      if(admin&&permission){db.rolePermissions[admin.uid]||=[];if(!db.rolePermissions[admin.uid].includes(permission.uid))db.rolePermissions[admin.uid].push(permission.uid);}
+      db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'商品管理新增只读商品角标变更日志菜单；记录人工及系统变更来源、前后状态和平台购买项信息'});
     }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};
