@@ -19,7 +19,7 @@
     select.value=preserve&&old?(found?old.targetType+'/'+old.targetId:KEEP):'';
     const validGameId=Boolean(a?.gameId(S.game(db,version))&&/^[1-9]\d*$/.test(a.gameId(S.game(db,version))));
     select.disabled=!pid||!a?.enabled||(!state.platformChoices.length&&!keep);
-    select.dataset.emptyHint=!pid?'请先选择平台':!a?.enabled?'该平台暂未开放':!validGameId?'游戏类别未绑定有效的 Steam App ID':!state.platformChoices.length?'暂无该游戏的购买项数据';
+    select.dataset.emptyHint=!pid?'请先选择平台':!a?.enabled?'该平台暂未开放':!validGameId?'游戏类别未绑定有效的 Steam App ID':!state.platformChoices.length?'暂无该游戏的购买项数据':'';
     form.querySelector('[data-platform-help]').textContent=!pid?'选择平台后，系统会根据所属游戏的 Steam App ID 加载购买项。':!a?.enabled?'该平台暂未开放。':!validGameId?'所属游戏未配置有效的 Steam App ID，暂不能加载版本。':!state.platformChoices.length?'暂无可选购买项；可先保存版本，稍后再关联。':'请选择与商城版本权益一致的购买项；选择后与版本一起保存。';
     window.SelectControls?.refresh?.(select);choiceDetails(fid);
   }

@@ -3,17 +3,17 @@ const PlatformVersions = (() => {
   const baseRefresh=Model.refresh,baseValidate=Model.validate,baseFromForm=Model.fromForm,basePrepare=Model.prepare;
   const adapters={
     steam:{name:'Steam',enabled:true,region:'CN',gameId:g=>String(g?.steamId||'').trim(),
-      candidates:g=>STEAM_VERSION_SAMPLES.find(x=>x.appid===String(g?.steamId||'').trim())?.items||[],
+      candidates:g=>{const items=STEAM_VERSION_SAMPLES.find(x=>x.appid===String(g?.steamId||'').trim())?.items||[],prices={'package/367653':'¥89.40','bundle/32470':'¥164.50','package/847489':'¥268.00','package/1053452':'¥328.00'};return items.map(item=>({...item,currentPrice:prices[item.type+'/'+item.id]||''}));},
       url:b=>`https://store.steampowered.com/${b.targetType==='package'?'sub':'bundle'}/${b.targetId}/`,
       error:(g,item)=>!/^[1-9]\d*$/.test(String(g?.steamId||'').trim())?'请先配置游戏的 Steam ID。':!item||!['package','bundle'].includes(item.type)?'请选择有效的 Steam 版本。':item.recurring?'订阅购买项不在本期范围。':!item.appids.includes(Number(g.steamId))?'该购买项未包含当前游戏本体。':'',
-      toBinding:(g,item)=>({externalGameId:String(g.steamId).trim(),targetType:item.type,targetId:item.id,targetName:item.name,details:{appids:Model.copy(item.appids),content:Model.copy(item.content||[]),recurring:Boolean(item.recurring),mustPurchaseTogether:item.mustPurchaseTogether},source:'IStoreBrowseService/GetItems/v1'}),
+      toBinding:(g,item)=>({externalGameId:String(g.steamId).trim(),targetType:item.type,targetId:item.id,targetName:item.name,details:{appids:Model.copy(item.appids),content:Model.copy(item.content||[]),recurring:Boolean(item.recurring),mustPurchaseTogether:item.mustPurchaseTogether,currentPrice:item.currentPrice||'',historyLowPrice:item.historyLowPrice||''},source:'IStoreBrowseService/GetItems/v1'}),
       valid:b=>['package','bundle'].includes(b.targetType)&&/^[1-9]\d*$/.test(b.targetId)&&/^[1-9]\d*$/.test(b.externalGameId)&&Array.isArray(b.details?.appids)&&b.details.appids.includes(Number(b.externalGameId))},
     ps:{name:'PS',enabled:false},xbox:{name:'Xbox',enabled:false}
   };
   const aliases={steam:'steam',ps:'ps',playstation:'ps',xbox:'xbox'};
-  SCHEMA.versions.columns=['版本名称','关联平台','平台版本','关联状态','排序','状态'];
+  SCHEMA.versions.columns=['版本名称','关联平台','平台版本','关联状态','平台当前售价','平台史低价','排序','状态'];
   SCHEMA.versions.actions=['编辑','启禁','删除'];
-  SCHEMA.versions.desc='新增、编辑版本时先选平台，再选择平台版本类型并手动输入版本 ID 查询核验。本期支持 Steam。';
+  SCHEMA.versions.desc='选择平台后，按游戏类别的平台 ID 加载购买项；列表展示平台当前售价与史低价，未关联或暂无价格时显示“—/待获取”。本期支持 Steam。';
   const key=item=>item.type+'/'+item.id;
   const game=(db,v)=>Model.get(db,'games',v.parentId);
   function code(db,p){
@@ -81,6 +81,8 @@ const PlatformVersions = (() => {
       v['关联平台']=list.map(b=>Model.get(db,'platforms',b.platformId)?.['平台名称']||b.platformCode).join(' / ');
       v['平台版本']=list.map(b=>`${b.targetName}（${b.targetType} ${b.targetId}）`).join(' / ');
       v['关联状态']=list.length?list.map(b=>status(db,v,b)).filter((x,i,a)=>a.indexOf(x)===i).join(' / '):'未关联';
+      v['平台当前售价']=list.map(b=>{const item=adapters[b.platformCode]?.candidates?.(game(db,v))?.find(x=>x.type===b.targetType&&x.id===b.targetId);return `${Model.get(db,'platforms',b.platformId)?.['平台名称']||b.platformCode} ${item?.currentPrice||'待获取'}`;}).join(' / ')||'—';
+      v['平台史低价']=list.map(b=>`${Model.get(db,'platforms',b.platformId)?.['平台名称']||b.platformCode} ${b.details?.historyLowPrice||'待获取'}`).join(' / ')||'—';
       delete v['Steam版本'];delete v['Steam购买项'];delete v['Steam关联状态'];
     }
     return result;
