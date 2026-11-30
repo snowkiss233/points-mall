@@ -3,7 +3,7 @@ const PlatformVersions = (() => {
   const baseRefresh=Model.refresh,baseValidate=Model.validate,baseFromForm=Model.fromForm,basePrepare=Model.prepare;
   const adapters={
     steam:{name:'Steam',enabled:true,region:'CN',gameId:g=>String(g?.steamId||'').trim(),
-      candidates:g=>{const items=STEAM_VERSION_SAMPLES.find(x=>x.appid===String(g?.steamId||'').trim())?.items||[],prices={'package/367653':'¥89.40','bundle/32470':'¥164.50','package/847489':'¥268.00','package/1053452':'¥328.00'};return items.map(item=>({...item,currentPrice:prices[item.type+'/'+item.id]||''}));},
+      candidates:g=>{const appid=String(g?.steamId||'').trim(),items=[...(STEAM_VERSION_SAMPLES.find(x=>x.appid===appid)?.items||[])];if(appid==='750920')items.push({type:'package',id:'1484926',name:'Shadow of the Tomb Raider: Definitive Edition',appids:[750920],content:[{id:750920,name:'Shadow of the Tomb Raider: Definitive Edition',type:0}],mustPurchaseTogether:false,recurring:false});const prices={'package/367653':'¥89.40','bundle/32470':'¥164.50','package/847489':'¥268.00','package/1053452':'¥328.00','package/1484926':'¥196.00'};return items.map(item=>({...item,currentPrice:prices[item.type+'/'+item.id]||''}));},
       url:b=>`https://store.steampowered.com/${b.targetType==='package'?'sub':'bundle'}/${b.targetId}/`,
       error:(g,item)=>!/^[1-9]\d*$/.test(String(g?.steamId||'').trim())?'请先配置游戏的 Steam ID。':!item||!['package','bundle'].includes(item.type)?'请选择有效的 Steam 版本。':item.recurring?'订阅购买项不在本期范围。':!item.appids.includes(Number(g.steamId))?'该购买项未包含当前游戏本体。':'',
       toBinding:(g,item)=>({externalGameId:String(g.steamId).trim(),targetType:item.type,targetId:item.id,targetName:item.name,details:{appids:Model.copy(item.appids),content:Model.copy(item.content||[]),recurring:Boolean(item.recurring),mustPurchaseTogether:item.mustPurchaseTogether,currentPrice:item.currentPrice||'',historyLowPrice:item.historyLowPrice||''},source:'IStoreBrowseService/GetItems/v1'}),
@@ -24,6 +24,11 @@ const PlatformVersions = (() => {
   const bindings=v=>Array.isArray(v?.platformBindings)?v.platformBindings:[];
   const binding=(v,platformId)=>bindings(v).find(b=>b.platformId===platformId);
   function normalize(db){
+    const demoIds={'战争雷霆':'236390','黑神话：悟空':'2358720','绝地求生':'578080','城市：天际线':'255710','古墓丽影：暗影':'750920'};
+    for(const g of db.games||[]){
+      if(String(g.steamId||'').startsWith('DEMO-STEAM-'))g.steamId=demoIds[g['游戏名称']]||'';
+      if(g._phase1Demo&&!g.steamId){const cyberpunk=String(g.uid).endsWith('1');g['游戏名称']=cyberpunk?'赛博朋克 2077（Steam关联示例）':'黑神话：悟空（Steam关联示例）';g.steamId=cyberpunk?'1091500':'2358720';}
+    }
     for(const v of db.versions||[]){
       const old=v.steamBinding;if(!old)continue;
       const p=platform(db,'steam');if(!p)continue;

@@ -60,6 +60,6 @@ function makeSeed(){
  db.dictItems=rows(['value','key','描述','排序值','是否启用','parentId'],[['支付宝扫码','alipay','',1,'启用','1'],['微信扫码','wechat','',2,'启用','1'],['独立商品','1','',1,'启用','2'],['组合商品','2','',2,'启用','2']]);
  db.blacklist[0]['权限限制']=['拉黑支付'];db.blacklist[0]['状态']='拉黑支付';db.versions.forEach((r,i)=>r.ID='VER-DEMO-'+(i+1));db.subcategories.forEach(r=>r['商品类别']=db.categories.find(c=>c.uid===r.parentId)['商品类别']);db.dictItems.forEach(r=>r['key类型']='文本');db.columns=[];db.apiSources=db.sources.filter(r=>db.suppliers.find(s=>s.uid===r.parentId)?.['合作方式']==='接口').map(r=>({...r,'三方商品ID':'THIRD-DEMO-'+r.uid,'商品状态':r['状态']}));
  db.products.forEach(p=>p['游戏类别ID']=db.games.find(g=>g['游戏名称']===p['绑定游戏类别'])?.ID||'');db.games.forEach(g=>g['生效平台']=[{platform:'Steam',gameId:'STEAM-DEMO-'+g.uid}]);
- db.games.forEach(g=>g.steamId='DEMO-STEAM-'+g.uid);db.supplierPay.forEach(r=>r['支付渠道类型']=r['客户端类型']==='PC端'?'PC客户端':'web');db.products.filter(p=>p['商品类型']==='组合商品').forEach(p=>['账号类型','货源卡密类型','商品分类','商品子分类'].forEach(k=>p[k]=''));
+ const steamIds={'战争雷霆':'236390','黑神话：悟空':'2358720','绝地求生':'578080','城市：天际线':'255710','古墓丽影：暗影':'750920'};db.games.forEach(g=>g.steamId=steamIds[g['游戏名称']]||'');db.supplierPay.forEach(r=>r['支付渠道类型']=r['客户端类型']==='PC端'?'PC客户端':'web');db.products.filter(p=>p['商品类型']==='组合商品').forEach(p=>['账号类型','货源卡密类型','商品分类','商品子分类'].forEach(k=>p[k]=''));
  db.queryLogs=[];db.exportJobs=[];db.statJobs=[];db.audit=[];db.trash=[];db.outflows=[];db.version=1;return db;
 }

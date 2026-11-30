@@ -159,9 +159,9 @@ const PhaseOne = (() => {
     if (!db.dictItems.some(r => r.parentId === risk.uid && r.key === riskKey)) db.dictItems.push({uid:id(db,'dictItems','phase1-city-rule'),parentId:risk.uid,value:'下单与支付城市一致性',key:riskKey,'key类型':'文本','描述':'比较规范化城市标识。异城仅输出命中结果，无法识别时输出无法判断。','排序值':1,'是否启用':'禁用',refs:{}});
 
     const platform = db.platforms[0];
-    for (const [index, name, release] of [[1,'星海远征（一期演示）','未发售'],[2,'边境回声（一期演示）','已发售']]) {
+    for (const [index, name, release, steamId] of [[1,'赛博朋克 2077（Steam关联示例）','已发售','1091500'],[2,'黑神话：悟空（Steam关联示例）','已发售','2358720']]) {
       const tag = ensureTag('冒险','游戏类型'), mode = ensureTag('单人','游戏模式');
-      const game = {uid:id(db,'games','phase1-game-'+index),ID:'GAME-PHASE1-'+index,'游戏名称':name,'游戏副标题':'虚构游戏，用于验收配置效果','发售状态':release,'游戏标签':[tag['标签'],mode['标签']],'绑定平台':platform?[platform['平台名称']]:[],'生效平台':[],'排序':110-index,'状态':'启用','游戏介绍':'一期验收演示内容。','创建时间':now(),refs:{},_phase1Demo:true};
+      const game = {uid:id(db,'games','phase1-game-'+index),ID:'GAME-PHASE1-'+index,'游戏名称':name,'游戏副标题':'Steam 版本关联演示游戏','发售状态':release,'游戏标签':[tag['标签'],mode['标签']],'绑定平台':platform?[platform['平台名称']]:[],'生效平台':[],'排序':110-index,'状态':'启用','游戏介绍':'Steam 版本关联演示数据。','创建时间':now(),steamId,refs:{},_phase1Demo:true};
       while (db.games.some(g => g.ID === game.ID)) game.ID += '-demo';
       if (!v1) game.refs = {'游戏标签':[tag.uid,mode.uid],'角标标签':'','绑定平台':platform?[platform.uid]:[]};
       db.games.unshift(game);
