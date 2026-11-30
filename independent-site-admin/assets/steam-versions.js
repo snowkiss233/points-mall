@@ -3,7 +3,7 @@ const SteamVersions = (() => {
   const source = 'IStoreBrowseService/GetItems/v1';
   const baseRefresh = Model.refresh, baseValidate = Model.validate, baseFromForm = Model.fromForm;
   SCHEMA.versions.columns = ['版本名称','Steam版本','Steam购买项','Steam关联状态','排序','状态'];
-  SCHEMA.versions.actions = ['编辑','关联Steam版本','启禁','删除'];
+  SCHEMA.versions.actions = ['编辑','启禁','删除'];
   SCHEMA.versions.desc = '维护游戏版本，并为标准版、豪华版等关联对应的 Steam 购买项。';
   const catalog = () => STEAM_VERSION_SAMPLES;
   const key = item => item.type + '/' + item.id;
@@ -20,13 +20,12 @@ const SteamVersions = (() => {
     const match = input.match(/^(?:https:\/\/store\.steampowered\.com\/)?(sub|bundle)\/([1-9]\d*)(?:[/?#].*)?$/i);
     return match ? {type:match[1].toLowerCase()==='sub'?'package':'bundle',id:match[2]} : null;
   }
-  function bindingError(db, version, item, confirmed) {
+  function bindingError(db, version, item) {
     const appid = String(game(db,version)?.steamId||'').trim();
     if (!/^[1-9]\d*$/.test(appid)) return '请先在游戏类别中配置有效的 Steam App ID。';
     if (!item || !['package','bundle'].includes(item.type) || !/^[1-9]\d*$/.test(item.id)) return '请选择已检索到的 Steam 购买项。';
     if (item.recurring) return '订阅购买项不适用于本期游戏本体版本关联。';
     if (!item.appids.includes(Number(appid))) return '该购买项未包含当前游戏本体，不能关联为本体版本。';
-    if (!confirmed) return '请核对版本权益与地区适用性，并勾选确认。';
     return '';
   }
   function resolve(db, product) {
@@ -65,6 +64,10 @@ const SteamVersions = (() => {
       const time=new Date().toISOString();
       for(const version of db.versions.filter(v=>v.parentId===old.uid&&v.steamBinding))version.steamBinding.invalidatedAt=time;
       db.audit.unshift({time,action:'游戏Steam App ID变更',operator:'演示运营',gameId:old.uid,before:String(old.steamId||''),after:next});
+    }
+    if(key==='versions'){
+      const before=Model.get(db,key,draft.uid)?.steamBinding||null,after=draft.steamBinding||null;
+      if(JSON.stringify(before)!==JSON.stringify(after))db.audit.unshift({time:new Date().toISOString(),action:'Steam版本关联变更明细',operator:'演示运营',versionId:draft.uid,before:before?Model.copy(before):null,after:after?Model.copy(after):null});
     }
     return baseFromForm(db,key,draft);
   };
