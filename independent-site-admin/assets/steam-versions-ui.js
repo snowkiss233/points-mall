@@ -1,79 +1,73 @@
-/* 新增、编辑版本时一并保存 Steam 关联；只读取随包接口样本。 */
+/* 新增、编辑版本：平台 → 平台版本；本期仅开放 Steam。 */
 (() => {
   const baseRender=render,baseOpen=openForm,baseDependencies=updateDependencies,baseRead=readForm,baseValidation=validation;
-  const S=SteamVersions,KEEP='__keep_steam_binding__';
-  const storeUrl=item=>`https://store.steampowered.com/${item.type==='package'?'sub':'bundle'}/${item.id}/`;
+  const S=PlatformVersions,KEEP='__keep_platform_binding__';
   function productSummary(fid){
     const state=forms.get(fid),form=$('#'+fid);if(!state||state.key!=='products'||!form)return;
-    let box=form.querySelector('[data-steam-product-summary]');
-    if(!box){box=document.createElement('div');box.className='steam-summary steam-form-summary';box.dataset.steamProductSummary='';form.append(box);}
+    let box=form.querySelector('[data-platform-product-summary]');
+    if(!box){box=document.createElement('div');box.className='steam-summary steam-form-summary';box.dataset.platformProductSummary='';form.append(box);}
     const draft=readForm(fid),product={...draft,refs:{...draft.refs,'版本':draft['版本'],'绑定游戏类别':draft['绑定游戏类别'],'生效平台':draft['生效平台']}},info=S.resolve(db,product);
-    box.innerHTML=`<strong>Steam 版本关联 <span class="badge ${info.status==='已关联'?'good':''}">${esc(info.status)}</span></strong><span>${esc(info.text)}</span>${info.binding?` <a href="${storeUrl(info.binding)}" target="_blank" rel="noopener">查看 Steam 购买项 ↗</a>`:''}`;
+    box.innerHTML=`<strong>平台版本关联 <span class="badge ${info.status==='已关联'?'good':''}">${esc(info.status)}</span></strong><span>${esc(info.text)}</span>${info.url?` <a href="${esc(info.url)}" target="_blank" rel="noopener">查看平台购买页 ↗</a>`:''}`;
+  }
+  function drawChoices(fid,preserve=false){
+    const state=forms.get(fid),form=$('#'+fid),pid=form.querySelector('[data-version-platform]').value;
+    const version=state.draft,p=Model.get(db,'platforms',pid),c=S.code(db,p),a=S.adapters[c],old=S.binding(version,pid),select=form.querySelector('[data-platform-version]');
+    state.platformChoices=S.choices(db,version,pid);state.platformStale=Boolean(old&&S.status(db,version,old)!=='已关联');
+    const found=old&&!state.platformStale&&state.platformChoices.some(x=>S.key(x)===old.targetType+'/'+old.targetId);
+    const keep=Boolean(preserve&&old&&!found);
+    select.innerHTML=`<option value="">${pid?'不关联':'请先选择平台'}</option>${keep?`<option value="${KEEP}">${esc(old.targetName)}${state.platformStale?'（待重新关联）':'（保留当前关联）'}</option>`:''}${state.platformChoices.map(item=>`<option value="${esc(S.key(item))}">${esc(item.name)} · ${esc(item.type)} ${esc(item.id)}</option>`).join('')}`;
+    select.value=preserve&&old?(found?old.targetType+'/'+old.targetId:KEEP):'';
+    select.disabled=!pid||!a?.enabled||(!state.platformChoices.length&&!keep);
+    form.querySelector('[data-platform-help]').textContent=!pid?'先选择平台，再选择对应的平台版本。':!a?.enabled?'该平台暂未开放。':!/^[1-9]\d*$/.test(a.gameId(S.game(db,version)))?'所属游戏未配置有效的 Steam ID，可先保存版本，配置后再编辑关联。':!state.platformChoices.length?'原型暂无该游戏的购买项样本，可先保存版本。':'请选择权益一致的版本；与当前表单一起保存，留空则不关联。';
+    choiceDetails(fid);
   }
   function choiceDetails(fid){
-    const state=forms.get(fid),form=$('#'+fid),select=form?.querySelector('[data-steam-choice]');if(!select)return;
-    const item=state.steamChoices.find(x=>S.key(x)===select.value),old=state.draft.steamBinding;
-    const target=item||(select.value===KEEP?old:null),detail=form.querySelector('[data-steam-details]');
-    detail.hidden=!target;
-    if(target){
-      const names=target.content?.map(x=>x.name).filter(Boolean)||[];
-      detail.innerHTML=`${esc(target.type==='package'?'Package':'Bundle')} ${esc(target.id)} · <a href="${storeUrl(target)}" target="_blank" rel="noopener">查看 Steam 购买页 ↗</a>${names.length?`<br>包含：${esc(names.slice(0,4).join('、'))}${names.length>4?` 等 ${names.length} 项`:''}`:''}${select.value===KEEP&&state.steamStale?'<br><span class="steam-reason">游戏 App ID 已变更，请重新选择关联。</span>':''}`;
-    }
+    const state=forms.get(fid),form=$('#'+fid),pid=form.querySelector('[data-version-platform]').value,value=form.querySelector('[data-platform-version]').value;
+    const item=state.platformChoices.find(x=>S.key(x)===value),old=S.binding(state.draft,pid),target=item?{targetType:item.type,targetId:item.id,details:item}:value===KEEP?old:null;
+    const box=form.querySelector('[data-platform-details]');box.hidden=!target;if(!target)return;
+    const a=S.adapters[S.code(db,Model.get(db,'platforms',pid))],names=target.details?.content?.map(x=>x.name).filter(Boolean)||[];
+    box.innerHTML=`${esc(target.targetType)} ${esc(target.targetId)}${a?.url?` · <a href="${esc(a.url(target))}" target="_blank" rel="noopener">查看平台购买页 ↗</a>`:''}${names.length?`<br>包含：${esc(names.slice(0,4).join('、'))}${names.length>4?` 等 ${names.length} 项`:''}`:''}${value===KEEP&&state.platformStale?'<br><span class="steam-reason">游戏平台 ID 已变更，请重新选择关联。</span>':''}`;
   }
-  function versionField(fid,state){
-    const form=$('#'+fid),g=S.game(db,state.draft);if(!form||!g)return;
-    const appid=String(g.steamId||'').trim(),binding=state.draft.steamBinding;
-    state.steamChoices=S.candidates(appid).filter(x=>!x.recurring&&x.appids.includes(Number(appid)));
-    state.steamStale=Boolean(binding&&S.status(db,state.draft)!=='已关联');
-    const found=binding&&!state.steamStale&&state.steamChoices.some(x=>S.key(x)===S.key(binding));
-    const keep=Boolean(binding&&!found),selected=binding?(found?S.key(binding):KEEP):'';
-    const div=document.createElement('div');div.className='field span2';div.dataset.field='关联Steam版本';
-    div.innerHTML=`<span>关联 Steam 版本（选填）</span><select name="关联Steam版本" aria-label="关联 Steam 版本" data-steam-choice ${!state.steamChoices.length&&!binding?'disabled':''}><option value="">不关联</option>${keep?`<option value="${KEEP}">${esc(binding.name)}${state.steamStale?'（待重新关联）':'（保留当前关联）'}</option>`:''}${state.steamChoices.map(item=>`<option value="${esc(S.key(item))}">${esc(item.name)} · ${item.type==='package'?'Package':'Bundle'} ${esc(item.id)}</option>`).join('')}</select><div class="field-help">${!/^[1-9]\d*$/.test(appid)?'所属游戏未配置有效的 Steam App ID，可先保存版本，配置后再编辑关联。':!state.steamChoices.length?'当前原型暂无该游戏的购买项样本，可先保存版本。':'选择与商城版本内容一致的 Steam 版本，随表单一起保存；留空则不关联。'}</div><div class="steam-inline-detail" data-steam-details hidden></div>`;
-    form.querySelector('.form-grid').append(div);
-    const select=div.querySelector('select');select.value=selected;
-    select.addEventListener('change',()=>choiceDetails(fid));choiceDetails(fid);
+  function versionFields(fid,state){
+    const form=$('#'+fid);if(!form||!S.game(db,state.draft))return;
+    const old=S.bindings(state.draft).find(b=>S.adapters[b.platformCode]?.enabled),options=S.platformOptions(db);
+    state.initialPlatformId=old?.platformId||'';state.platformChoices=[];
+    const div=document.createElement('div');div.className='form-grid span2';
+    div.innerHTML=`<div class="field" data-field="关联平台"><span>关联平台（选填）</span><select name="关联平台" aria-label="关联平台" data-version-platform><option value="">请选择平台</option>${options.map(p=>`<option value="${esc(p.id)}" ${p.enabled?'':'disabled'}>${esc(p.name)}${p.enabled?'':'（暂未开放）'}</option>`).join('')}</select><div class="field-help">本期仅支持 Steam，其他平台后续开放。</div></div><div class="field" data-field="关联平台版本"><span>关联平台版本（选填）</span><select name="关联平台版本" aria-label="关联平台版本" data-platform-version></select><div class="field-help" data-platform-help></div></div><div class="steam-inline-detail span2" data-platform-details hidden></div>`;
+    form.querySelector('.form-grid').append(div);const select=div.querySelector('[data-version-platform]');select.value=state.initialPlatformId;
+    select.addEventListener('change',()=>drawChoices(fid));div.querySelector('[data-platform-version]').addEventListener('change',()=>choiceDetails(fid));drawChoices(fid,true);
   }
   updateDependencies=function(fid,changed=''){baseDependencies(fid,changed);productSummary(fid);};
-  openForm=function(key,id,defaults){
-    const count=forms.size;baseOpen(key,id,defaults);if(forms.size===count)return;
-    const [fid,state]=[...forms.entries()].at(-1);
-    if(key==='products')productSummary(fid);
-    if(key==='versions')versionField(fid,state);
-  };
+  openForm=function(k,id,defaults){const count=forms.size;baseOpen(k,id,defaults);if(forms.size===count)return;const [fid,state]=[...forms.entries()].at(-1);if(k==='products')productSummary(fid);if(k==='versions')versionFields(fid,state);};
   readForm=function(fid){
-    const draft=baseRead(fid),state=forms.get(fid),select=$('#'+fid)?.querySelector('[data-steam-choice]');
-    if(state?.key!=='versions'||!select)return draft;
-    const selected=select.value,item=state.steamChoices.find(x=>S.key(x)===selected),old=state.draft.steamBinding;
-    if(selected===KEEP)return draft;
-    if(!selected){delete draft.steamBinding;return draft;}
-    if(item){
-      const g=S.game(db,state.draft),unchanged=old&&!state.steamStale&&S.key(old)===selected;
-      draft.steamBinding=unchanged?clone(old):{...clone(item),appid:String(g.steamId).trim(),country:'CN',source:S.source,confirmedBy:'演示运营',confirmedAt:dateNow()};
+    const draft=baseRead(fid),state=forms.get(fid),form=$('#'+fid),platformSelect=form?.querySelector('[data-version-platform]');if(state?.key!=='versions'||!platformSelect)return draft;
+    draft.platformBindings=clone(S.bindings(state.draft));
+    const pid=platformSelect.value,value=form.querySelector('[data-platform-version]').value;
+    if(!pid){if(state.initialPlatformId)S.replaceBinding(draft,state.initialPlatformId,null);return draft;}
+    if(value===KEEP)return draft;
+    const item=state.platformChoices.find(x=>S.key(x)===value),old=S.binding(state.draft,pid);
+    if(!value){S.replaceBinding(draft,pid,null);return draft;}
+    if(item&&!S.bindingError(db,draft,pid,item)){
+      const unchanged=old&&!state.platformStale&&old.targetType+'/'+old.targetId===value;
+      S.replaceBinding(draft,pid,unchanged?clone(old):S.makeBinding(db,draft,pid,item));
     }
     return draft;
   };
-  validation=function(key,draft,state){
-    const issue=baseValidation(key,draft,state);if(issue||key!=='versions')return issue;
-    const fid=[...forms.entries()].find(([,v])=>v===state)?.[0],selected=$('#'+fid)?.querySelector('[data-steam-choice]')?.value;
-    if(!selected||selected===KEEP)return null;
-    const item=state.steamChoices.find(x=>S.key(x)===selected),message=S.bindingError(db,draft,item);
-    return message?{field:'关联Steam版本',message}:null;
+  validation=function(k,draft,state){
+    const issue=baseValidation(k,draft,state);if(issue||k!=='versions')return issue;
+    const fid=[...forms.entries()].find(([,v])=>v===state)?.[0],form=$('#'+fid),pid=form.querySelector('[data-version-platform]')?.value,value=form.querySelector('[data-platform-version]')?.value;
+    if(!pid)return value?{field:'关联平台',message:'请先选择平台。'}:null;
+    if(!S.adapters[S.code(db,Model.get(db,'platforms',pid))]?.enabled)return {field:'关联平台',message:'该平台版本关联暂未开放。'};
+    if(!value||value===KEEP)return null;
+    const message=S.bindingError(db,draft,pid,state.platformChoices.find(x=>S.key(x)===value));return message?{field:'关联平台版本',message}:null;
   };
   function sample(){
     let g=db.games.find(x=>x.steamId==='1091500');
-    if(!g&&!commit('载入 Steam 版本关联示例',()=>{
-      const template=clone(db.games[0]),steam=db.platforms.find(p=>/^steam$/i.test(p['平台名称']));
-      template.uid=Model.uid('steam-demo');template.ID=template.uid;template['游戏名称']='赛博朋克 2077（关联示例）';template.steamId='1091500';template.refs={...template.refs,'绑定平台':steam?[steam.uid]:[]};template['状态']='启用';db.games.push(template);g=template;
-      for(const [name,sort] of [['标准版',1],['终极版',2]])db.versions.push(Model.fromForm(db,'versions',{uid:Model.uid('steam-version'),parentId:g.uid,'版本名称':name,'排序':sort,'状态':'启用'}));
-    }))return;
-    navigate('versions',{parent:g.uid});
+    if(!g&&!commit('载入平台版本关联示例',()=>{
+      const template=clone(db.games[0]),steam=S.platform(db,'steam');template.uid=Model.uid('steam-demo');template.ID=template.uid;template['游戏名称']='赛博朋克 2077（关联示例）';template.steamId='1091500';template.refs={...template.refs,'绑定平台':steam?[steam.uid]:[]};template['状态']='启用';db.games.push(template);g=template;
+      for(const [name,sort] of [['标准版',1],['终极版',2]])db.versions.push(Model.fromForm(db,'versions',{uid:Model.uid('steam-version'),parentId:g.uid,'版本名称':name,'排序':sort,'状态':'启用',platformBindings:[]}));
+    }))return;navigate('versions',{parent:g.uid});
   }
-  render=function(){baseRender();
-    if(current==='games'){
-      const toolbar=$('#content .page-head .btn-row');
-      if(toolbar&&!toolbar.querySelector('[data-steam-action="sample"]'))toolbar.insertAdjacentHTML('beforeend','<button class="btn" data-steam-action="sample">Steam 关联示例</button>');
-    }
-  };
-  document.addEventListener('click',e=>{if(e.target.closest('[data-steam-action="sample"]'))sample();});
-  Model.refresh(db);render();
+  render=function(){baseRender();if(current==='games'){const toolbar=$('#content .page-head .btn-row');if(toolbar&&!toolbar.querySelector('[data-platform-example]'))toolbar.insertAdjacentHTML('beforeend','<button class="btn" data-platform-example>平台版本关联示例</button>');}};
+  document.addEventListener('click',e=>{if(e.target.closest('[data-platform-example]'))sample();});Model.refresh(db);render();
 })();
