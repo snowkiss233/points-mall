@@ -13,7 +13,7 @@ const PlatformVersions = (() => {
   const aliases={steam:'steam',ps:'ps',playstation:'ps',xbox:'xbox'};
   SCHEMA.versions.columns=['版本名称','关联平台','平台版本','关联状态','排序','状态'];
   SCHEMA.versions.actions=['编辑','启禁','删除'];
-  SCHEMA.versions.desc='新增、编辑版本时，先选择平台，再关联对应的平台版本。本期支持 Steam。';
+  SCHEMA.versions.desc='新增、编辑版本时先选平台，再选择平台版本类型并手动输入版本 ID 查询核验。本期支持 Steam。';
   const key=item=>item.type+'/'+item.id;
   const game=(db,v)=>Model.get(db,'games',v.parentId);
   function code(db,p){
