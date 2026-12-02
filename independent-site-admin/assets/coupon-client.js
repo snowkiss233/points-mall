@@ -137,9 +137,23 @@
       $('rewardValue').textContent=rule.ruleType==='DISCOUNT'?rule.discountTenths/10+' 折':money(rule.face/100);$('rewardName').textContent=rule.name;$('rewardValidity').textContent=C.date(card.validFrom)+' 至 '+C.date(card.validTo);$('reward').showModal();
     }catch(e){$('message').textContent=e.message;}
   }
+  function registerFrom(platform){
+    try{
+      const d=read(),result=AuthorizedLogin.authorize(d,{platform,uidMd5:AuthorizedLogin.hashes.unlinked,verified:true});
+      if(!result.ok){$('registerResult').textContent=result.message;return;}
+      userUid=result.userId;sessionStorage.setItem('yoplay-client-user',userUid);$('loginButton').textContent=userUid;
+      close('loginDialog');drawProducts(d,$('keyword').value.trim());drawCouponFloat(d);
+      if(result.status!=='created'){$('message').textContent='已登录此前关联的 YOPLAY 账号；已有账号不会触发新注册赠券。';return;}
+      const issued=Coupons.grantOnRegistration(d,userUid,AuthorizedLogin.label(platform));save(d);drawCouponFloat(d);
+      const success=issued.find(item=>item.issued&&item.coupon);
+      if(success){const rule=Coupons.get(d,'batches',success.batch.id).ruleSnapshot;$('rewardValue').textContent=rule.ruleType==='DISCOUNT'?rule.discountTenths/10+' 折':money(rule.face/100);$('rewardName').textContent=rule.name;$('rewardValidity').textContent='有效期至 '+Coupons.date(success.coupon.validTo);$('reward').showModal();}
+      else $('message').textContent=issued.length?`YOPLAY 账号已创建；${issued.map(item=>item.error).filter(Boolean).join('；')||'当前已有账号，无需重复发券'}`:'YOPLAY 账号已创建；当前没有开启的新注册优惠券计划。';
+    }catch(e){$('registerResult').textContent='注册已完成，但新人券暂未到账：'+e.message;}
+  }
   $('search').onsubmit=e=>{e.preventDefault();const term=$('keyword').value.trim(),code=term.toUpperCase(),d=read();$('message').textContent='';if(code==='EXPIRED'){$('message').textContent='口令已过期';return;}if(d.couponData.passphraseDemo?.[code])receive(code);else if(/^(YOPLAY|WELCOME)/.test(code))$('message').textContent='口令无效，请核对后重试';else drawProducts(d,term);};
   $('products').onclick=e=>{const button=e.target.closest('[data-detail]');if(button)openDetail(button.dataset.detail);};
-  $('loginButton').onclick=()=>$('loginDialog').showModal();$('cancelLogin').onclick=()=>{pendingSku='';pendingCode='';close('loginDialog');};
+  $('loginButton').onclick=()=>{$('registerResult').textContent='';$('loginDialog').showModal();};$('cancelLogin').onclick=()=>{pendingSku='';pendingCode='';close('loginDialog');};
+  $('registerNn').onclick=()=>registerFrom('nn');$('registerLeigod').onclick=()=>registerFrom('leigod');
   $('confirmLogin').onclick=()=>{userUid=$('account').value;sessionStorage.setItem('yoplay-client-user',userUid);$('loginButton').textContent=userUid;close('loginDialog');const d=read();drawProducts(d,$('keyword').value.trim());drawCouponFloat(d);if(pendingSku){const sku=pendingSku;pendingSku='';openDetail(sku);}else if(pendingCode){const code=pendingCode;pendingCode='';receive(code);}};
   $('couponFloatToggle').onclick=()=>{const panel=$('couponFloatPanel'),opening=panel.hidden;panel.hidden=!opening;$('couponFloatToggle').setAttribute('aria-expanded',String(opening));if(opening)drawCouponFloat(read());};
   $('couponFloatList').onclick=e=>{const button=e.target.closest('[data-coupon-use]');if(button)useCoupon(button.dataset.couponUse);};

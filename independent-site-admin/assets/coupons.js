@@ -23,8 +23,8 @@ const Coupons = (() => {
   function displayStatus(c,t=now()){return c.status==='AVAILABLE'?(ms(t)>=ms(c.validTo)?'EXPIRED':ms(t)<ms(c.validFrom)?'PENDING':'AVAILABLE'):c.status;}
   const methodLabels={MANUAL:'人工发放',SYSTEM:'接口发放'};
   const repeatPolicyLabels={ONCE:'仅领取一次',CYCLE:'可重复领取'};
-  const triggerSceneLabels={HOME:'首页',PRODUCT_DETAIL:'商品详情页',GAME_LIST:'游戏列表',PAYMENT_SUCCESS:'支付完成',PLAN_START:'计划开启时（历史）',API_REQUEST:'接口请求时'};
-  const clientTriggerScenes=['HOME','PRODUCT_DETAIL','GAME_LIST','PAYMENT_SUCCESS'];
+  const triggerSceneLabels={HOME:'首页',PRODUCT_DETAIL:'商品详情页',GAME_LIST:'游戏列表',PAYMENT_SUCCESS:'支付完成',NEW_USER_REGISTERED:'新注册用户',PLAN_START:'计划开启时（历史）',API_REQUEST:'接口请求时'};
+  const clientTriggerScenes=['HOME','PRODUCT_DETAIL','GAME_LIST','PAYMENT_SUCCESS','NEW_USER_REGISTERED'];
   const sceneTriggered=b=>b.method==='MANUAL'&&b.triggerScenes?.some(scene=>clientTriggerScenes.includes(scene));
   const detailTriggered=b=>sceneTriggered(b)&&b.triggerScenes.includes('PRODUCT_DETAIL');
   function templateState(c){return c.status;}
@@ -237,7 +237,7 @@ const Coupons = (() => {
     const task={id:id('TASK'),batchId,templateId:b.templateId,requestKey,fingerprint:mark,reason:reason.trim(),...source,operator:source.source==='BACKOFFICE'?'演示运营':source.sourceSystem,targetCount:targets.length,createdAt:t,status:'RUNNING'};
     db.couponData.grantTasks.unshift(task);for(const uid of targets){const item={id:id('ITEM'),taskId:task.id,targetUid:uid,userId:null,status:'PENDING',attempts:0,couponId:null,error:''};db.couponData.grantItems.push(item);executeItem(db,task,item,t);}updateTask(db,task,t);return task;
   }
-  function grant(db,batchId,uids,reason,requestKey,t=now()){assert(!requestKey?.startsWith('SYSTEM:'),'人工请求不能使用接口发放标识');assert(!sceneTriggered(get(db,'batches',batchId)),'场景触发计划仅在用户进入所选场景时发券');return issue(db,batchId,uids,reason,requestKey,t,{source:'BACKOFFICE'});}
+  function grant(db,batchId,uids,reason,requestKey,t=now()){assert(!requestKey?.startsWith('SYSTEM:'),'人工请求不能使用接口发放标识');assert(!sceneTriggered(get(db,'batches',batchId)),'场景触发计划仅在命中所选场景事件时发券');return issue(db,batchId,uids,reason,requestKey,t,{source:'BACKOFFICE'});}
   function grantFromSystem(db,d,t=now()){
     assert(d.sourceSystem?.trim()&&d.sourceRecordId?.trim(),'接口发放须提供来源系统及唯一奖励明细编号');assert(d.userUid?.trim(),'缺少独立站用户 UID');assert((d.businessName||d.activityName)?.trim(),'接口发放须提供业务名称');
     const source={source:'SYSTEM',sourceSystem:d.sourceSystem.trim(),sourceRecordId:d.sourceRecordId.trim(),activityId:d.activityId||'',activityName:(d.activityName||d.businessName).trim(),businessType:d.businessType||'ACTIVITY',businessName:(d.businessName||d.activityName).trim()};
@@ -260,6 +260,30 @@ const Coupons = (() => {
     const task=issue(db,b.id,[userUid],'进入商品详情页自动发券','EVENT:'+source.sourceRecordId,t,source);
     const item=db.couponData.grantItems.find(i=>i.taskId===task.id);assert(item?.status==='SUCCESS',item?.error||'发券失败');
     return {coupon:get(db,'userCoupons',item.couponId),issued:true,batch:b};
+  }
+  function grantOnRegistration(db,userUid,sourceSystem='YOPLAY注册',t=now()){
+    const user=db.users.find(u=>u.uid===userUid||u['用户UID']===userUid);assert(user,'新注册用户不存在');
+    const accountUid=user['用户UID']||user.uid;
+    const plans=db.couponData.batches.filter(b=>b.method==='MANUAL'&&b.triggerScenes?.includes('NEW_USER_REGISTERED')&&batchState(b,t)==='ENABLED'&&ms(t)>=ms(b.issueFrom)&&(!b.issueTo||ms(t)<ms(b.issueTo))&&get(db,'templates',b.templateId)?.status!=='VOID');
+    return plans.map(b=>{
+      const requestKey='EVENT:register:'+JSON.stringify([b.id,accountUid]);
+      const oldTask=db.couponData.grantTasks.find(task=>task.requestKey===requestKey);
+      if(oldTask){
+        let item=db.couponData.grantItems.find(row=>row.taskId===oldTask.id&&row.status==='SUCCESS');
+        if(item)return {batch:b,issued:false,duplicate:true,coupon:get(db,'userCoupons',item.couponId)};
+        retryGrant(db,oldTask.id,t);
+        item=db.couponData.grantItems.find(row=>row.taskId===oldTask.id&&row.status==='SUCCESS');
+        return {batch:b,issued:Boolean(item),duplicate:true,coupon:item?get(db,'userCoupons',item.couponId):null,error:item?'':db.couponData.grantItems.find(row=>row.taskId===oldTask.id)?.error||'该注册发券请求已记录，请查看发放结果'};
+      }
+      if(!matchesAudience(db,b,user))return {batch:b,issued:false,skipped:true,error:'当前新用户不符合本计划发放人群'};
+      if(b.limit!==null&&b.issued>=b.limit)return {batch:b,issued:false,skipped:true,error:'本计划发放总量已达上限'};
+      try{
+        const source={source:'EVENT',sourceSystem,sourceRecordId:JSON.stringify(['new-user-registration',b.id,accountUid]),businessType:'NEW_USER_REGISTERED',businessName:'新注册用户赠券'};
+        const task=issue(db,b.id,[accountUid],'YOPLAY 新用户注册成功自动发券',requestKey,t,source);
+        const item=db.couponData.grantItems.find(row=>row.taskId===task.id&&row.status==='SUCCESS');
+        return {batch:b,issued:Boolean(item),coupon:item?get(db,'userCoupons',item.couponId):null,error:item?'':db.couponData.grantItems.find(row=>row.taskId===task.id)?.error||'发券失败'};
+      }catch(e){return {batch:b,issued:false,error:e.message};}
+    });
   }
   function retryGrant(db,taskId,t=now()){const task=get(db,'grantTasks',taskId);assert(task,'发放记录不存在');grantable(db,get(db,'batches',task.batchId),task.source==='SYSTEM'?'SYSTEM':'MANUAL',t);for(const item of db.couponData.grantItems.filter(i=>i.taskId===taskId&&i.status==='FAILED'))executeItem(db,task,item,t);updateTask(db,task,t);return task;}
   function expire(db,t=now()){let count=0;for(const c of db.couponData.userCoupons)if(c.status==='AVAILABLE'&&ms(t)>=ms(c.validTo)){c.status='EXPIRED';c.version++;log(db,'优惠券过期',c.id,'AVAILABLE','EXPIRED','超过有效期',t);count++;}return count;}
@@ -427,5 +451,5 @@ const Coupons = (() => {
     expire(db,t);normalizePlans(db,t);seedReusable(db,t);
     db.audit.unshift({time:date(t),operator:'原型升级',action:'新增营销管理 / 优惠券及独立演示记录；存量商品、订单记录保留。'});
   }
-  return {labels,methodLabels,repeatPolicyLabels,triggerSceneLabels,get,now,at,money,date,minor,displayStatus,templateState,templateStatus,templateIssue,saveTemplate,setTemplateStatus,deleteTemplate,recipients,validityText,audienceText,audienceIssue,audienceUsers,matchesAudience,activatePlan,batchState,planState,issueState,batchIssue,saveBatch,setBatchStatus,grantFromSystem,eventPlan,grantOnProductDetail,grant,retryGrant,expire,revoke,quote,demoContext,lock,redeem,release,returnAfterRefund,validate,upgrade};
+  return {labels,methodLabels,repeatPolicyLabels,triggerSceneLabels,get,now,at,money,date,minor,displayStatus,templateState,templateStatus,templateIssue,saveTemplate,setTemplateStatus,deleteTemplate,recipients,validityText,audienceText,audienceIssue,audienceUsers,matchesAudience,activatePlan,batchState,planState,issueState,batchIssue,saveBatch,setBatchStatus,grantFromSystem,eventPlan,grantOnProductDetail,grantOnRegistration,grant,retryGrant,expire,revoke,quote,demoContext,lock,redeem,release,returnAfterRefund,validate,upgrade};
 })();

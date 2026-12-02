@@ -114,10 +114,10 @@ const CouponUI = (() => {
       ${field('计划名称','<input name="batchName" aria-label="计划名称" maxlength="60" placeholder="如：10月运营发券" value="'+h(d.name)+'">','',true)}
       ${field('优惠券模板',`<select name="templateId" aria-label="优惠券模板"><option value="">请选择已上架模板</option>${choices.map(t=>`<option value="${h(t.id)}" ${t.id===d.templateId?'selected':''}>${h(t.name)} · ${h(t.id)} · ${h(summary(t))}</option>`).join('')}</select>`,'',true)}
       <div class="notice span2" id="cpBatchRule">请选择模板查看优惠规则。</div>
-      ${field('发放方式',`<select name="method" aria-label="发放方式">${Object.entries(C.methodLabels).map(([v,l])=>`<option value="${v}" ${v===d.method?'selected':''}>${l}</option>`).join('')}</select>`,'人工发放由所选客户端场景触发。',true)}
-      <div class="field" id="cpTriggerScenes"><span class="required">触发场景</span><div class="coupon-check-grid">${[['HOME','首页'],['PRODUCT_DETAIL','商品详情页'],['GAME_LIST','游戏列表'],['PAYMENT_SUCCESS','支付完成']].map(([v,l])=>`<label><input type="checkbox" name="triggerScenes" value="${v}"> ${l}</label>`).join('')}</div><div class="field-help">用户进入任一所选场景时触发发券；包含商品详情页时，仅支持单商品模板。</div></div>
-      <div class="field span2" id="cpEventRepeat"><span class="required">领取规则</span>${radios('repeatPolicy',Object.entries(C.repeatPolicyLabels),d.repeatPolicy||'CYCLE')}<div class="field-help">仅领取一次：每人本计划最多领取一张。可重复领取：上一张券失效后，再次满足任一所选场景的触发条件才发放下一张。</div></div>
-      ${field('发放人群',radios('audienceType',[['ALL','全部用户'],['UIDS','模板导入 UID 名单'],['CONDITIONS','条件组合指定人群']],d.audienceType),'用户进入任一所选场景时实时校验发放资格。',true)}
+      ${field('发放方式',`<select name="method" aria-label="发放方式">${Object.entries(C.methodLabels).map(([v,l])=>`<option value="${v}" ${v===d.method?'selected':''}>${l}</option>`).join('')}</select>`,'人工发放由所选场景事件触发。',true)}
+      <div class="field" id="cpTriggerScenes"><span class="required">触发场景</span><div class="coupon-check-grid">${[['HOME','首页'],['PRODUCT_DETAIL','商品详情页'],['GAME_LIST','游戏列表'],['PAYMENT_SUCCESS','支付完成'],['NEW_USER_REGISTERED','新注册用户']].map(([v,l])=>`<label><input type="checkbox" name="triggerScenes" value="${v}"> ${l}</label>`).join('')}</div><div class="field-help">用户进入任一所选客户端场景时触发；“新注册用户”在 YOPLAY 账号创建成功后触发。包含商品详情页时，仅支持单商品模板。</div></div>
+      <div class="field span2" id="cpEventRepeat"><span class="required">领取规则</span>${radios('repeatPolicy',Object.entries(C.repeatPolicyLabels),d.repeatPolicy||'CYCLE')}<div class="field-help">仅领取一次：每人本计划最多领取一张。可重复领取：仅在上张券原有效期结束后再次命中触发条件时发放；注册场景不会因重复登录再次发券。</div></div>
+      ${field('发放人群',radios('audienceType',[['ALL','全部用户'],['UIDS','模板导入 UID 名单'],['CONDITIONS','条件组合指定人群']],d.audienceType),'触发时实时校验人群资格；新注册场景以新建的 YOPLAY UID 校验。',true)}
       <div class="field span2" id="cpConditions"><span>指定人群条件（同时满足）</span><label><input type="checkbox" name="useRegistration">指定注册时间用户</label><div class="coupon-date-inputs"><input type="datetime-local" name="registeredFrom" aria-label="注册开始时间"><span>至</span><input type="datetime-local" name="registeredTo" aria-label="注册结束时间"></div><select name="paymentAudience" aria-label="付费条件"><option value="">不限付费状态</option><option value="UNPAID">未付费用户</option><option value="PAID_ANY">已付费用户 · 任意消费</option><option value="PAID_SKU">已付费用户 · 指定商品消费</option></select><div id="cpPaidSkus"><button type="button" class="btn small" id="cpChoosePaid">选择消费商品</button><span id="cpPaidCount"></span></div><div class="field-help">多个条件同时满足，取交集；付费按支付成功订单判断。</div></div>
       <div class="field span2" id="cpAudienceField"><span class="required">导入用户 UID</span><div class="coupon-upload"><a class="btn small" href="assets/templates/coupon-audience-template.xlsx" download="优惠券指定人群导入模板.xlsx">下载 Excel 模板</a><input name="audienceFile" type="file" aria-label="上传指定人群 Excel" accept=".xlsx"></div><div class="field-help">仅支持 .xlsx，且只能有一个含数据的工作表；首列为 UID，从第 2 行起每行填写一个，使用文本格式保留前导零与长 UID。重复 UID 自动去重。原型单次最多 10,000 行，文件不超过 5 MB。</div><div class="coupon-import-result" id="cpImportResult" aria-live="polite"></div></div>
       ${field('发放时间',radios('timingType',[['IMMEDIATE','立即发放'],['SCHEDULED','定时发放（暂不支持）',true]],'IMMEDIATE'),'创建后立即生效。',true,true)}
@@ -157,7 +157,7 @@ const CouponUI = (() => {
       }
 
       const count=pack?C.audienceUsers(db,{audienceType:'CONDITIONS',audienceConditions:conditions()}).length:uids?importedUids.length:db.users.length;
-      $('#cpTimingHelp .field-help').textContent=triggered?`当前符合条件 ${count} 人（仅供预览）；进入任一所选场景时实时校验资格。`:manual?'请至少选择一个触发场景。':'创建后立即接收接口请求；无需选择发放人群，由接口调用方传入用户 UID、业务名称、来源系统及唯一奖励明细编号。';
+      $('#cpTimingHelp .field-help').textContent=triggered?`当前符合条件 ${count} 人（仅供预览）；命中所选场景事件时实时校验资格。`:manual?'请至少选择一个触发场景。':'创建后立即接收接口请求；无需选择发放人群，由接口调用方传入用户 UID、业务名称、来源系统及唯一奖励明细编号。';
       SelectControls.refresh(form);
     };
     form.elements.templateId.onchange=()=>{
