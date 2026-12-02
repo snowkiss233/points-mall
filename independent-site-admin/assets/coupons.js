@@ -23,8 +23,8 @@ const Coupons = (() => {
   function displayStatus(c,t=now()){return c.status==='AVAILABLE'?(ms(t)>=ms(c.validTo)?'EXPIRED':ms(t)<ms(c.validFrom)?'PENDING':'AVAILABLE'):c.status;}
   const methodLabels={MANUAL:'人工发放',SYSTEM:'接口发放'};
   const repeatPolicyLabels={ONCE:'仅领取一次',CYCLE:'可重复领取'};
-  const triggerSceneLabels={HOME:'首页',PRODUCT_DETAIL:'商品详情页',GAME_LIST:'游戏列表',PAYMENT_SUCCESS:'支付完成',NEW_USER_REGISTERED:'新注册用户',PLAN_START:'计划开启时（历史）',API_REQUEST:'接口请求时'};
-  const clientTriggerScenes=['HOME','PRODUCT_DETAIL','GAME_LIST','PAYMENT_SUCCESS','NEW_USER_REGISTERED'];
+  const triggerSceneLabels={HOME:'首页',PRODUCT_DETAIL:'商品详情页',GAME_LIST:'游戏列表',CREATE_ORDER:'订单创建成功',PAYMENT_SUCCESS:'支付成功',NEW_USER_REGISTERED:'账号创建成功',PLAN_START:'计划开启时（历史）',API_REQUEST:'接口请求时'};
+  const clientTriggerScenes=['HOME','PRODUCT_DETAIL','GAME_LIST','CREATE_ORDER','PAYMENT_SUCCESS','NEW_USER_REGISTERED'];
   const sceneTriggered=b=>b.method==='MANUAL'&&b.triggerScenes?.some(scene=>clientTriggerScenes.includes(scene));
   const detailTriggered=b=>sceneTriggered(b)&&b.triggerScenes.includes('PRODUCT_DETAIL');
   function templateState(c){return c.status;}
