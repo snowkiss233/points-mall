@@ -14,6 +14,7 @@
   };
   const categoryIsCdk = categoryId => db.categories.find(c => c.uid === categoryId)?.['分类名称'] === '游戏道具 CDK';
   const gameBanner = columnId => db.columns.find(c => c.uid === columnId)?.['栏目名称'] === '游戏详情页Banner';
+  const gameDetailAd = (columnId,position) => db.columns.find(c => c.uid === columnId)?.['栏目名称'] === '广告' && (position || '').startsWith('商品详情页-');
 
   openForm = function(key,id=null,defaults={}) {
     const before = forms.size;
@@ -24,7 +25,7 @@
     if (!form) return;
     const help = (name,message) => fieldWrap(form,name)?.insertAdjacentHTML('beforeend',`<div class="field-help">${esc(message)}</div>`);
     if (key === 'recommend') {
-      help('关联游戏','可选择多个游戏；不选时在所有游戏对应的商品详情页展示，选中后仅在所选游戏对应的商品详情页展示。');
+      help('关联游戏','支持多选游戏；不选择时在全部游戏商详展示，选择后仅在所选游戏商详展示。');
       help('图片','游戏详情页Banner需配置图片、链接类型和链接地址。');
     }
     if (key === 'products') {
@@ -41,8 +42,9 @@
     if (!state || !form) return;
     if (state.key === 'recommend') {
       const banner=gameBanner(form.elements.namedItem('推荐区域')?.value);
-      toggle(form,'关联游戏',banner);
-      toggle(form,'选择商品',!banner);
+      const detailAd=gameDetailAd(form.elements.namedItem('推荐区域')?.value,form.elements.namedItem('广告位置')?.value);
+      toggle(form,'关联游戏',banner || detailAd);
+      toggle(form,'选择商品',!banner && db.columns.find(c => c.uid === form.elements.namedItem('推荐区域')?.value)?.['栏目名称'] !== '广告');
     }
     if (state.key === 'products') {
       const eligible=categoryIsCdk(form.elements.namedItem('商品分类')?.value);
@@ -58,7 +60,7 @@
       out['商品别名']=[...new Set((form.elements.namedItem('商品别名')?.value||'').split(/[\n,，、]/).map(s=>s.trim()).filter(Boolean))];
       if (!categoryIsCdk(out['商品分类'])) out['商详样式']='当前默认样式';
     }
-    if (state?.key === 'recommend' && !gameBanner(out['推荐区域'])) out['关联游戏']=[];
+    if (state?.key === 'recommend' && !gameBanner(out['推荐区域']) && !gameDetailAd(out['推荐区域'],out['广告位置'])) out['关联游戏']=[];
     return out;
   };
 

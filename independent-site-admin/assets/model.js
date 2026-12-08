@@ -145,6 +145,7 @@ const Model = (() => {
   }
 
   function refresh(db) {
+    for (const user of db.users || []) { user['账号状态'] ||= '正常'; user['注销申请时间'] ||= '—'; user['注销完成时间'] ||= '—'; }
     for (const [key, schema] of Object.entries(SCHEMA)) {
       if (!schema.columns) continue;
       for (const row of db[key] || []) for (const [label, relation] of Object.entries(relations(key, row))) {
