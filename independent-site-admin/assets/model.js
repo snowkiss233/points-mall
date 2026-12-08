@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 45;
+  const VERSION = 46;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -18,6 +18,13 @@ const Model = (() => {
   }
   let sequence = 0;
   const uid = (prefix = 'local') => `${prefix}-${Date.now().toString(36)}-${(++sequence).toString(36)}`;
+
+  function promotionTargetIds(key, row) {
+    if (row['适用对象'] === '全局默认') return [];
+    const label = key === 'gifts' ? '关联购买商品' : '主商品';
+    const ids = row.refs?.[label];
+    return Array.isArray(ids) ? ids : [];
+  }
 
   function relations(key, row = {}) {
     const result = {};
@@ -61,8 +68,8 @@ const Model = (() => {
     }
     if (['gifts','bundles'].includes(key) && row['适用对象'] === '全局默认') {
       const relation = key === 'gifts' ? '关联购买商品' : '主商品';
-      row.refs[relation] = key === 'gifts' ? [] : '';
-      row[relation] = key === 'gifts' ? [] : '';
+      row.refs[relation] = [];
+      row[relation] = [];
     }
     if (key === 'articles' && row['指定范围'] === '不绑定') row.refs['指定游戏/平台'] = '';
     if (key === 'permissions' && row['菜单类型'] === '一级菜单') row.refs['父级菜单'] = '';
@@ -196,7 +203,7 @@ const Model = (() => {
 
   function envelope(db) {
     const errors = [];
-    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,44,VERSION].includes(db.version)) return ['不支持的备份版本'];
+    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,44,45,VERSION].includes(db.version)) return ['不支持的备份版本'];
     if (db.version < 12 && db.searchHints !== undefined && !Array.isArray(db.searchHints)) errors.push('旧搜索底纹数据必须是数组');
     const collections = [...Object.keys(SCHEMA).filter(k => SCHEMA[k].columns && (k !== 'searchPlaceholder' || db.version >= 23) && (!['gifts','bundles'].includes(k) || db.version >= 25) && (k !== 'activationRegions' || db.version >= 40)), 'productSuppliers'];
     for (const key of collections) {
@@ -239,6 +246,7 @@ const Model = (() => {
       }
       if (key === 'bundles') {
         const prices = row['加购商品加购价'] || {}, selected = row.refs?.['加购商品'] || [];
+        if (Array.isArray(selected) && promotionTargetIds(key,row).some(id => selected.includes(id))) fail(key,row,'加购商品不能与任一主商品相同');
         if (!object(prices) || Object.entries(prices).some(([id,value]) => !selected.includes(id) || typeof value !== 'number' || !Number.isFinite(value) || value < 0)) fail(key,row,'加购价格式错误');
       }
       for (const f of fields(key)) {
@@ -332,7 +340,6 @@ const Model = (() => {
     }
     const giftBlocked = new Set((db.giftBlacklist || []).filter(r=>r.status==='启用').map(r=>r.productId));
     const bundleBlocked = new Set((db.bundleBlacklist || []).filter(r=>r.status==='启用').map(r=>r.productId));
-    const activeScopeIds = (key,row) => row['适用对象'] === '全局默认' ? [] : key === 'gifts' ? (row.refs?.['关联购买商品'] || []) : [row.refs?.['主商品']].filter(Boolean);
     for (const key of ['gifts','bundles']) {
       const enabled=(db[key]||[]).filter(row=>row['状态']==='启用'),globals=enabled.filter(row=>row['适用对象']==='全局默认');
       if (globals.length>1) errors.push(`${SCHEMA[key].name}只能有一条启用的全局默认规则`);
@@ -340,11 +347,11 @@ const Model = (() => {
       for (const row of db[key]||[]) {
         if (!['全局默认','指定商品'].includes(row['适用对象'])) errors.push(`${SCHEMA[key].name} ${row.uid}：适用对象无效`);
         if (row['状态']!=='启用') continue;
-        for (const id of activeScopeIds(key,row)) { if (seenTargets.has(id)) errors.push(`${SCHEMA[key].name}：指定商品重复配置`); seenTargets.add(id); }
+        for (const id of promotionTargetIds(key,row)) { if (seenTargets.has(id)) errors.push(`${SCHEMA[key].name}：指定商品重复配置`); seenTargets.add(id); }
       }
     }
     for (const row of db.gifts || []) if (row['适用对象']!=='全局默认' && (row.refs?.['关联购买商品'] || []).some(id=>giftBlocked.has(id))) errors.push(`购买赠送 ${row.uid}：关联商品已在启用的商品黑名单中`);
-    for (const row of db.bundles || []) if ((row['适用对象']!=='全局默认'&&row.refs?.['主商品']&&bundleBlocked.has(row.refs['主商品'])) || (row.refs?.['加购商品']||[]).some(id=>bundleBlocked.has(id))) errors.push(`加购商品管理 ${row.uid}：适用商品或加购商品已在启用的商品黑名单中`);
+    for (const row of db.bundles || []) if (promotionTargetIds('bundles',row).some(id=>bundleBlocked.has(id)) || (row.refs?.['加购商品']||[]).some(id=>bundleBlocked.has(id))) errors.push(`加购商品管理 ${row.uid}：适用商品或加购商品已在启用的商品黑名单中`);
     for (const [role, ids] of Object.entries(db.rolePermissions)) if (!get(db,'roles',role) || ids.some(id=>!get(db,'permissions',id))) errors.push('角色授权引用不存在');
     for (const item of db.trash) if (!SCHEMA[item.key]?.columns || !object(item.row) || !text(item.row.uid)) errors.push('回收站记录格式错误');
     if (typeof PhaseOne !== 'undefined') errors.push(...PhaseOne.validate(db));
@@ -376,7 +383,9 @@ const Model = (() => {
       row.refs = {};
       const draft = {...row,_migrating:true};
       for (const [label, relation] of Object.entries(relations(key,row))) {
-        const old = row[label], values = relation.multi ? old || [] : old ? [old] : [];
+        const old = row[label];
+        const legacyBundleMain = key === 'bundles' && label === '主商品' && typeof old === 'string';
+        const values = relation.multi && !legacyBundleMain ? old || [] : old ? [old] : [];
         if (!Array.isArray(values)) throw new Error(`${schema.name}的${label}格式错误`);
         const ids = values.flatMap(value => {
           const matches = choices(db,relation.target,key,label,draft).filter(r=>name(relation.target,r) === value);
@@ -466,7 +475,7 @@ const Model = (() => {
         const blocked=new Set((db[ key==='gifts'?'giftBlacklist':'bundleBlacklist']||[]).filter(item=>item.status==='启用').map(item=>item.productId));
         for (const row of sample[key]) {
           if (known.has(row.uid)) continue;
-          const linked=key==='gifts'?row.refs?.['关联购买商品']||[]:[row.refs?.['主商品'],...(row.refs?.['可选商品']||[])];
+          const linked=key==='gifts'?row.refs?.['关联购买商品']||[]:[row.refs?.['主商品'],...(row.refs?.['可选商品']||[])].flat();
           if (linked.some(id=>blocked.has(id))) continue;
           db[key].push(copy(row));
         }
@@ -584,6 +593,15 @@ const Model = (() => {
       if(admin&&permission){db.rolePermissions[admin.uid]||=[];if(!db.rolePermissions[admin.uid].includes(permission.uid))db.rolePermissions[admin.uid].push(permission.uid);}
       db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'商品管理新增只读商品角标变更日志菜单；记录人工及系统变更来源、前后状态和平台购买项信息'});
     }
+    if (db.version < 46) {
+      const retiredBundles = (db.trash || []).filter(item => item.key === 'bundles').map(item => item.row);
+      for (const row of [...(db.bundles || []), ...retiredBundles]) {
+        row.refs ||= {};
+        const old = row.refs['主商品'];
+        row.refs['主商品'] = row['适用对象'] === '全局默认' ? [] : Array.isArray(old) ? old : old ? [old] : [];
+      }
+      db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'加购规则支持多个主商品，保留原有主商品、加购商品及价格'});
+    }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};
     return db;
@@ -626,5 +644,5 @@ const Model = (() => {
     const parent = parentKey && get(db,parentKey,route.parent);
     return {parentKey,parent,valid:!parentKey || Boolean(parent)};
   }
-  return {VERSION,ALL_CHANNELS,copy,uid,name,get,benefitSpec,saveBenefitSpec,fields,relations,choices,formDraft,fromForm,promotionStatus,statusAction,stockRows,productSupplierBindings,resolveProductSupplier,refresh,references,matches,validate,prepare,addStock,routeInfo,routeHref,parentContext};
+  return {VERSION,ALL_CHANNELS,copy,uid,name,get,benefitSpec,saveBenefitSpec,fields,relations,promotionTargetIds,choices,formDraft,fromForm,promotionStatus,statusAction,stockRows,productSupplierBindings,resolveProductSupplier,refresh,references,matches,validate,prepare,addStock,routeInfo,routeHref,parentContext};
 })();
