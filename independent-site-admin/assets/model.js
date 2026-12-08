@@ -212,7 +212,12 @@ const Model = (() => {
     }
     if (key === 'products' && label === '供货商') return db.productSuppliers.some(b => b.productId === row.uid && b.supplierId === value);
     if (typeof filter?.options === 'string') return [row.refs?.[label]].flat().includes(value);
-    const actual = row[label];
+    let actual = row[label];
+    if (key === 'users') {
+      if (label === '用户id') actual = row['平台统一用户id'];
+      if (label === '注册渠道') actual = row['注册渠道名称'];
+      if (label === '实名认证') actual = row['实名认证'] === '已认证' ? '是' : row['实名认证'] === '未认证' ? '否' : row['实名认证'];
+    }
     if (Array.isArray(value)) {
       const [start,end] = Array.isArray(actual) ? actual : [actual,actual];
       return (!value[0] || String(end || '').slice(0,10) >= value[0].slice(0,10)) && (!value[1] || String(start || '').slice(0,10) <= value[1].slice(0,10));
