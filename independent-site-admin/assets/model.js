@@ -26,6 +26,24 @@ const Model = (() => {
     return Array.isArray(ids) ? ids : [];
   }
 
+  function bundleScopeConflict(db, row) {
+    if (row['状态'] !== '启用') return '';
+    const isGlobal = row['适用对象'] === '全局默认';
+    const addons = new Set(row.refs?.['加购商品'] || []);
+    for (const other of db.bundles) {
+      const otherIsGlobal = other['适用对象'] === '全局默认';
+      if (other.uid === row.uid || other['状态'] !== '启用' || otherIsGlobal === isGlobal) continue;
+      const specific = isGlobal ? other : row;
+      const mainId = promotionTargetIds('bundles',specific)[0];
+      const addonId = (other.refs?.['加购商品'] || []).find(id => addons.has(id));
+      if (!mainId || !addonId) continue;
+      const mainName = name('products',get(db,'products',mainId));
+      const addonName = name('products',get(db,'products',addonId));
+      return `主商品「${mainName}」与加购商品「${addonName}」在全局默认和指定商品规则中重复，请移除重复加购商品或禁用其中一条规则`;
+    }
+    return '';
+  }
+
   function relations(key, row = {}) {
     const result = {};
     for (const f of fields(key)) if (typeof f.options === 'string') result[f.label] = {target:f.options, multi:f.type === 'multi' || f.type === 'productMulti'};
@@ -644,5 +662,5 @@ const Model = (() => {
     const parent = parentKey && get(db,parentKey,route.parent);
     return {parentKey,parent,valid:!parentKey || Boolean(parent)};
   }
-  return {VERSION,ALL_CHANNELS,copy,uid,name,get,benefitSpec,saveBenefitSpec,fields,relations,promotionTargetIds,choices,formDraft,fromForm,promotionStatus,statusAction,stockRows,productSupplierBindings,resolveProductSupplier,refresh,references,matches,validate,prepare,addStock,routeInfo,routeHref,parentContext};
+  return {VERSION,ALL_CHANNELS,copy,uid,name,get,benefitSpec,saveBenefitSpec,fields,relations,promotionTargetIds,bundleScopeConflict,choices,formDraft,fromForm,promotionStatus,statusAction,stockRows,productSupplierBindings,resolveProductSupplier,refresh,references,matches,validate,prepare,addStock,routeInfo,routeHref,parentContext};
 })();
