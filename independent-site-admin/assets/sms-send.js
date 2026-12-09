@@ -4,20 +4,21 @@ GROUPS.find(g=>g[0]==='用户管理')[1].push('smsSend');
 SCHEMA.smsSend={name:'短信发送管理',filters:[],fields:[],actions:[]};
 const SmsSend=(()=>{
  const samples=[
-  {name:'周末游戏特惠通知（示例）',audience:'all',uids:[],message:'周末游戏特惠活动已开启，欢迎前往商城查看。',time:'2026/12/08 10:30:00',sentAt:'2026/12/08 10:30:00',status:'发送成功',sendMode:'即时发送'},
-  {name:'老用户专享活动（示例）',audience:'selected',uids:['DEMO1001','DEMO1002','DEMO1003'],fileName:'老用户名单.xlsx',message:'专享活动已开启，欢迎登录商城了解详情。',time:'2026/12/06 15:20:00',sentAt:'2026/12/06 15:20:00',status:'部分失败',sendMode:'即时发送'},
-  {name:'新游戏上架通知（示例）',audience:'all',uids:[],message:'新游戏现已上架，欢迎前往商城查看。',time:'2026/12/03 11:00:00',sentAt:'2026/12/03 11:00:00',status:'发送失败',sendMode:'即时发送'},
-  {name:'节日活动预告（示例）',audience:'all',uids:[],message:'节日活动即将开启，欢迎关注。',time:'2026/12/08 09:00:00',status:'待发送',sendMode:'定时发送',scheduledAt:'2027-01-01T10:00'},
-  {name:'游戏活动通知（示例）',audience:'all',uids:[],message:'游戏活动已开启，欢迎查看。',time:'2026/12/08 12:30:00',sentAt:'2026/12/08 12:30:00',status:'发送中',sendMode:'即时发送'}
+  {name:'周末游戏特惠通知（示例）',audience:'all',uids:[],message:'周末游戏特惠活动已开启，欢迎前往商城查看。',time:'2026/12/08 10:30:00',sentAt:'2026/12/08 10:30:00',status:'发送成功',successCount:1000,targetCount:1000,sendMode:'即时发送'},
+  {name:'老用户专享活动（示例）',audience:'selected',uids:['DEMO1001','DEMO1002','DEMO1003'],fileName:'老用户名单.xlsx',message:'专享活动已开启，欢迎登录商城了解详情。',time:'2026/12/06 15:20:00',sentAt:'2026/12/06 15:20:00',status:'部分失败',successCount:988,targetCount:1000,sendMode:'即时发送'},
+  {name:'新游戏上架通知（示例）',audience:'all',uids:[],message:'新游戏现已上架，欢迎前往商城查看。',time:'2026/12/03 11:00:00',sentAt:'2026/12/03 11:00:00',status:'发送失败',successCount:0,targetCount:1000,sendMode:'即时发送'},
+  {name:'节日活动预告（示例）',audience:'all',uids:[],message:'节日活动即将开启，欢迎关注。',time:'2026/12/08 09:00:00',status:'待发送',successCount:null,targetCount:null,sendMode:'定时发送',scheduledAt:'2027-01-01T10:00'},
+  {name:'游戏活动通知（示例）',audience:'all',uids:[],message:'游戏活动已开启，欢迎查看。',time:'2026/12/08 12:30:00',sentAt:'2026/12/08 12:30:00',status:'发送中',successCount:358,targetCount:1000,sendMode:'即时发送'}
  ];
  const signed=text=>'【YOPLAY】'+String(text||'').replace(/^(?:\s*【YOPLAY】)+\s*/g,'');
  const statusOf=r=>r.status&&r.status!=='演示已完成'&&r.status!=='演示已创建'?r.status:'未执行（历史演示）';
+ const progressOf=r=>Number.isInteger(r.successCount)&&Number.isInteger(r.targetCount)?`${r.successCount}/${r.targetCount}`:'—';
  const sendTime=r=>r.sendMode==='定时发送'?(r.scheduledAt?r.scheduledAt.replace('T',' ')+'（北京时间）':'—'):(r.sentAt?r.sentAt+'（北京时间）':'—');
  let records=[], importedUids=[],importedFile='', importVersion=0;
  try{records=JSON.parse(localStorage.getItem('yoplay-v129-sms-demo')||'[]')}catch{}
  function render(){
   const rows=[...records,...samples];
-  document.querySelector('#content').innerHTML=`<div class="page-head"><div><h1>短信发送管理</h1><p>管理短信发送任务。仅为交互演示，不发送真实短信。</p></div><div class="btn-row"><button class="btn primary" data-sms-create>＋ 新建任务</button></div></div><section class="panel"><div class="panel-title"><h3>发送任务记录</h3><span class="muted">共 ${rows.length} 条</span></div><div class="table-wrap"><table><thead><tr><th>任务名称</th><th>发送对象</th><th>短信内容</th><th>发送方式</th><th>发送时间</th><th>创建时间</th><th>状态</th><th>操作</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.audience==='all'?'全部用户':'指定用户（'+r.uids.length+' 个 UID）')}</td><td>${esc(signed(r.message))}</td><td>${esc(r.sendMode||'即时发送')}</td><td>${esc(sendTime(r))}</td><td>${esc(r.time)}</td><td>${esc(statusOf(r))}</td><td><button class="link-btn" data-sms-detail="${i}">详情</button></td></tr>`).join('')||'<tr><td colspan="8" class="muted">暂无发送任务，点击右上角「新建任务」创建。</td></tr>'}</tbody></table></div><div class="panel-pad muted">状态说明：待发送（等待执行）、发送中、发送成功、部分失败、发送失败。示例状态为虚构，原型任务不连接发送服务。</div></section>`;
+  document.querySelector('#content').innerHTML=`<div class="page-head"><div><h1>短信发送管理</h1><p>管理短信发送任务。仅为交互演示，不发送真实短信。</p></div><div class="btn-row"><button class="btn primary" data-sms-create>＋ 新建任务</button></div></div><section class="panel"><div class="panel-title"><h3>发送任务记录</h3><span class="muted">共 ${rows.length} 条</span></div><div class="table-wrap"><table><thead><tr><th>任务名称</th><th>发送对象</th><th>短信内容</th><th>发送方式</th><th>发送时间</th><th>创建时间</th><th>成功数/预计数</th><th>状态</th><th>操作</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.audience==='all'?'全部用户':'指定用户（'+r.uids.length+' 个 UID）')}</td><td>${esc(signed(r.message))}</td><td>${esc(r.sendMode||'即时发送')}</td><td>${esc(sendTime(r))}</td><td>${esc(r.time)}</td><td>${esc(progressOf(r))}</td><td>${esc(statusOf(r))}</td><td><button class="link-btn" data-sms-detail="${i}">详情</button></td></tr>`).join('')||'<tr><td colspan="9" class="muted">暂无发送任务，点击右上角「新建任务」创建。</td></tr>'}</tbody></table></div><div class="panel-pad muted">成功数/预计数：分母为本任务锁定的发送人数；未开始发送或人数尚未锁定时显示“—”。状态说明：待发送、发送中、发送成功、部分失败、发送失败。示例状态和人数为虚构，原型任务不连接发送服务。</div></section>`;
  }
  function create(){
   importedUids=[];importedFile='';importVersion++;
@@ -46,7 +47,7 @@ const SmsSend=(()=>{
   const b=e.target.closest('[data-sms-detail]');if(!b)return;const r=[...records,...samples][Number(b.dataset.smsDetail)];if(!r)return;
   const input=(label,value,extra='')=>`<label class="field ${extra}"><span>${esc(label)}</span><input readonly value="${esc(value||'—')}"></label>`;
   const audience=r.audience==='all'?'全部用户':`指定用户（${(r.uids||[]).length} 个 UID）`;
-  modal('短信发送任务详情',`<div class="form-grid">${input('任务名称',r.name,'span2')}${input('发送对象',audience)}${input('导入文件',r.audience==='all'?'—':(r.fileName||'未记录'))}${input('发送方式',r.sendMode||'即时发送')}${input('发送时间',sendTime(r))}${input('创建时间',r.time)}${input('状态',statusOf(r))}${r.audience==='selected'?`<label class="field span2"><span>用户 UID</span><textarea readonly rows="3">${esc((r.uids||[]).join('、')||'—')}</textarea></label>`:''}<label class="field span2"><span>短信内容</span><textarea readonly rows="4">${esc(signed(r.message))}</textarea></label></div>`,`<button class="btn" data-action="close">关闭</button>`);
+  modal('短信发送任务详情',`<div class="form-grid">${input('任务名称',r.name,'span2')}${input('发送对象',audience)}${input('导入文件',r.audience==='all'?'—':(r.fileName||'未记录'))}${input('发送方式',r.sendMode||'即时发送')}${input('发送时间',sendTime(r))}${input('创建时间',r.time)}${input('成功数/预计数',progressOf(r))}${input('状态',statusOf(r))}${r.audience==='selected'?`<label class="field span2"><span>用户 UID</span><textarea readonly rows="3">${esc((r.uids||[]).join('、')||'—')}</textarea></label>`:''}<label class="field span2"><span>短信内容</span><textarea readonly rows="4">${esc(signed(r.message))}</textarea></label></div>`,`<button class="btn" data-action="close">关闭</button>`);
 
  });
  return {render};
