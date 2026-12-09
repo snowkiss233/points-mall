@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="296" viewBox="0 0 1120 296" role="img" aria-labelledby="title desc">
+  <title id="title">SKU 优惠角标展示优先级</title>
+  <desc id="desc">同时命中折扣和优惠券时只展示折扣角标；仅命中优惠券时展示优惠券角标。</desc>
+  <rect width="1120" height="296" rx="16" fill="#17171d" stroke="#34343c"/>
+  <text x="32" y="43" fill="#f3f3f5" font-family="Microsoft YaHei, sans-serif" font-size="20" font-weight="700">SKU 优惠角标展示规则</text>
+  <text x="32" y="70" fill="#a4a4ad" font-family="Microsoft YaHei, sans-serif" font-size="13">同一个 SKU 只展示一个优惠角标，优先级：折扣 ＞ 优惠券</text>
+  <path d="M560 92v174" stroke="#35353c"/>
+
+  <text x="32" y="112" fill="#c6c6cd" font-family="Microsoft YaHei, sans-serif" font-size="13" font-weight="700">同时有折扣和优惠券</text>
+  <rect x="32" y="132" width="294" height="102" rx="10" fill="#202025" stroke="#4b4b54"/>
+  <rect x="215" y="119" width="92" height="32" rx="3" fill="#ff4840"/>
+  <path d="M227 127h8l6 6-7 8-7-6z" fill="none" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="230" cy="130" r="1" fill="#fff"/>
+  <text x="247" y="140" fill="#fff" font-family="Microsoft YaHei, sans-serif" font-size="14" font-weight="700">折扣</text>
+  <text x="51" y="176" fill="#e5e5e8" font-family="Microsoft YaHei, sans-serif" font-size="16" font-weight="700">150 金鹰币</text>
+  <text x="51" y="207" fill="#ff6c64" font-family="Microsoft YaHei, sans-serif" font-size="14">折扣价 ¥7.60</text>
+  <text x="350" y="166" fill="#f4d277" font-family="Microsoft YaHei, sans-serif" font-size="14" font-weight="700">仅展示折扣角标</text>
+  <text x="350" y="190" fill="#96969f" font-family="Microsoft YaHei, sans-serif" font-size="12">优惠券角标不与折扣角标并列</text>
+  <text x="350" y="216" fill="#72727c" font-family="Microsoft YaHei, sans-serif" font-size="12">示意：此 SKU 同时命中两种优惠</text>
+
+  <text x="592" y="112" fill="#c6c6cd" font-family="Microsoft YaHei, sans-serif" font-size="13" font-weight="700">只有优惠券</text>
+  <rect x="592" y="132" width="294" height="102" rx="10" fill="#202025" stroke="#4b4b54"/>
+  <path d="M775 119h61l5 5v27h-66z" fill="#f2a62c"/>
+  <path d="M785 126h15v4a2 2 0 0 0 0 5v4h-15v-4a2 2 0 0 0 0-5z" fill="none" stroke="#25170a" stroke-width="1.5"/>
+  <path d="M790 128l4 9m0-9-4 9" stroke="#25170a" stroke-width="1.1"/>
+  <text x="807" y="140" fill="#25170a" font-family="Microsoft YaHei, sans-serif" font-size="14" font-weight="700">券</text>
+  <text x="611" y="176" fill="#e5e5e8" font-family="Microsoft YaHei, sans-serif" font-size="16" font-weight="700">2500 金鹰币</text>
+  <text x="611" y="207" fill="#e9bd61" font-family="Microsoft YaHei, sans-serif" font-size="14">可用优惠券</text>
+  <text x="910" y="166" fill="#f4d277" font-family="Microsoft YaHei, sans-serif" font-size="14" font-weight="700">展示优惠券角标</text>
+  <text x="910" y="190" fill="#96969f" font-family="Microsoft YaHei, sans-serif" font-size="12">无折扣时按券优惠展示</text>
+  <text x="910" y="216" fill="#72727c" font-family="Microsoft YaHei, sans-serif" font-size="12">示意：此 SKU 不参与折扣</text>
+
+  <text x="32" y="270" fill="#7e7e88" font-family="Microsoft YaHei, sans-serif" font-size="11">无折扣、无优惠券的 SKU 不显示优惠角标。</text>
+</svg>
