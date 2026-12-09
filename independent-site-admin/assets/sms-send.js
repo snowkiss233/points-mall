@@ -11,14 +11,16 @@ const SmsSend=(()=>{
   {name:'游戏活动通知（示例）',audience:'all',uids:[],message:'游戏活动已开启，欢迎查看。',time:'2026/12/08 12:30:00',sentAt:'2026/12/08 12:30:00',status:'发送中',successCount:358,targetCount:1000,sendMode:'即时发送'}
  ];
  const signed=text=>'【YOPLAY】'+String(text||'').replace(/^(?:\s*【YOPLAY】)+\s*/g,'');
- const statusOf=r=>r.status&&r.status!=='演示已完成'&&r.status!=='演示已创建'?r.status:'未执行（历史演示）';
+ const statusOf=r=>canceledSamples.has(r.name)?'已取消':(r.status&&r.status!=='演示已完成'&&r.status!=='演示已创建'?r.status:'未执行（历史演示）');
  const progressOf=r=>Number.isInteger(r.successCount)&&Number.isInteger(r.targetCount)?`${r.successCount}/${r.targetCount}`:'—';
  const sendTime=r=>r.sendMode==='定时发送'?(r.scheduledAt?r.scheduledAt.replace('T',' ')+'（北京时间）':'—'):(r.sentAt?r.sentAt+'（北京时间）':'—');
  let records=[], importedUids=[],importedFile='', importVersion=0;
+ let canceledSamples=new Set();
  try{records=JSON.parse(localStorage.getItem('yoplay-v129-sms-demo')||'[]')}catch{}
+ try{canceledSamples=new Set(JSON.parse(localStorage.getItem('yoplay-v129-sms-cancelled-samples-demo')||'[]'))}catch{}
  function render(){
   const rows=[...records,...samples];
-  document.querySelector('#content').innerHTML=`<div class="page-head"><div><h1>短信发送管理</h1><p>管理短信发送任务。仅为交互演示，不发送真实短信。</p></div><div class="btn-row"><button class="btn primary" data-sms-create>＋ 新建任务</button></div></div><section class="panel"><div class="panel-title"><h3>发送任务记录</h3><span class="muted">共 ${rows.length} 条</span></div><div class="table-wrap"><table><thead><tr><th>任务名称</th><th>发送对象</th><th>短信内容</th><th>发送方式</th><th>发送时间</th><th>创建时间</th><th>成功数/预计数</th><th>状态</th><th>操作</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.audience==='all'?'全部用户':'指定用户（'+r.uids.length+' 个 UID）')}</td><td>${esc(signed(r.message))}</td><td>${esc(r.sendMode||'即时发送')}</td><td>${esc(sendTime(r))}</td><td>${esc(r.time)}</td><td>${esc(progressOf(r))}</td><td>${esc(statusOf(r))}</td><td><button class="link-btn" data-sms-detail="${i}">详情</button></td></tr>`).join('')||'<tr><td colspan="9" class="muted">暂无发送任务，点击右上角「新建任务」创建。</td></tr>'}</tbody></table></div><div class="panel-pad muted">成功数/预计数：分母为本任务锁定的发送人数；未开始发送或人数尚未锁定时显示“—”。状态说明：待发送、发送中、发送成功、部分失败、发送失败。示例状态和人数为虚构，原型任务不连接发送服务。</div></section>`;
+  document.querySelector('#content').innerHTML=`<div class="page-head"><div><h1>短信发送管理</h1><p>管理短信发送任务。仅为交互演示，不发送真实短信。</p></div><div class="btn-row"><button class="btn primary" data-sms-create>＋ 新建任务</button></div></div><section class="panel"><div class="panel-title"><h3>发送任务记录</h3><span class="muted">共 ${rows.length} 条</span></div><div class="table-wrap"><table><thead><tr><th>任务名称</th><th>发送对象</th><th>短信内容</th><th>发送方式</th><th>发送时间</th><th>创建时间</th><th>成功数/预计数</th><th>状态</th><th>操作</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.audience==='all'?'全部用户':'指定用户（'+r.uids.length+' 个 UID）')}</td><td>${esc(signed(r.message))}</td><td>${esc(r.sendMode||'即时发送')}</td><td>${esc(sendTime(r))}</td><td>${esc(r.time)}</td><td>${esc(progressOf(r))}</td><td>${esc(statusOf(r))}</td><td><button class="link-btn" data-sms-detail="${i}">详情</button>${statusOf(r)==='待发送'?` <button class="link-btn danger" data-sms-cancel-task="${i}">取消发送</button>`:''}</td></tr>`).join('')||'<tr><td colspan="9" class="muted">暂无发送任务，点击右上角「新建任务」创建。</td></tr>'}</tbody></table></div><div class="panel-pad muted">成功数/预计数：分母为本任务锁定的发送人数；未开始发送或人数尚未锁定时显示“—”。状态说明：待发送、发送中、发送成功、部分失败、发送失败、已取消。示例状态和人数为虚构，原型任务不连接发送服务。</div></section>`;
  }
  function create(){
   importedUids=[];importedFile='';importVersion++;
@@ -43,6 +45,8 @@ const SmsSend=(()=>{
  });
  document.addEventListener('click',e=>{
   if(e.target.closest('[data-sms-create]')){create();return}
+  const cancelTask=e.target.closest('[data-sms-cancel-task]');if(cancelTask){const index=Number(cancelTask.dataset.smsCancelTask),r=[...records,...samples][index];if(!r||statusOf(r)!=='待发送')return;modal('确认取消发送',`<p>确定取消任务「${esc(r.name)}」？取消后任务状态将变为「已取消」，不会发送短信。</p>`,`<button class="btn" data-action="close">返回</button><button class="btn primary" data-sms-confirm-cancel="${index}">确认取消</button>`);return}
+  const confirmCancel=e.target.closest('[data-sms-confirm-cancel]');if(confirmCancel){const index=Number(confirmCancel.dataset.smsConfirmCancel);if(index<records.length){records[index].status='已取消';localStorage.setItem('yoplay-v129-sms-demo',JSON.stringify(records));}else{const r=samples[index-records.length];if(r)canceledSamples.add(r.name);localStorage.setItem('yoplay-v129-sms-cancelled-samples-demo',JSON.stringify([...canceledSamples]));}confirmCancel.closest('.overlay').remove();render();return}
   const cancel=e.target.closest('[data-sms-cancel]');if(cancel){cancel.closest('.overlay').remove();return}
   const b=e.target.closest('[data-sms-detail]');if(!b)return;const r=[...records,...samples][Number(b.dataset.smsDetail)];if(!r)return;
   const input=(label,value,extra='')=>`<label class="field ${extra}"><span>${esc(label)}</span><input readonly value="${esc(value||'—')}"></label>`;
