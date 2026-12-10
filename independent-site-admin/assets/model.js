@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 46;
+  const VERSION = 47;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -227,7 +227,7 @@ const Model = (() => {
 
   function envelope(db) {
     const errors = [];
-    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,VERSION].includes(db.version)) return ['不支持的备份版本'];
+    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,VERSION].includes(db.version)) return ['不支持的备份版本'];
     if (db.version < 12 && db.searchHints !== undefined && !Array.isArray(db.searchHints)) errors.push('旧搜索底纹数据必须是数组');
     const collections = [...Object.keys(SCHEMA).filter(k => SCHEMA[k].columns && (k !== 'searchPlaceholder' || db.version >= 23) && (!['gifts','bundles'].includes(k) || db.version >= 25) && (k !== 'activationRegions' || db.version >= 40)), 'productSuppliers'];
     for (const key of collections) {
@@ -625,6 +625,10 @@ const Model = (() => {
         row.refs['主商品'] = row['适用对象'] === '全局默认' ? [] : Array.isArray(old) ? old : old ? [old] : [];
       }
       db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'加购规则支持多个主商品，保留原有主商品、加购商品及价格'});
+    }
+    if (db.version < 47) {
+      for (const row of db.products || []) if (!['不过滤','过滤'].includes(row['搜索过滤'])) row['搜索过滤'] = '不过滤';
+      for (const item of db.trash || []) if (item.key === 'products' && object(item.row) && !['不过滤','过滤'].includes(item.row['搜索过滤'])) item.row['搜索过滤'] = '不过滤';
     }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};
