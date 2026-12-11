@@ -23,4 +23,10 @@
 .exchange-detail>div{padding:12px;border:1px solid var(--line);border-radius:7px;min-width:0}
 .exchange-detail small,.exchange-detail strong{display:block;overflow-wrap:anywhere}
 .exchange-detail small{color:var(--muted);margin-bottom:5px}
+.fortune-record-tabs{margin-bottom:16px}
+.fortune-record-detail{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fortune-record-detail>div{padding:11px;border:1px solid var(--line);border-radius:7px;min-width:0}
+.fortune-record-detail small,.fortune-record-detail strong{display:block;overflow-wrap:anywhere}
+.fortune-record-detail small{color:var(--muted);margin-bottom:5px}
 @media(max-width:760px){.activity-filter{grid-template-columns:1fr}.fortune-config-prize{grid-template-columns:1fr 110px}.fortune-config-prize button{grid-column:2}.exchange-detail{grid-template-columns:1fr}}
+@media(max-width:760px){.fortune-record-detail{grid-template-columns:1fr}}
