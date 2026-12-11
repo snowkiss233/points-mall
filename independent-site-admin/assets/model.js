@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 47;
+  const VERSION = 48;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -630,6 +630,7 @@ const Model = (() => {
       for (const row of db.products || []) if (!['不过滤','过滤'].includes(row['搜索过滤'])) row['搜索过滤'] = '不过滤';
       for (const item of db.trash || []) if (item.key === 'products' && object(item.row) && !['不过滤','过滤'].includes(item.row['搜索过滤'])) item.row['搜索过滤'] = '不过滤';
     }
+    if (db.version < 48 && typeof ActivityPages !== 'undefined') { ActivityPages.seed(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'新增福袋抽选专题页模板；保留现有专题页和模板配置'}); }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};
     return db;
