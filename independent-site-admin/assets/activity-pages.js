@@ -14,7 +14,7 @@ const ActivityPages=(()=>{
  const DEFAULT_RULES_TEXT='每个福袋包含 1 个随机游戏 CDKey，仅限中国大陆地区激活使用。购买后可直接领取，或在交换截止前提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。截止时间仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。';
  const LEGACY_RULES_TEXT='每个福袋包含 1 个随机游戏 CDKey。购买后可直接领取，或在活动结束前与其他用户交换；交换双方确认后自动发放且不可撤销。交换超时或活动结束仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。';
  const DEFAULT_EXCHANGE_NOTICE='1、购买福袋后若暂不领取激活码，可发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若到达交换截止时间仍未匹配成功，系统按活动策略自动发放原奖品或交由运营处理。';
- const samplePrizes=()=>[{id:'prize-1',productId:'1',probability:5},{id:'prize-2',productId:'3',probability:10},{id:'prize-3',productId:'4',probability:15},{id:'prize-4',productId:'5',probability:30},{id:'prize-5',productId:'6',probability:40}];
+ const samplePrizes=()=>[{id:'prize-1',order:1,productId:'1',probability:5},{id:'prize-2',order:2,productId:'3',probability:10},{id:'prize-3',order:3,productId:'4',probability:15},{id:'prize-4',order:4,productId:'5',probability:30},{id:'prize-5',order:5,productId:'6',probability:40}];
  const defaultTemplates=()=>[
   {id:'tpl-hero-grid',name:'主视觉 + 普通分区',description:'包含顶部主视觉和普通商品分区，不提供锚点导航；各分区内的卡片布局单独配置。',layout:'hero-grid',sections:[{id:'sec-hot',title:'热门精选',layout:'grid',productIds:['1','3','4','5']},{id:'sec-more',title:'更多好物',layout:'grid',productIds:['6','8','11']}],status:'启用',builtIn:true,updatedAt:'2026-11-01 10:00:00'},
   {id:'tpl-anchor',name:'主视觉 + 分区锚点导航',description:'包含顶部主视觉和分区锚点导航，点击锚点可跳转至对应分区；各分区内的卡片布局单独配置。',layout:'anchor-sections',sections:[{id:'sec-best',title:'人气榜单',layout:'grid',productIds:['1','3','5','6']},{id:'sec-special',title:'限时特惠',layout:'grid',productIds:['2','4','8','10']}],status:'启用',builtIn:true,updatedAt:'2026-11-01 10:00:00'},
@@ -40,6 +40,7 @@ const ActivityPages=(()=>{
    if(!act.exchange.confirmation||act.exchange.confirmation==='BOTH')act.exchange.confirmation='AUTO_MATCH';
    if(!act.exchange.noticeText)act.exchange.noticeText=DEFAULT_EXCHANGE_NOTICE;
    if(act.rulesText===LEGACY_RULES_TEXT)act.rulesText=DEFAULT_RULES_TEXT;
+   act.prizes=(act.prizes||[]).map((p,i)=>({...p,order:Number.isInteger(Number(p.order))&&Number(p.order)>=1?Number(p.order):i+1}));
   }
   if(oldTpl){oldTpl.name='福袋抽选 + 奖品交换';oldTpl.description='展示关联福袋活动的奖品概率、购买入口、交换入口和活动规则；活动规则在「福袋活动」独立配置。';oldTpl.layout='fortune-bag';oldTpl.sections=[];for(const key of ['drawPrice','purchaseLimit','exchangeLimit','activityEndAt','rulesText'])delete oldTpl[key];}
   const a=db.fortuneActivities[0],products=db.products||[],p=id=>products.find(x=>x.uid===id)?.['商品名称']||'演示奖品';
