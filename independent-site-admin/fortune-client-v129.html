@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>锦鲤焕游福袋 · YOPLAY 商城客户端交互原型（V1.2.9）</title>
+<style>
+:root{
+  --topic-page-bg:#1C1C1C;
+  --surface:#161616;
+  --surface-2:#202024;
+  --surface-3:#26262B;
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.14);
+  --text:rgba(255,255,255,.92);
+  --muted:rgba(255,255,255,.54);
+  --faint:rgba(255,255,255,.36);
+  --orange:#F37F19;
+  --orange-hover:#FF8F2E;
+  --gold:#F79009;
+  --green:#1BB373;
+  --red:#F04438;
+  --chip-light:#F2F3F5;
+  --chip-dark:#313338;
+  --radius:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--topic-page-bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+/* Demo control bar */
+.demo-bar{position:sticky;top:0;z-index:60;background:#0F1117;border-bottom:1px solid rgba(243,127,25,.35);padding:8px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:12px}
+.demo-tag{background:rgba(243,127,25,.16);color:#FFA94D;border:1px solid rgba(243,127,25,.4);padding:2px 8px;border-radius:3px;font-weight:600;white-space:nowrap}
+.demo-scenarios{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.demo-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.78);padding:4px 9px;border-radius:3px;font-size:12px;transition:.15s}
+.demo-pill:hover{background:rgba(255,255,255,.12);color:#fff}
+.demo-pill.active{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}
+.demo-controls{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.demo-ctrl{display:flex;align-items:center;gap:5px;color:var(--muted)}
+.demo-ctrl select{background:#1B1E28;border:1px solid rgba(255,255,255,.14);border-radius:3px;padding:3px 6px;font-size:12px;color:#fff}
+.demo-back{color:#FFA94D;margin-left:4px;white-space:nowrap}
+.demo-back:hover{text-decoration:underline}
+
+/* YOPLAY Header (matching yoplay.hk/topics/shidi) */
+.site-header{position:sticky;top:43px;z-index:40;height:82px;background:color-mix(in srgb,var(--topic-page-bg) 72%,transparent);backdrop-filter:blur(20px) saturate(1.1);border-bottom:1px solid rgba(255,255,255,.1)}
+.site-header-inner{max-width:1134px;height:100%;margin:0 auto;padding:0 48px;display:flex;align-items:center;gap:28px}
+.brand-logo{display:inline-flex;align-items:center;gap:8px;font-size:24px;font-weight:800;letter-spacing:-.5px;color:rgba(255,255,255,.92);min-width:130px}
+.brand-mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#F37F19,#FF5E2B);display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff}
+.site-nav{display:flex;align-items:center;gap:32px}
+.site-nav button{background:none;border:0;padding:6px 0;font-size:14px;font-weight:600;color:var(--muted);transition:.15s}
+.site-nav button:hover,.site-nav button.active{color:var(--text)}
+.site-search{position:relative;width:260px;height:40px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:2px;display:flex;align-items:center;padding:0 12px}
+.site-search input{width:100%;background:none;border:0;outline:0;font-size:13px;color:var(--text)}
+.site-search input::placeholder{color:var(--muted)}
+.header-user{margin-left:auto;display:flex;align-items:center;gap:18px}
+.header-link{background:none;border:0;color:rgba(255,255,255,.82);font-size:14px;font-weight:500;padding:4px 0;position:relative}
+.header-link:hover,.header-link.active{color:#fff}
+.header-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--orange);color:#fff;font-size:11px;font-weight:700;margin-left:5px}
+.header-login-btn{height:32px;padding:0 16px;border:0;border-radius:2px;background:rgba(255,255,255,.9);color:#101013;font-size:13px;font-weight:600}
+.header-login-btn:hover{background:rgba(255,255,255,.8)}
+.user-chip{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border-radius:2px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:13px}
+.user-avatar{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#F37F19,#F79009);display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+
+/* Topic Hero Banner (YOPLAY dark fade mask) */
+.topic-shell{position:relative;min-height:calc(100vh - 200px);padding-bottom:72px;overflow:hidden}
+.topic-hero-bg{position:absolute;top:0;left:0;right:0;height:520px;background:
+  radial-gradient(ellipse 60% 70% at 22% 28%, rgba(243,127,25,.42), transparent 62%),
+  radial-gradient(ellipse 50% 60% at 82% 20%, rgba(247,144,9,.26), transparent 60%),
+  linear-gradient(125deg, #2A160B 0%, #3E1C0E 42%, #191B26 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 38%,rgba(0,0,0,.8) 64%,transparent 96%);
+  mask-image:linear-gradient(to bottom,#000 38%,rgba(0,0,0,.8) 64%,transparent 96%);
+  pointer-events:none}
+.topic-inner{position:relative;z-index:1;max-width:1134px;margin:0 auto;padding:34px 48px 0}
+
+/* Hero Summary Header */
+.fortune-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:24px}
+.fortune-title-group small{display:inline-flex;align-items:center;gap:8px;color:#FFA94D;font-size:12px;font-weight:600;letter-spacing:.4px}
+.fortune-title-group h1{margin:6px 0 8px;font-size:32px;line-height:1.2;font-weight:800;color:#fff}
+.fortune-title-meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:13px;color:rgba(255,255,255,.76)}
+.price-pill{display:inline-flex;align-items:baseline;gap:3px;padding:4px 12px;border-radius:20px;background:linear-gradient(90deg,#F37F19,#F79009);color:#fff;font-weight:800;font-size:16px}
+.price-pill small{font-size:12px;font-weight:500}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:600}
+.status-pill.live{background:rgba(27,179,115,.16);color:#4ADE80;border:1px solid rgba(27,179,115,.32)}
+.status-pill.stopped{background:rgba(240,68,56,.16);color:#FCA5A5;border:1px solid rgba(240,68,56,.35)}
+
+.countdown-box{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius);background:rgba(16,16,19,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+.countdown-label{font-size:12px;color:var(--muted)}
+.countdown-digits{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.cd-num{min-width:26px;height:26px;padding:0 5px;border-radius:3px;background:#0D0E12;border:1px solid rgba(255,255,255,.12);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff}
+.cd-unit{font-size:12px;color:var(--muted);margin-right:2px}
+
+/* Stopped Activity Banner */
+.stopped-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;margin-bottom:20px;border-radius:var(--radius);background:rgba(240,68,56,.12);border:1px solid rgba(240,68,56,.32);color:#FECACA;font-size:13px}
+.stopped-banner strong{color:#fff}
+
+/* Prize Pool Panel (Dark YOPLAY card style + Fenghuang 4-col grid & prob badge) */
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:28px}
+.section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.section-head h2{margin:0;font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+.section-head h2::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--orange)}
+.section-head-sub{font-size:12px;color:var(--muted)}
+
+.prize-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.prize-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:.18s;display:flex;flex-direction:column}
+.prize-card:hover{border-color:rgba(243,127,25,.55);transform:translateY(-2px)}
+.prize-cover{position:relative;aspect-ratio:16/9;padding:12px;display:flex;align-items:flex-end;overflow:hidden}
+.prize-cover-title{font-size:13px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);z-index:1;line-height:1.3}
+.prize-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(16,16,19,.86) 0%,rgba(16,16,19,.12) 60%)}
+.prob-badge{position:absolute;top:8px;left:8px;z-index:2;padding:2px 8px;border-radius:2px;background:var(--chip-light);color:var(--chip-dark);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.prob-badge.rare{background:var(--orange);color:#fff}
+.prize-info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.prize-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prize-sub{font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.prize-ref-price{color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+
+/* Buy CTA Zone */
+.buy-zone{margin-top:24px;padding-top:20px;border-top:1px solid var(--border);display:flex;flex-direction:column;align-items:center;gap:10px}
+.buy-btn-wrap{position:relative;display:inline-flex}
+.buy-btn{min-width:240px;height:48px;padding:0 36px;border:0;border-radius:var(--radius);background:linear-gradient(90deg,#F37F19,#F79009);color:#fff;font-size:17px;font-weight:800;letter-spacing:.5px;box-shadow:0 8px 24px rgba(243,127,25,.28);transition:.15s}
+.buy-btn:hover:not(:disabled){background:linear-gradient(90deg,#FF8F2E,#FFA01E);transform:translateY(-1px)}
+.buy-btn:disabled{background:#32343B;color:rgba(255,255,255,.42);box-shadow:none;cursor:not-allowed}
+.limit-flag{position:absolute;top:-10px;right:-12px;padding:2px 8px;border-radius:10px 10px 10px 2px;background:#F2F3F5;color:#101013;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.buy-hints{font-size:12px;color:var(--muted);text-align:center}
+
+/* Exchange Status Strip (Matches 3 uploaded screenshots + extra branches) */
+.marquee-list{display:flex;flex-direction:column;gap:10px}
+.marquee-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border)}
+.marquee-left{display:flex;align-items:center;gap:10px;min-width:0;font-size:13px;color:rgba(255,255,255,.84)}
+.mini-avatars{display:inline-flex;align-items:center}
+.mini-ava{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff;border:2px solid var(--surface-2)}
+.mini-ava+.mini-ava{margin-left:-6px}
+.marquee-game{color:#FFA94D;font-weight:600}
+.badge-success{padding:4px 12px;border-radius:3px;background:rgba(27,179,115,.16);color:#4ADE80;border:1px solid rgba(27,179,115,.32);font-size:12px;font-weight:700;white-space:nowrap}
+.badge-warn{padding:4px 12px;border-radius:3px;background:rgba(247,144,9,.16);color:#FDBA74;border:1px solid rgba(247,144,9,.35);font-size:12px;font-weight:700;white-space:nowrap}
+.badge-muted{padding:4px 12px;border-radius:3px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12);font-size:12px;font-weight:600;white-space:nowrap}
+
+.user-prize-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border)}
+.user-prize-card+.user-prize-card{margin-top:10px}
+.upc-left{display:flex;align-items:center;gap:14px;min-width:260px;flex:1}
+.upc-thumb{width:116px;height:64px;border-radius:3px;flex-shrink:0;display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:700;color:#fff;position:relative;overflow:hidden}
+.upc-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent)}
+.upc-thumb span{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.upc-meta strong{display:block;font-size:15px;color:#fff;margin-bottom:3px}
+.upc-meta small{display:block;font-size:12px;color:var(--muted)}
+.upc-mid{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:160px;text-align:center}
+.upc-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+/* Buttons */
+.btn{height:34px;padding:0 14px;border-radius:var(--radius);border:1px solid var(--border-strong);background:rgba(255,255,255,.06);color:var(--text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.12)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--orange-hover)}
+.btn.success{background:rgba(27,179,115,.18);border-color:rgba(27,179,115,.45);color:#4ADE80}
+.btn.danger{background:rgba(240,68,56,.14);border-color:rgba(240,68,56,.38);color:#FCA5A5}
+.btn.dashed{border-style:dashed;border-color:rgba(247,144,9,.6);color:#FDBA74;background:rgba(247,144,9,.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* Rules Box */
+.rules-box{white-space:pre-line;font-size:13px;line-height:1.85;color:rgba(255,255,255,.76)}
+
+/* Sub-Views: Success Page, Exchange Center, My Orders */
+.view-back-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.breadcrumb button{background:none;border:0;color:#FFA94D;padding:0}
+.breadcrumb button:hover{text-decoration:underline}
+
+.success-panel{max-width:780px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px;text-align:center}
+.success-icon{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;background:rgba(27,179,115,.16);border:2px solid var(--green);color:#4ADE80;display:grid;place-items:center;font-size:26px;font-weight:800}
+.success-panel h2{margin:0 0 6px;font-size:22px;color:#fff}
+.success-order-no{font-size:12px;color:var(--muted);margin-bottom:24px}
+.success-prize-box{display:flex;align-items:center;gap:16px;text-align:left;padding:16px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border);margin-bottom:24px}
+.success-actions{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+
+/* Exchange Center (Matches Fenghuang 2-tab layout) */
+.ex-tabs-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:20px}
+.ex-tabs{display:flex;align-items:center;gap:8px}
+.ex-tab{padding:8px 18px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface-2);color:var(--muted);font-weight:600;font-size:14px}
+.ex-tab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+.ex-quota{font-size:13px;color:#FDBA74;padding:5px 12px;border-radius:3px;background:rgba(247,144,9,.12);border:1px solid rgba(247,144,9,.28)}
+.ex-picker-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.ex-col{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.ex-col h3{margin:0 0 12px;font-size:15px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.ex-option-list{display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto;padding-right:4px}
+.ex-option{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);cursor:pointer;transition:.15s}
+.ex-option:hover{border-color:rgba(243,127,25,.5)}
+.ex-option.selected{border-color:var(--orange);background:rgba(243,127,25,.12)}
+.ex-option.disabled{opacity:.42;cursor:not-allowed}
+.ex-submit-bar{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+
+.match-row{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--radius);background:var(--surface-2);border:1px solid var(--border);margin-bottom:10px}
+.match-game-box{display:flex;align-items:center;gap:10px;min-width:0}
+.match-arrow{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#FFA94D;min-width:74px}
+.match-group-title{margin:18px 0 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.cdkey-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:3px;background:#0F1117;border:1px dashed rgba(27,179,115,.5);font-family:Consolas,monospace;font-size:13px;color:#4ADE80}
+
+/* Footer (Matching yoplay.hk/topics/shidi) */
+.site-footer{background:#191919;border-top:1px solid rgba(255,255,255,.06);margin-top:40px}
+.footer-main{max-width:1134px;margin:0 auto;padding:36px 48px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.2fr;gap:28px;font-size:13px;color:var(--muted)}
+.footer-col h4{margin:0 0 12px;font-size:14px;color:var(--text)}
+.footer-col p,.footer-col a{margin:6px 0;display:block;color:var(--muted)}
+.footer-qr{width:76px;height:76px;background:#fff;border-radius:3px;display:grid;place-items:center;color:#101013;font-size:11px;font-weight:700;text-align:center}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.05);padding:16px;text-align:center;font-size:12px;color:var(--faint)}
+
+/* Modal & Toast */
+.modal-mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.72);display:grid;place-items:center;padding:20px}
+.modal-mask[hidden]{display:none}
+.modal-card{width:min(560px,100%);max-height:85vh;overflow:auto;background:#1B1C22;border:1px solid rgba(255,255,255,.14);border-radius:6px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{margin:0;font-size:16px;color:#fff}
+.modal-close{background:none;border:0;color:var(--muted);font-size:20px;line-height:1}
+.modal-body{padding:18px 20px;font-size:13px;color:rgba(255,255,255,.82);line-height:1.7}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:120;padding:10px 18px;border-radius:4px;background:#111318;border:1px solid rgba(243,127,25,.55);color:#fff;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1}
+
+@media(max-width:960px){
+  .site-header-inner,.topic-inner,.footer-main{padding-inline:20px}
+  .prize-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ex-picker-grid{grid-template-columns:1fr}
+  .match-row{grid-template-columns:1fr}
+  .footer-main{grid-template-columns:repeat(2,1fr)}
+  .site-search{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bar" role="region" aria-label="客户端场景演示控制栏">
+  <span class="demo-tag">V1.2.9 客户端交互原型</span>
+  <div class="demo-scenarios" id="scenarioBar"></div>
+  <div class="demo-controls">
+    <label class="demo-ctrl">限购
+      <select id="cfgLimit">
+        <option value="LIMITED_3">有限（3次）</option>
+        <option value="LIMITED_MAX">已达上限（3/3）</option>
+        <option value="UNLIMITED">无限（不限次）</option>
+      </select>
+    </label>
+    <label class="demo-ctrl">交换
+      <select id="cfgExchange">
+        <option value="ON">开启（2次/7天）</option>
+        <option value="OFF">关闭交换</option>
+      </select>
+    </label>
+    <label class="demo-ctrl">底色
+      <select id="cfgBg">
+        <option value="#1C1C1C">默认 #1C1C1C</option>
+        <option value="#121622">深靛 #121622</option>
+        <option value="#1D1426">暗紫 #1D1426</option>
+      </select>
+    </label>
+    <a class="demo-back" href="index.html#/marketing/fortuneActivities">← 返回后台原型</a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand-logo" href="#topic" id="logoHome"><span class="brand-mark">Y</span><span>yoplay</span></a>
+    <nav class="site-nav">
+      <button type="button" class="active" data-nav="topic">热门推荐</button>
+      <button type="button" data-nav="topic">所有游戏</button>
+    </nav>
+    <div class="site-search"><input type="text" placeholder="搜索 Steam 史低游戏 / 锦鲤福袋" readonly><span>🔍</span></div>
+    <div class="header-user" id="headerUser"></div>
+  </div>
+</header>
+
+<main class="topic-shell">
+  <div class="topic-hero-bg"></div>
+  <div class="topic-inner" id="app"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <div class="footer-col">
+      <div class="brand-logo" style="margin-bottom:10px"><span class="brand-mark">Y</span><span>yoplay</span></div>
+      <p>面向玩家的正版游戏数字商城<br>精选全球大作 · 安全履约保障</p>
+    </div>
+    <div class="footer-col"><h4>政策协议</h4><a href="javascript:void(0)">隐私政策</a><a href="javascript:void(0)">用户协议</a><a href="javascript:void(0)">虚拟商品履约说明</a></div>
+    <div class="footer-col"><h4>新媒体平台</h4><p>抖音 · 哔哩哔哩 · 微博</p></div>
+    <div class="footer-col"><h4>玩家交流群</h4><div class="footer-qr">玩家社群<br>二维码</div></div>
+    <div class="footer-col"><h4>客服支持</h4><p>客服在线时间 · 9:00～24:00</p><button type="button" class="btn" style="margin-top:8px" onclick="showToast('演示：已唤起在线客服')">联系客服</button></div>
+  </div>
+  <div class="footer-bottom">© 2026 YOPLAY 商城 · 独立站 V1.2.9 福袋客户端交互原型（演示数据，不接真实交易）</div>
+</footer>
+
+<div class="modal-mask" id="modalMask" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modalTitle"></h3><button type="button" class="modal-close" id="modalClose">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PRIZES = [
+  { id:'p1', order:1, name:'生化危机9：安魂曲 标准版', prob:0.4, refPrice:348, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#43141C,#881337 58%,#1F1B24)', desc:'生存恐怖旗舰新作标准版，Steam 中国大陆地区激活。' },
+  { id:'p2', order:2, name:'仁王3 PC版 标准版', prob:0.4, refPrice:348, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#1E1B4B,#6D28D9 60%,#111827)', desc:'暗黑战国动作 RPG 正统续作，支持 Steam 成就与云存档。' },
+  { id:'p3', order:3, name:'影之刃零 Steam版 标准版', prob:0.4, refPrice:268, platform:'Steam', region:'全球通用', grad:'linear-gradient(135deg,#0F172A,#334155 58%,#090A0F)', desc:'高速武侠动作大作，Steam 全球通用 CDKey。' },
+  { id:'p4', order:4, name:'战锤40K：战争黎明4 标准版', prob:0.4, refPrice:258, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#451A03,#B45309 55%,#1C1917)', desc:'经典即时战略系列新作，含单人战役与多人联机。' },
+  { id:'p5', order:5, name:'无双全明星 PC版 标准版', prob:5, refPrice:299, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#7C2D12,#EA580C 58%,#1E1B18)', desc:'全明星角色集结动作割草体验。' },
+  { id:'p6', order:6, name:'霓虹深渊2 PC版 标准版', prob:12, refPrice:58, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#3B0764,#A21CAF 52%,#0EA5E9)', desc:'赛博朋克地牢动作肉鸽续作，支持多人联机。' },
+  { id:'p7', order:7, name:'遥遥西土 PC版 标准版', prob:15, refPrice:72, platform:'Steam', region:'全球通用', grad:'linear-gradient(135deg,#713F12,#D97706 58%,#27272A)', desc:'西部开拓生存建造模拟游戏。' },
+  { id:'p8', order:8, name:'深空当铺：可能是偷的 标准版', prob:20, refPrice:55, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#172554,#2563EB 55%,#1E293B)', desc:'星际典当行经营模拟与鉴宝玩法。' },
+  { id:'p9', order:9, name:'地渊珠宝匠 PC版 标准版', prob:20, refPrice:55, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#064E3B,#059669 58%,#111827)', desc:'地下城采矿与宝石锻造经营游戏。' },
+  { id:'p10', order:10, name:'我的小柯基 PC版 大陆版Key', prob:15, refPrice:92, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#78350F,#F59E0B 60%,#1F2937)', desc:'治愈系小狗冒险独立游戏。' },
+  { id:'p11', order:11, name:'隐藏真探 PC版 标准版', prob:7.4, refPrice:72, platform:'Steam', region:'全球通用', grad:'linear-gradient(135deg,#1F2937,#4B5563 58%,#0F172A)', desc:'本格推理解谜剧情游戏。' },
+  { id:'p12', order:12, name:'Hela：鼠鼠奇旅 标准版', prob:4, refPrice:88, platform:'Steam', region:'全球通用', grad:'linear-gradient(135deg,#14532D,#16A34A 58%,#1C1917)', desc:'北欧奇幻第三人称合作冒险游戏。' }
+];
+
+const PUBLIC_MARQUEE = [
+  { u1:'星河玩家', g1:'遥遥西土 PC版 标准版', u2:'baokunbk', g2:'深空当铺：可能是偷的 标准版', c1:'#3B82F6', c2:'#10B981' },
+  { u1:'机库管理员', g1:'Hela：鼠鼠奇旅 标准版', u2:'月下旅人', g2:'地渊珠宝匠 PC版 标准版', c1:'#F97316', c2:'#8B5CF6' },
+  { u1:'橘子汽水', g1:'霓虹深渊2 PC版 标准版', u2:'海盐芝士', g2:'我的小柯基 PC版 大陆版Key', c1:'#EC4899', c2:'#06B6D4' }
+];
+
+const EXCHANGE_NOTICE = `1、购买福袋后若暂不领取激活码，可在自中奖起 7 天有效期内发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。
+2、每位用户最多可成功交换 2 次；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。
+3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。
+4、若超过交换有效期仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。`;
+
+const ACTIVITY_RULES = `一、活动说明
+本活动采用营销倒计时轮询展示，满周期自动开启新一轮倒计时；活动实际上下线以平台启停状态为准。
+
+二、福袋与中奖规则
+1、每个福袋包含 1 个随机游戏 CDKey，具体激活平台与地区以各奖品商品说明为准。
+2、有限购模式下，同一账号在限购次数内抽取到的游戏互不重复；无限购模式下默认允许重复中奖。
+3、虚拟数字化商品除质量问题外不支持退款。
+
+三、领取与交换规则
+1、直接领取：立即获取 CDKey，领取后该奖品锁定不可再参与交换。
+2、发起交换：在自中奖起 7 天有效期内提交期望目标游戏参与系统双向意向匹配；命中后自动互换并发放激活码，不可撤销。
+3、超时兜底：超过有效期仍未领取或未匹配成功，系统将自动发放原奖品 CDKey。
+4、活动停用后新用户不可继续购买，已中奖存量用户仍可在「个人中心 → 我的订单」继续提取与交换匹配。`;
+
+const SCENARIOS = [
+  { id:'guest', label:'1. 未登录' },
+  { id:'unbought', label:'2. 未购买（图1）' },
+  { id:'unclaimed', label:'3. 已买未提/未换（图2）' },
+  { id:'matching', label:'4. 发起交换匹配中（图3）' },
+  { id:'exchanged', label:'5. 匹配成功自动发码' },
+  { id:'claimed', label:'6. 已直接领取' },
+  { id:'expired', label:'7. 超时自动发原奖' },
+  { id:'stopped', label:'8. 活动停用（存量视图）' }
+];
+
+const state = {
+  scenario:'unbought',
+  view:'topic',        // 'topic' | 'success' | 'exchange' | 'orders'
+  exchangeTab:'create', // 'create' | 'mine'
+  loggedIn:true,
+  activityStatus:'启用',
+  drawPrice:45,
+  cycleDays:7,
+  limitMode:'LIMITED_3',
+  exchangeEnabled:true,
+  maxExchanges:2,
+  validDays:7,
+  bgColor:'#1C1C1C',
+  prizesOwned:[],      // [{id, orderId, prizeId, drawAt, expireHint, status, cdkey, exchangedToId, matchId}]
+  matches:[],          // [{id, prizeRecordId, heldPrizeId, desiredPrizeId, status, createdAt, endedAt, exchangeId}]
+  selectedHeldId:'',
+  selectedDesiredId:'',
+  lastBoughtRecordId:'',
+  countdownSec: 6*86400 + 23*3600 + 48*60 + 19
+};
+
+const prizeById = id => PRIZES.find(p => p.id === id) || PRIZES[0];
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const makeKey = () => 'YOPL-' + Math.random().toString(36).slice(2,6).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase();
+
+function remainingExchangeQuota(){
+  const used = state.matches.filter(m => m.status === '匹配中' || m.status === '已匹配').length;
+  return Math.max(0, state.maxExchanges - used);
+}
+function purchaseLimitNum(){
+  return state.limitMode === 'UNLIMITED' ? null : 3;
+}
+function purchasedCount(){
+  return state.limitMode === 'LIMITED_MAX' ? 3 : state.prizesOwned.length;
+}
+
+function loadScenario(id){
+  state.scenario = id;
+  state.view = 'topic';
+  state.exchangeTab = 'create';
+  state.loggedIn = id !== 'guest';
+  state.activityStatus = id === 'stopped' ? '停用' : '启用';
+  state.prizesOwned = [];
+  state.matches = [];
+  state.selectedHeldId = '';
+  state.selectedDesiredId = '';
+
+  if (id === 'unclaimed') {
+    state.prizesOwned = [{
+      id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6',
+      drawAt:'2026-12-14 13:57:25', expireHint:'剩余 6 天 23 时', status:'待领取（可交换）', cdkey:'', exchangedToId:'', matchId:''
+    }];
+  } else if (id === 'matching') {
+    state.prizesOwned = [{
+      id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6',
+      drawAt:'2026-12-14 13:57:25', expireHint:'剩余 6 天 22 时', status:'匹配中', cdkey:'', exchangedToId:'', matchId:'FM-20261214-002'
+    }];
+    state.matches = [
+      { id:'FM-20261214-002', prizeRecordId:'FP-20261214-001', heldPrizeId:'p6', desiredPrizeId:'p8', status:'匹配中', createdAt:'2026-12-14 14:12:10', endedAt:'', exchangeId:'' },
+      { id:'FM-20261214-001', prizeRecordId:'FP-20261214-001', heldPrizeId:'p6', desiredPrizeId:'p1', status:'已取消', createdAt:'2026-12-14 14:01:05', endedAt:'2026-12-14 14:10:00', exchangeId:'' }
+    ];
+  } else if (id === 'exchanged') {
+    state.prizesOwned = [{
+      id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6',
+      drawAt:'2026-12-14 13:57:25', expireHint:'已完成交换', status:'已交换', cdkey:'YOPL-8K9M-2P4X-7Q1W', exchangedToId:'p8', matchId:'FM-20261214-002'
+    }];
+    state.matches = [
+      { id:'FM-20261214-002', prizeRecordId:'FP-20261214-001', heldPrizeId:'p6', desiredPrizeId:'p8', status:'已匹配', createdAt:'2026-12-14 14:12:10', endedAt:'2026-12-14 14:26:33', exchangeId:'EX-20261214-008' }
+    ];
+  } else if (id === 'claimed') {
+    state.prizesOwned = [{
+      id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6',
+      drawAt:'2026-12-14 13:57:25', expireHint:'已直接领取', status:'已领取（不可交换）', cdkey:'YOPL-3N7V-9C2R-5H8T', exchangedToId:'', matchId:''
+    }];
+  } else if (id === 'expired') {
+    state.prizesOwned = [{
+      id:'FP-20261214-001', orderId:'FO-20261207135525', prizeId:'p6',
+      drawAt:'2026-12-07 13:57:25', expireHint:'已超过 7 天有效期', status:'已发放（超时原奖）', cdkey:'YOPL-6D4L-1W9K-8M2P', exchangedToId:'', matchId:'FM-20261207-001'
+    }];
+    state.matches = [
+      { id:'FM-20261207-001', prizeRecordId:'FP-20261214-001', heldPrizeId:'p6', desiredPrizeId:'p1', status:'已超时', createdAt:'2026-12-07 14:05:00', endedAt:'2026-12-14 13:57:25', exchangeId:'' }
+    ];
+  } else if (id === 'stopped') {
+    state.prizesOwned = [
+      { id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6', drawAt:'2026-12-14 13:57:25', expireHint:'剩余 5 天 12 时', status:'待领取（可交换）', cdkey:'', exchangedToId:'', matchId:'' },
+      { id:'FP-20261214-002', orderId:'FO-20261214140912', prizeId:'p9', drawAt:'2026-12-14 14:09:12', expireHint:'剩余 5 天 14 时', status:'匹配中', cdkey:'', exchangedToId:'', matchId:'FM-20261214-009' }
+    ];
+    state.matches = [
+      { id:'FM-20261214-009', prizeRecordId:'FP-20261214-002', heldPrizeId:'p9', desiredPrizeId:'p7', status:'匹配中', createdAt:'2026-12-14 14:15:00', endedAt:'', exchangeId:'' }
+    ];
+  }
+  render();
+}
+
+function formatCountdown(sec){
+  const d=Math.floor(sec/86400), h=Math.floor((sec%86400)/3600), m=Math.floor((sec%3600)/60), s=sec%60;
+  return [d,h,m,s].map(v=>String(v).padStart(2,'0'));
+}
+
+function renderScenarioBar(){
+  document.getElementById('scenarioBar').innerHTML = SCENARIOS.map(s=>
+    `<button type="button" class="demo-pill ${state.scenario===s.id?'active':''}" data-scenario="${s.id}">${s.label}</button>`
+  ).join('');
+}
+
+function renderHeader(){
+  const el = document.getElementById('headerUser');
+  const pendingCount = state.prizesOwned.filter(p => p.status==='待领取（可交换）' || p.status==='匹配中').length;
+  el.innerHTML = `
+    <button type="button" class="header-link ${state.view==='orders'?'active':''}" data-action="open-orders">
+      我的订单${state.loggedIn && pendingCount ? `<span class="header-badge">${pendingCount}</span>` : ''}
+    </button>
+    ${state.loggedIn
+      ? `<span class="user-chip"><span class="user-avatar">星</span><span>星河玩家</span></span>`
+      : `<button type="button" class="header-login-btn" data-action="login">登录</button>`
+    }`;
+}
+
+function renderExchangeStrip(){
+  if (!state.exchangeEnabled) return '';
+  let content = '';
+  if (!state.loggedIn || !state.prizesOwned.length) {
+    // Screenshot 1: Public marquee when not bought
+    content = `<div class="marquee-list">${PUBLIC_MARQUEE.map(item=>`
+      <div class="marquee-row">
+        <div class="marquee-left">
+          <span class="mini-avatars">
+            <span class="mini-ava" style="background:${item.c1}">${item.u1[0]}</span>
+            <span class="mini-ava" style="background:${item.c2}">${item.u2[0]}</span>
+          </span>
+          <span><strong>${esc(item.u1)}</strong> 用 <span class="marquee-game">${esc(item.g1)}</span> 与 <strong>${esc(item.u2)}</strong> 交换了 <span class="marquee-game">${esc(item.g2)}</span></span>
+        </div>
+        <span class="badge-success">交换成功！</span>
+      </div>`).join('')}</div>`;
+  } else {
+    // Screenshots 2, 3 & other post-purchase branches
+    content = state.prizesOwned.map(rec => {
+      const p = prizeById(rec.prizeId);
+      const got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
+      let mid = '', actions = '';
+      if (rec.status === '待领取（可交换）') {
+        mid = `<span class="badge-warn">待领取 · 可发起交换</span><small style="color:var(--muted);font-size:11px">交换有效期：${esc(rec.expireHint)}</small>`;
+        actions = `
+          <button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">领取激活码</button>
+          <button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>
+          <button type="button" class="btn" data-action="open-orders">查看订单</button>`;
+      } else if (rec.status === '匹配中') {
+        const m = state.matches.find(x => x.id === rec.matchId);
+        const target = m ? prizeById(m.desiredPrizeId) : null;
+        mid = `<span class="badge-warn">匹配中...</span><small style="color:var(--muted);font-size:11px">期望换取：${esc(target?.name||'目标游戏')}</small>`;
+        actions = `<button type="button" class="btn primary" data-action="go-my-matches">⇄ 查看匹配</button>`;
+      } else if (rec.status === '已交换') {
+        mid = `<span class="badge-success">交换成功 · 已自动发码</span><small style="color:#4ADE80;font-size:11px">获得：${esc(got?.name||'')}</small>`;
+        actions = `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">查看新激活码</button><button type="button" class="btn" data-action="go-my-matches">交换详情</button>`;
+      } else if (rec.status === '已领取（不可交换）') {
+        mid = `<span class="badge-muted">已直接领取 · 不可交换</span>`;
+        actions = `<button type="button" class="btn" data-action="view-cdkey" data-id="${rec.id}">查看激活码</button>`;
+      } else {
+        mid = `<span class="badge-muted">已超时 · 已自动发放原奖品</span>`;
+        actions = `<button type="button" class="btn" data-action="view-cdkey" data-id="${rec.id}">查看原奖激活码</button>`;
+      }
+      return `<div class="user-prize-card">
+        <div class="upc-left">
+          <div class="upc-thumb" style="background:${(got||p).grad}"><span>${esc((got||p).name)}</span></div>
+          <div class="upc-meta">
+            <strong>${esc(got ? `${got.name}（原：${p.name}）` : p.name)}</strong>
+            <small>${esc((got||p).platform)} · ${esc((got||p).region)} · 中奖时间 ${esc(rec.drawAt)}</small>
+          </div>
+        </div>
+        <div class="upc-mid">${mid}</div>
+        <div class="upc-actions">${actions}</div>
+      </div>`;
+    }).join('');
+  }
+
+  return `<section class="section-card">
+    <div class="section-head">
+      <h2>福袋交换</h2>
+      <span class="section-head-sub">购买福袋后暂不领码，可在中奖后 ${state.validDays} 天内发起交换匹配 · <a href="javascript:void(0)" style="color:#FFA94D" data-action="open-notice">查看交换须知</a></span>
+    </div>
+    ${content}
+  </section>`;
+}
+
+function renderTopicView(){
+  const [dd,hh,mm,ss] = formatCountdown(state.countdownSec);
+  const lim = purchaseLimitNum(), cnt = purchasedCount();
+  const isStopped = state.activityStatus === '停用';
+  const atLimit = lim !== null && cnt >= lim;
+  let buyLabel = `立即购买 · ¥${state.drawPrice.toFixed(2)}`;
+  let buyDisabled = false;
+  if (isStopped) { buyLabel = '活动已停用 · 停止新购'; buyDisabled = true; }
+  else if (state.loggedIn && atLimit) { buyLabel = `已达购买上限（${cnt}/${lim}）`; buyDisabled = true; }
+
+  return `
+    <div class="fortune-top">
+      <div class="fortune-title-group">
+        <small>YOPLAY 专题活动 · 福袋抽选</small>
+        <h1>锦鲤焕游福袋</h1>
+        <div class="fortune-title-meta">
+          <span class="price-pill">¥${state.drawPrice.toFixed(2)}<small>/次</small></span>
+          <span>共计 ${PRIZES.length} 款正版游戏</span>
+          <span class="status-pill ${isStopped?'stopped':'live'}">${isStopped?'活动已停用（仅存量可提取/交换）':'活动进行中'}</span>
+        </div>
+      </div>
+      <div class="countdown-box" title="仅营销倒计时展示，每满 ${state.cycleDays} 天自动轮询重置">
+        <span class="countdown-label">本轮倒计时（每${state.cycleDays}天轮询）</span>
+        <div class="countdown-digits" id="cdDigits">
+          <span class="cd-num">${dd}</span><span class="cd-unit">天</span>
+          <span class="cd-num">${hh}</span><span class="cd-unit">时</span>
+          <span class="cd-num">${mm}</span><span class="cd-unit">分</span>
+          <span class="cd-num">${ss}</span><span class="cd-unit">秒</span>
+        </div>
+      </div>
+    </div>
+
+    ${isStopped ? `<div class="stopped-banner"><div><strong>当前福袋活动已停用，新用户暂不可购买。</strong> 已中奖的存量用户不受影响，仍可在交换有效期内提取激活码或继续交换匹配。</div><button type="button" class="btn primary" data-action="open-orders">前往我的订单</button></div>` : ''}
+
+    <section class="section-card">
+      <div class="section-head">
+        <h2>月度福袋奖品</h2>
+        <span class="section-head-sub">按后台排序展示 · 点击卡片查看对应商品平台与激活地区</span>
+      </div>
+      <div class="prize-grid">
+        ${PRIZES.map(p=>`
+          <article class="prize-card" data-action="prize-info" data-id="${p.id}">
+            <div class="prize-cover" style="background:${p.grad}">
+              <span class="prob-badge ${p.prob<=1?'rare':''}">${p.prob}%</span>
+              <span class="prize-cover-title">${esc(p.name)}</span>
+            </div>
+            <div class="prize-info">
+              <div class="prize-name" title="${esc(p.name)}">${esc(p.name)}</div>
+              <div class="prize-sub">
+                <span>${esc(p.platform)} · ${esc(p.region)}</span>
+                <span class="prize-ref-price">参考 ¥${p.refPrice}</span>
+              </div>
+            </div>
+          </article>`).join('')}
+      </div>
+      <div class="buy-zone">
+        <div class="buy-btn-wrap">
+          <button type="button" class="buy-btn" data-action="buy" ${buyDisabled?'disabled':''}>${buyLabel}</button>
+          <span class="limit-flag">${lim===null?'不限次':`限${lim}次`}</span>
+        </div>
+        <div class="buy-hints">
+          ${lim===null ? '不限购买次数 · 默认允许重复中奖' : `单用户限购 ${lim} 次（已购 ${state.loggedIn?cnt:0} 次）· 限购范围内奖品不重复`}
+          ${state.exchangeEnabled ? ` · 中奖后 ${state.validDays} 天内可发起交换（每人最多成功 ${state.maxExchanges} 次）` : ' · 本期活动未开启交换，购买后直接发放激活码'}
+        </div>
+      </div>
+    </section>
+
+    ${renderExchangeStrip()}
+
+    <section class="section-card">
+      <div class="section-head"><h2>活动规则</h2></div>
+      <div class="rules-box">${esc(ACTIVITY_RULES)}</div>
+    </section>`;
+}
+
+function renderSuccessView(){
+  const rec = state.prizesOwned.find(r=>r.id===state.lastBoughtRecordId) || state.prizesOwned[0];
+  if (!rec) { state.view='topic'; return renderTopicView(); }
+  const p = prizeById(rec.prizeId);
+  return `
+    <div class="view-back-bar">
+      <div class="breadcrumb"><button type="button" data-action="go-topic">← 返回锦鲤焕游福袋</button><span>/</span><span>购买成功</span></div>
+    </div>
+    <section class="success-panel">
+      <div class="success-icon">✓</div>
+      <h2>购买成功！恭喜抽中以下游戏</h2>
+      <div class="success-order-no">订单号：${esc(rec.orderId)} · 中奖记录：${esc(rec.id)} · 中奖时间：${esc(rec.drawAt)}</div>
+      <div class="success-prize-box">
+        <div class="upc-thumb" style="width:156px;height:86px;background:${p.grad}"><span>${esc(p.name)}</span></div>
+        <div class="upc-meta">
+          <strong>${esc(p.name)} × 1</strong>
+          <small>使用平台：${esc(p.platform)} · 激活地区：${esc(p.region)} · 参考价 ¥${p.refPrice}</small>
+          <small style="color:#FDBA74;margin-top:4px">${state.exchangeEnabled ? `自中奖起 ${state.validDays} 天内可选择直接领取激活码，或暂不领码发起交换匹配` : '本期未开启交换，请直接领取激活码'}</small>
+        </div>
+      </div>
+      <div class="success-actions">
+        ${rec.status==='待领取（可交换）' ? `
+          <button type="button" class="btn" style="height:42px;padding:0 26px" data-action="claim-prize" data-id="${rec.id}">领取激活码</button>
+          ${state.exchangeEnabled ? `<button type="button" class="btn primary" style="height:42px;padding:0 26px" data-action="go-exchange" data-id="${rec.id}">⇄ 交换游戏</button>` : ''}
+        ` : `<div class="cdkey-pill">激活码：${esc(rec.cdkey)}</div>`}
+      </div>
+    </section>`;
+}
+
+function renderExchangeView(){
+  const quota = remainingExchangeQuota();
+  const eligible = state.prizesOwned.filter(r => r.status === '待领取（可交换）');
+  if (!state.selectedHeldId && eligible.length) state.selectedHeldId = eligible[0].id;
+  const heldRec = eligible.find(r => r.id === state.selectedHeldId) || null;
+  const heldPrize = heldRec ? prizeById(heldRec.prizeId) : null;
+
+  const activeMatches = state.matches.filter(m => m.status === '匹配中');
+  const doneMatches = state.matches.filter(m => m.status === '已匹配');
+  const invalidMatches = state.matches.filter(m => m.status === '已取消' || m.status === '已超时');
+
+  return `
+    <div class="view-back-bar">
+      <div class="breadcrumb"><button type="button" data-action="go-topic">← 返回锦鲤焕游福袋</button><span>/</span><span>福袋交换中心</span></div>
+      <button type="button" class="btn" data-action="open-orders">个人中心 · 我的订单</button>
+    </div>
+    <section class="section-card">
+      <div class="ex-tabs-bar">
+        <div class="ex-tabs">
+          <button type="button" class="ex-tab ${state.exchangeTab==='create'?'active':''}" data-action="ex-tab" data-tab="create">⇄ 交换游戏</button>
+          <button type="button" class="ex-tab ${state.exchangeTab==='mine'?'active':''}" data-action="ex-tab" data-tab="mine">👤 我的交换（${state.matches.length}）</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="ex-quota">当前还可以发起 <strong>${quota}</strong> 次交换（匹配中占 1 次，取消/超时退还）</span>
+          <button type="button" class="btn" data-action="open-notice">ℹ 福袋游戏交换须知</button>
+        </div>
+      </div>
+
+      ${state.exchangeTab === 'create' ? `
+        ${!eligible.length ? `
+          <div style="padding:36px 20px;text-align:center;color:var(--muted)">
+            <p style="margin:0 0 12px;font-size:15px;color:#fff">当前暂无可发起交换的待领奖品</p>
+            <p style="margin:0 0 18px">仅「待领取（可交换）」状态的福袋奖品可发起交换匹配；已领取、匹配中或已交换奖品不可重复发起。</p>
+            <button type="button" class="btn primary" data-action="ex-tab" data-tab="mine">查看我的交换记录</button>
+          </div>
+        ` : `
+          <div class="ex-picker-grid">
+            <div class="ex-col">
+              <h3><span>1. 选择我持有的奖品</span><small style="color:var(--muted);font-weight:400">${eligible.length} 件可换</small></h3>
+              <div class="ex-option-list">
+                ${eligible.map(r=>{
+                  const p=prizeById(r.prizeId), sel=r.id===state.selectedHeldId;
+                  return `<div class="ex-option ${sel?'selected':''}" data-action="pick-held" data-id="${r.id}">
+                    <div class="upc-thumb" style="width:88px;height:50px;background:${p.grad}"><span>${esc(p.name)}</span></div>
+                    <div class="upc-meta"><strong>${esc(p.name)}</strong><small>${esc(p.platform)} · ${esc(p.region)} · 有效期${esc(r.expireHint)}</small></div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="ex-col">
+              <h3><span>2. 选择期望换取的目标游戏</span><small style="color:var(--muted);font-weight:400">已过滤同款，系统双向精准撮合</small></h3>
+              <div class="ex-option-list">
+                ${PRIZES.map(p=>{
+                  const same = heldPrize && p.id === heldPrize.id;
+                  const sel = p.id === state.selectedDesiredId && !same;
+                  return `<div class="ex-option ${same?'disabled':''} ${sel?'selected':''}" ${same?'':'data-action="pick-desired"'} data-id="${p.id}">
+                    <div class="upc-thumb" style="width:88px;height:50px;background:${p.grad}"><span>${esc(p.name)}</span></div>
+                    <div class="upc-meta"><strong>${esc(p.name)}${same?'（当前持有）':''}</strong><small>${esc(p.platform)} · ${esc(p.region)} · 概率 ${p.prob}% · 参考 ¥${p.refPrice}</small></div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="ex-submit-bar">
+            <div style="font-size:13px;color:var(--muted)">
+              ${heldPrize && state.selectedDesiredId ? `即将挂单：用 <strong style="color:#fff">${esc(heldPrize.name)}</strong> 期望交换 <strong style="color:#FFA94D">${esc(prizeById(state.selectedDesiredId).name)}</strong>（命中反向意向后自动发码）` : '请在左右两侧分别选择持有奖品和期望交换的目标游戏'}
+            </div>
+            <button type="button" class="btn primary" data-action="submit-match" ${(!heldPrize||!state.selectedDesiredId||quota<=0)?'disabled':''}>提交交换匹配</button>
+          </div>
+        `}
+      ` : `
+        ${!state.matches.length ? `<div style="padding:36px;text-align:center;color:var(--muted)">暂无交换匹配记录</div>` : ''}
+
+        ${activeMatches.length ? `<div class="match-group-title">正在匹配（${activeMatches.length}）</div>` + activeMatches.map(m=>{
+          const h=prizeById(m.heldPrizeId), d=prizeById(m.desiredPrizeId);
+          return `<div class="match-row">
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"><span>${esc(h.name)}</span></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>持有 · ${esc(h.platform)} · ${esc(h.region)}</small></div></div>
+            <div class="match-arrow"><span>⇄</span><span class="badge-warn" style="padding:2px 8px">匹配中</span></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"><span>${esc(d.name)}</span></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>期望 · ${esc(d.platform)} · ${esc(d.region)}</small></div></div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <button type="button" class="btn danger" data-action="cancel-match" data-id="${m.id}">⊗ 取消匹配</button>
+              <button type="button" class="btn dashed" data-action="sim-hit" data-id="${m.id}" title="演示双向反向意向命中自动撮合">⚡ 模拟匹配成功</button>
+            </div>
+          </div>`;
+        }).join('') : ''}
+
+        ${doneMatches.length ? `<div class="match-group-title">交换成功（${doneMatches.length}）</div>` + doneMatches.map(m=>{
+          const h=prizeById(m.heldPrizeId), d=prizeById(m.desiredPrizeId);
+          const pr=state.prizesOwned.find(r=>r.id===m.prizeRecordId);
+          return `<div class="match-row">
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"><span>${esc(h.name)}</span></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>原奖品 · 单号 ${esc(m.exchangeId)}</small></div></div>
+            <div class="match-arrow"><span>⇄</span><span class="badge-success" style="padding:2px 8px">已互换</span></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"><span>${esc(d.name)}</span></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>已自动发放 · 成交 ${esc(m.endedAt)}</small></div></div>
+            <div><button type="button" class="btn success" data-action="view-cdkey" data-id="${pr?.id||''}">查看新激活码</button></div>
+          </div>`;
+        }).join('') : ''}
+
+        ${invalidMatches.length ? `<div class="match-group-title">已失效（${invalidMatches.length}）</div>` + invalidMatches.map(m=>{
+          const h=prizeById(m.heldPrizeId), d=prizeById(m.desiredPrizeId);
+          return `<div class="match-row" style="opacity:.72">
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"><span>${esc(h.name)}</span></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>发起 ${esc(m.createdAt)}</small></div></div>
+            <div class="match-arrow"><span>⇄</span><span class="badge-muted" style="padding:2px 8px">${esc(m.status)}</span></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"><span>${esc(d.name)}</span></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>${m.status==='已取消'?'已退还交换额度':'超期已自动发放原奖品'}</small></div></div>
+            <div style="font-size:12px;color:var(--muted)">${esc(m.endedAt)}</div>
+          </div>`;
+        }).join('') : ''}
+      `}
+    </section>`;
+}
+
+function renderOrdersView(){
+  return `
+    <div class="view-back-bar">
+      <div class="breadcrumb"><button type="button" data-action="go-topic">← 返回锦鲤焕游福袋</button><span>/</span><span>个人中心 · 我的订单（福袋独立入口）</span></div>
+    </div>
+    <section class="section-card">
+      <div class="section-head">
+        <h2>我的福袋订单与奖品</h2>
+        <span class="section-head-sub">即使活动已停用或专题页下线，存量中奖奖品仍可在此提取激活码或继续交换匹配</span>
+      </div>
+      ${!state.loggedIn ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>请先登录后查看您的福袋订单</p><button type="button" class="btn primary" data-action="login">立即登录</button></div>`
+        : !state.prizesOwned.length ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>您尚未购买过福袋</p><button type="button" class="btn primary" data-action="go-topic">前往福袋专题页</button></div>`
+        : state.prizesOwned.map(rec => {
+          const p = prizeById(rec.prizeId), got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
+          return `<div class="user-prize-card">
+            <div class="upc-left">
+              <div class="upc-thumb" style="background:${(got||p).grad}"><span>${esc((got||p).name)}</span></div>
+              <div class="upc-meta">
+                <strong>${esc(got ? `${got.name}（由 ${p.name} 换得）` : p.name)}</strong>
+                <small>订单号 ${esc(rec.orderId)} · 实付 ¥${state.drawPrice.toFixed(2)} · 中奖时间 ${esc(rec.drawAt)}</small>
+                <small>${esc((got||p).platform)} · ${esc((got||p).region)} · ${esc(rec.expireHint)}</small>
+              </div>
+            </div>
+            <div class="upc-mid"><span class="${rec.status.includes('已交换')||rec.status.includes('已领取')?'badge-success':rec.status.includes('超时')?'badge-muted':'badge-warn'}">${esc(rec.status)}</span></div>
+            <div class="upc-actions">
+              ${rec.status==='待领取（可交换）' ? `<button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">领取激活码</button>${state.exchangeEnabled?`<button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>`:''}` : ''}
+              ${rec.status==='匹配中' ? `<button type="button" class="btn primary" data-action="go-my-matches">查看匹配</button>` : ''}
+              ${rec.cdkey ? `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">查看激活码</button>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+    </section>`;
+}
+
+function render(){
+  document.documentElement.style.setProperty('--topic-page-bg', state.bgColor);
+  renderScenarioBar();
+  renderHeader();
+  const app = document.getElementById('app');
+  if (state.view === 'success') app.innerHTML = renderSuccessView();
+  else if (state.view === 'exchange') app.innerHTML = renderExchangeView();
+  else if (state.view === 'orders') app.innerHTML = renderOrdersView();
+  else app.innerHTML = renderTopicView();
+}
+
+function openModal(title, bodyHtml, footHtml){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = bodyHtml;
+  document.getElementById('modalFoot').innerHTML = footHtml || '<button type="button" class="btn" id="mCloseBtn">关闭</button>';
+  document.getElementById('modalMask').hidden = false;
+  const closeBtn = document.getElementById('mCloseBtn');
+  if (closeBtn) closeBtn.onclick = closeModal;
+}
+function closeModal(){ document.getElementById('modalMask').hidden = true; }
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+document.getElementById('modalClose').onclick = closeModal;
+document.getElementById('modalMask').addEventListener('click', e => { if (e.target.id === 'modalMask') closeModal(); });
+
+document.getElementById('cfgLimit').onchange = e => { state.limitMode = e.target.value; render(); };
+document.getElementById('cfgExchange').onchange = e => { state.exchangeEnabled = e.target.value === 'ON'; render(); };
+document.getElementById('cfgBg').onchange = e => { state.bgColor = e.target.value; render(); };
+
+document.addEventListener('click', e => {
+  const sc = e.target.closest('[data-scenario]');
+  if (sc) return loadScenario(sc.dataset.scenario);
+
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { state.view = 'topic'; return render(); }
+
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const act = btn.dataset.action, id = btn.dataset.id;
+
+  if (act === 'login') {
+    state.loggedIn = true;
+    if (state.scenario === 'guest') state.scenario = 'unbought';
+    showToast('已登录演示账号：星河玩家（U100028）');
+    return render();
+  }
+  if (act === 'go-topic') { state.view = 'topic'; return render(); }
+  if (act === 'open-orders') { state.view = 'orders'; return render(); }
+  if (act === 'open-notice') {
+    return openModal('福袋游戏交换须知', `<div style="white-space:pre-line">${esc(EXCHANGE_NOTICE)}</div>`);
+  }
+  if (act === 'prize-info') {
+    const p = prizeById(id);
+    return openModal('奖品商品详情', `
+      <div class="upc-thumb" style="width:100%;height:150px;background:${p.grad};margin-bottom:14px"><span>${esc(p.name)}</span></div>
+      <p style="margin:0 0 8px"><strong style="font-size:16px;color:#fff">${esc(p.name)}</strong></p>
+      <p style="margin:0 0 8px;color:var(--muted)">中奖概率：<strong style="color:#FFA94D">${p.prob}%</strong> · 参考售价：¥${p.refPrice} · 平台：${esc(p.platform)} · 激活地区：${esc(p.region)}</p>
+      <p style="margin:0">${esc(p.desc)}</p>`);
+  }
+  if (act === 'buy') {
+    if (!state.loggedIn) {
+      return openModal('请先登录', '<p>购买福袋并保存中奖奖品记录需要先登录 YOPLAY 账号。</p>',
+        '<button type="button" class="btn" onclick="closeModal()">取消</button><button type="button" class="btn primary" id="mLoginBuy">一键登录（演示）</button>');
+    }
+    const ownedIds = new Set(state.prizesOwned.map(r => r.prizeId));
+    const pool = state.limitMode !== 'UNLIMITED' ? PRIZES.filter(p => !ownedIds.has(p.id)) : PRIZES;
+    const picked = (pool.length ? pool : PRIZES)[Math.floor(Math.random() * (pool.length ? pool.length : PRIZES.length))];
+    const recId = 'FP-' + Date.now().toString().slice(-6);
+    const directClaim = !state.exchangeEnabled;
+    state.prizesOwned.unshift({
+      id: recId, orderId: 'FO-' + Date.now().toString().slice(-10), prizeId: picked.id,
+      drawAt: new Date().toLocaleString('sv-SE'), expireHint: directClaim ? '已直接发放' : `剩余 ${state.validDays} 天 00 时`,
+      status: directClaim ? '已领取（不可交换）' : '待领取（可交换）', cdkey: directClaim ? makeKey() : '', exchangedToId:'', matchId:''
+    });
+    state.lastBoughtRecordId = recId;
+    state.view = 'success';
+    showToast(`模拟支付 ¥${state.drawPrice.toFixed(2)} 成功，恭喜抽中「${picked.name}」`);
+    return render();
+  }
+  if (act === 'claim-prize') {
+    const rec = state.prizesOwned.find(r => r.id === id);
+    if (!rec) return;
+    const p = prizeById(rec.prizeId);
+    openModal('确认领取激活码', `<p>确认立即领取 <strong>${esc(p.name)}</strong> 的 CDKey？</p><p style="color:#FDBA74">注意：一旦领取激活码，该奖品将被锁定，无法再参与福袋交换。</p>`,
+      `<button type="button" class="btn" onclick="closeModal()">暂不领取</button><button type="button" class="btn primary" id="mConfirmClaim">确认领取</button>`);
+    document.getElementById('mConfirmClaim').onclick = () => {
+      rec.status = '已领取（不可交换）';
+      rec.cdkey = makeKey();
+      rec.expireHint = '已直接领取';
+      closeModal();
+      showToast('激活码已发放至您的账户');
+      render();
+    };
+    return;
+  }
+  if (act === 'view-cdkey') {
+    const rec = state.prizesOwned.find(r => r.id === id);
+    if (!rec) return;
+    const p = prizeById(rec.exchangedToId || rec.prizeId);
+    return openModal('查看游戏激活码', `
+      <p style="margin:0 0 8px"><strong>${esc(p.name)}</strong>（${esc(p.platform)} · ${esc(p.region)}）</p>
+      <div class="cdkey-pill" style="margin:10px 0">${esc(rec.cdkey)}</div>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:12px">状态：${esc(rec.status)} · 订单号：${esc(rec.orderId)}</p>`);
+  }
+  if (act === 'go-exchange') {
+    if (!state.loggedIn) return showToast('请先登录');
+    state.selectedHeldId = id || '';
+    state.selectedDesiredId = '';
+    state.view = 'exchange';
+    state.exchangeTab = 'create';
+    return render();
+  }
+  if (act === 'go-my-matches') {
+    state.view = 'exchange';
+    state.exchangeTab = 'mine';
+    return render();
+  }
+  if (act === 'ex-tab') { state.exchangeTab = btn.dataset.tab; return render(); }
+  if (act === 'pick-held') {
+    state.selectedHeldId = id;
+    const held = state.prizesOwned.find(r=>r.id===id);
+    if (held && state.selectedDesiredId === held.prizeId) state.selectedDesiredId = '';
+    return render();
+  }
+  if (act === 'pick-desired') { state.selectedDesiredId = id; return render(); }
+  if (act === 'submit-match') {
+    if (remainingExchangeQuota() <= 0) return showToast('您的可用交换次数已用完');
+    const rec = state.prizesOwned.find(r=>r.id===state.selectedHeldId && r.status==='待领取（可交换）');
+    if (!rec || !state.selectedDesiredId || state.selectedDesiredId === rec.prizeId) return showToast('请选择有效的持有奖品与期望目标游戏');
+    const mid = 'FM-' + Date.now().toString().slice(-6);
+    rec.status = '匹配中';
+    rec.matchId = mid;
+    state.matches.unshift({
+      id: mid, prizeRecordId: rec.id, heldPrizeId: rec.prizeId, desiredPrizeId: state.selectedDesiredId,
+      status:'匹配中', createdAt: new Date().toLocaleString('sv-SE'), endedAt:'', exchangeId:''
+    });
+    state.selectedHeldId = '';
+    state.selectedDesiredId = '';
+    state.exchangeTab = 'mine';
+    showToast('已提交交换匹配，系统将自动撮合反向意向');
+    return render();
+  }
+  if (act === 'cancel-match') {
+    const m = state.matches.find(x=>x.id===id && x.status==='匹配中');
+    if (!m) return;
+    m.status = '已取消';
+    m.endedAt = new Date().toLocaleString('sv-SE');
+    const rec = state.prizesOwned.find(r=>r.id===m.prizeRecordId);
+    if (rec) { rec.status = '待领取（可交换）'; rec.matchId = ''; }
+    showToast('已取消匹配，本次交换额度已退还');
+    return render();
+  }
+  if (act === 'sim-hit') {
+    const m = state.matches.find(x=>x.id===id && x.status==='匹配中');
+    if (!m) return;
+    m.status = '已匹配';
+    m.endedAt = new Date().toLocaleString('sv-SE');
+    m.exchangeId = 'EX-' + Date.now().toString().slice(-6);
+    const rec = state.prizesOwned.find(r=>r.id===m.prizeRecordId);
+    if (rec) {
+      rec.status = '已交换';
+      rec.exchangedToId = m.desiredPrizeId;
+      rec.cdkey = makeKey();
+      rec.expireHint = '已完成交换';
+    }
+    showToast(`反向意向命中！已自动互换并发放「${prizeById(m.desiredPrizeId).name}」激活码`);
+    return render();
+  }
+});
+
+document.addEventListener('click', e => {
+  if (e.target && e.target.id === 'mLoginBuy') {
+    state.loggedIn = true;
+    if (state.scenario === 'guest') state.scenario = 'unbought';
+    closeModal();
+    showToast('登录成功，现在可以点击购买福袋');
+    render();
+  }
+});
+
+setInterval(() => {
+  state.countdownSec = state.countdownSec > 1 ? state.countdownSec - 1 : state.cycleDays * 86400;
+  const host = document.getElementById('cdDigits');
+  if (host) {
+    const [dd,hh,mm,ss] = formatCountdown(state.countdownSec);
+    const nums = host.querySelectorAll('.cd-num');
+    if (nums.length === 4) { nums[0].textContent=dd; nums[1].textContent=hh; nums[2].textContent=mm; nums[3].textContent=ss; }
+  }
+}, 1000);
+
+loadScenario('unbought');
+</script>
+</body>
+</html>
