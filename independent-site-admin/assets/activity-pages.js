@@ -11,9 +11,13 @@ else GROUPS.splice(GROUPS.findIndex(group=>group[0]==='商品管理')+1,0,['营�
 const ActivityPages=(()=>{
  const copy=value=>JSON.parse(JSON.stringify(value));
  const now=()=>new Date().toLocaleString('sv-SE');
- const DEFAULT_RULES_TEXT='每个福袋包含 1 个随机游戏 CDKey，仅限中国大陆地区激活使用。购买后可直接领取，或在交换截止前提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。截止时间仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。';
- const LEGACY_RULES_TEXT='每个福袋包含 1 个随机游戏 CDKey。购买后可直接领取，或在活动结束前与其他用户交换；交换双方确认后自动发放且不可撤销。交换超时或活动结束仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。';
- const DEFAULT_EXCHANGE_NOTICE='1、购买福袋后若暂不领取激活码，可发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若到达交换截止时间仍未匹配成功，系统按活动策略自动发放原奖品或交由运营处理。';
+ const DEFAULT_RULES_TEXT='每个福袋包含 1 个随机游戏 CDKey，具体激活平台与地区以奖品商品说明为准。购买后可直接领取，或在交换截止前提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。截止时间仍未匹配时，系统自动发放原奖品。虚拟商品除质量问题外不支持退款。';
+ const LEGACY_RULES_TEXTS=[
+  '每个福袋包含 1 个随机游戏 CDKey。购买后可直接领取，或在活动结束前与其他用户交换；交换双方确认后自动发放且不可撤销。交换超时或活动结束仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。',
+  '每个福袋包含 1 个随机游戏 CDKey，仅限中国大陆地区激活使用。购买后可直接领取，或在交换截止前提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。截止时间仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。'
+ ];
+ const DEFAULT_EXCHANGE_NOTICE='1、购买福袋后若暂不领取激活码，可发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若到达交换截止时间仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。';
+ const LEGACY_EXCHANGE_NOTICE='1、购买福袋后若暂不领取激活码，可发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若到达交换截止时间仍未匹配成功，系统按活动策略自动发放原奖品或交由运营处理。';
  const samplePrizes=()=>[{id:'prize-1',order:1,productId:'1',probability:5},{id:'prize-2',order:2,productId:'3',probability:10},{id:'prize-3',order:3,productId:'4',probability:15},{id:'prize-4',order:4,productId:'5',probability:30},{id:'prize-5',order:5,productId:'6',probability:40}];
  const defaultTemplates=()=>[
   {id:'tpl-hero-grid',name:'主视觉 + 普通分区',description:'包含顶部主视觉和普通商品分区，不提供锚点导航；各分区内的卡片布局单独配置。',layout:'hero-grid',sections:[{id:'sec-hot',title:'热门精选',layout:'grid',productIds:['1','3','4','5']},{id:'sec-more',title:'更多好物',layout:'grid',productIds:['6','8','11']}],status:'启用',builtIn:true,updatedAt:'2026-11-01 10:00:00'},
@@ -21,10 +25,17 @@ const ActivityPages=(()=>{
   {id:'tpl-fortune-bag',name:'福袋抽选 + 奖品交换',description:'展示关联福袋活动的奖品概率、购买入口、交换入口和活动规则；活动规则在「福袋活动」独立配置。',layout:'fortune-bag',sections:[],status:'启用',builtIn:true,updatedAt:'2026-12-11 10:00:00'}
  ];
  function makeActivity(id='fortune-activity-demo-1',overrides={}){
-  const exchange={enabled:true,maxExchanges:2,deadlineMode:'ACTIVITY_END',deadline:'',unmatchedPolicy:'AUTO_GRANT_ORIGINAL',confirmation:'AUTO_MATCH',noticeText:DEFAULT_EXCHANGE_NOTICE,...(overrides.exchange||{})};
+  const exchange={enabled:true,maxExchanges:2,deadlineMode:'CYCLE_END',deadline:'',unmatchedPolicy:'AUTO_GRANT_ORIGINAL',confirmation:'AUTO_MATCH',noticeText:DEFAULT_EXCHANGE_NOTICE,...(overrides.exchange||{})};
   if(!exchange.confirmation||exchange.confirmation==='BOTH')exchange.confirmation='AUTO_MATCH';
-  if(!exchange.noticeText)exchange.noticeText=DEFAULT_EXCHANGE_NOTICE;
-  return {id,name:'锦鲤焕游福袋（演示）',status:'启用',drawPrice:45,startAt:'2026-12-10T00:00',endAt:'2026-12-22T23:59',purchaseLimit:3,activationRegion:'中国大陆',nonRepeatWithinLimit:true,prizes:samplePrizes(),rulesText:DEFAULT_RULES_TEXT,createdAt:now(),updatedAt:now(),refs:{},...overrides,exchange,rulesText:overrides.rulesText||DEFAULT_RULES_TEXT,id};
+  if(!exchange.deadlineMode||exchange.deadlineMode==='ACTIVITY_END')exchange.deadlineMode='CYCLE_END';
+  exchange.unmatchedPolicy='AUTO_GRANT_ORIGINAL';
+  if(!exchange.noticeText||exchange.noticeText===LEGACY_EXCHANGE_NOTICE)exchange.noticeText=DEFAULT_EXCHANGE_NOTICE;
+  const purchaseLimitType=overrides.purchaseLimitType==='UNLIMITED'?'UNLIMITED':'LIMITED';
+  const purchaseLimit=purchaseLimitType==='UNLIMITED'?null:Number(overrides.purchaseLimit||3);
+  const countdownCycleDays=Number.isInteger(Number(overrides.countdownCycleDays))&&Number(overrides.countdownCycleDays)>=1?Number(overrides.countdownCycleDays):7;
+  const row={id,name:'锦鲤焕游福袋（演示）',status:'启用',drawPrice:45,countdownCycleDays,purchaseLimitType,purchaseLimit,nonRepeatWithinLimit:purchaseLimitType==='UNLIMITED'?false:true,prizes:samplePrizes(),rulesText:DEFAULT_RULES_TEXT,createdAt:now(),updatedAt:now(),refs:{},...overrides,countdownCycleDays,purchaseLimitType,purchaseLimit,exchange,rulesText:overrides.rulesText||DEFAULT_RULES_TEXT,id};
+  delete row.startAt;delete row.endAt;delete row.activationRegion;
+  return row;
  }
  function ensureMenu(db,parent,key,page){let row=db.permissions.find(item=>item['路径']===page.path);if(!row){row={uid:'perm-'+key,'权限名称':page.name,'菜单类型':'子菜单','父级菜单':'营销管理','组件':key,'路径':page.path,'状态':'启用','创建时间':now(),refs:{'父级菜单':parent.uid}};db.permissions.push(row);}else{row['权限名称']=page.name;row['组件']=key;row['状态']='启用';row.refs||={};row.refs['父级菜单']=parent.uid;}return row.uid;}
  function seed(db){
@@ -36,10 +47,20 @@ const ActivityPages=(()=>{
   if(!db.fortuneActivities.length&&!legacyPages.some(hasPageConfig)){const source=oldTpl||{},oldPage=legacyPages[0]||{},prizes=source.sections?.filter(x=>x.type==='fortunePrize').map(x=>({id:x.id,productId:x.productIds?.[0]||'',probability:Number(x.probability||0)}))||samplePrizes();db.fortuneActivities.push(makeActivity('fortune-activity-demo-1',{name:'锦鲤焕游福袋（演示）',drawPrice:Number(oldPage.drawPrice??source.drawPrice??45),purchaseLimit:Number(oldPage.purchaseLimit??source.purchaseLimit??3),endAt:oldPage.activityEndAt||source.activityEndAt||'2026-12-22T23:59',prizes:prizes.length?prizes:samplePrizes(),rulesText:oldPage.rulesText||source.rulesText||undefined}));}
   for(const page of db.activityPages){if(page.templateId==='tpl-fortune-bag'&&!page.fortuneActivityId){const oldFields=['drawPrice','purchaseLimit','activityEndAt','rulesText','exchangeLimit','sections'];if(oldFields.some(key=>page[key]!==undefined)){const pagePrizes=page.sections?.filter(x=>x.type==='fortunePrize').map(x=>({id:x.id,productId:x.productIds?.[0]||'',probability:Number(x.probability||0)})).filter(x=>x.productId)||[],row=makeActivity('fortune-activity-migrated-'+page.id,{name:(page.name||'福袋专题')+' · 福袋活动',drawPrice:Number(page.drawPrice||45),purchaseLimit:Number(page.purchaseLimit||3),endAt:page.activityEndAt||'2026-12-22T23:59',prizes:pagePrizes.length?pagePrizes:samplePrizes(),rulesText:page.rulesText||undefined,exchange:{enabled:true,maxExchanges:Number(page.exchangeLimit??2),deadlineMode:'ACTIVITY_END',deadline:'',unmatchedPolicy:'AUTO_GRANT_ORIGINAL',confirmation:'AUTO_MATCH',noticeText:DEFAULT_EXCHANGE_NOTICE}});db.fortuneActivities.push(row);page.fortuneActivityId=row.id;}else page.fortuneActivityId=db.fortuneActivities[0].id;for(const key of oldFields)delete page[key];}page.refs||={};if(['草稿','已发布','已下线'].includes(page.status))page.status=page.status==='已发布'?'启用':'停用';delete page.startAt;delete page.endAt;delete page.heroTitle;delete page.heroSubtitle;delete page.buttonText;delete page.buttonStyle;delete page.buttonImage;delete page.buttonImageName;delete page.floatingImage;delete page.floatingImageName;delete page.floatingText;delete page.background;}
   for(const act of db.fortuneActivities){
-   act.exchange={enabled:true,maxExchanges:2,deadlineMode:'ACTIVITY_END',deadline:'',unmatchedPolicy:'AUTO_GRANT_ORIGINAL',confirmation:'AUTO_MATCH',noticeText:DEFAULT_EXCHANGE_NOTICE,...(act.exchange||{})};
+   act.exchange={enabled:true,maxExchanges:2,deadlineMode:'CYCLE_END',deadline:'',unmatchedPolicy:'AUTO_GRANT_ORIGINAL',confirmation:'AUTO_MATCH',noticeText:DEFAULT_EXCHANGE_NOTICE,...(act.exchange||{})};
    if(!act.exchange.confirmation||act.exchange.confirmation==='BOTH')act.exchange.confirmation='AUTO_MATCH';
-   if(!act.exchange.noticeText)act.exchange.noticeText=DEFAULT_EXCHANGE_NOTICE;
-   if(act.rulesText===LEGACY_RULES_TEXT)act.rulesText=DEFAULT_RULES_TEXT;
+   if(!act.exchange.deadlineMode||act.exchange.deadlineMode==='ACTIVITY_END')act.exchange.deadlineMode='CYCLE_END';
+   act.exchange.unmatchedPolicy='AUTO_GRANT_ORIGINAL';
+   if(!act.exchange.noticeText||act.exchange.noticeText===LEGACY_EXCHANGE_NOTICE)act.exchange.noticeText=DEFAULT_EXCHANGE_NOTICE;
+   if(LEGACY_RULES_TEXTS.includes(act.rulesText))act.rulesText=DEFAULT_RULES_TEXT;
+   if(!Number.isInteger(Number(act.countdownCycleDays))||Number(act.countdownCycleDays)<1){
+    const diffDays=act.startAt&&act.endAt?Math.max(1,Math.round((new Date(act.endAt)-new Date(act.startAt))/86400000)):7;
+    act.countdownCycleDays=Number.isFinite(diffDays)&&diffDays>=1?diffDays:7;
+   }
+   act.purchaseLimitType=act.purchaseLimitType==='UNLIMITED'?'UNLIMITED':'LIMITED';
+   act.purchaseLimit=act.purchaseLimitType==='UNLIMITED'?null:(Number.isInteger(Number(act.purchaseLimit))&&Number(act.purchaseLimit)>=1?Number(act.purchaseLimit):3);
+   if(act.purchaseLimitType==='UNLIMITED')act.nonRepeatWithinLimit=false;
+   delete act.startAt;delete act.endAt;delete act.activationRegion;
    act.prizes=(act.prizes||[]).map((p,i)=>({...p,order:Number.isInteger(Number(p.order))&&Number(p.order)>=1?Number(p.order):i+1}));
   }
   if(oldTpl){oldTpl.name='福袋抽选 + 奖品交换';oldTpl.description='展示关联福袋活动的奖品概率、购买入口、交换入口和活动规则；活动规则在「福袋活动」独立配置。';oldTpl.layout='fortune-bag';oldTpl.sections=[];for(const key of ['drawPrice','purchaseLimit','exchangeLimit','activityEndAt','rulesText'])delete oldTpl[key];}
