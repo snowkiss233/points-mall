@@ -30,8 +30,11 @@ a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 
+/* Sticky top wrapper so header never overlaps demo-bar on narrow screens */
+.top-sticky-wrap{position:sticky;top:0;z-index:60}
+
 /* Demo control bar */
-.demo-bar{position:sticky;top:0;z-index:60;background:#0F1117;border-bottom:1px solid rgba(243,127,25,.35);padding:8px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:12px}
+.demo-bar{background:#0F1117;border-bottom:1px solid rgba(243,127,25,.35);padding:8px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:12px}
 .demo-tag{background:rgba(243,127,25,.16);color:#FFA94D;border:1px solid rgba(243,127,25,.4);padding:2px 8px;border-radius:3px;font-weight:600;white-space:nowrap}
 .demo-scenarios{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .demo-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.78);padding:4px 9px;border-radius:3px;font-size:12px;transition:.15s}
@@ -44,7 +47,7 @@ button{cursor:pointer}
 .demo-back:hover{text-decoration:underline}
 
 /* YOPLAY Header (matching yoplay.hk/topics/shidi) */
-.site-header{position:sticky;top:43px;z-index:40;height:82px;background:color-mix(in srgb,var(--topic-page-bg) 72%,transparent);backdrop-filter:blur(20px) saturate(1.1);border-bottom:1px solid rgba(255,255,255,.1)}
+.site-header{height:82px;background:color-mix(in srgb,var(--topic-page-bg) 72%,transparent);backdrop-filter:blur(20px) saturate(1.1);border-bottom:1px solid rgba(255,255,255,.1)}
 .site-header-inner{max-width:1134px;height:100%;margin:0 auto;padding:0 48px;display:flex;align-items:center;gap:28px}
 .brand-logo{display:inline-flex;align-items:center;gap:8px;font-size:24px;font-weight:800;letter-spacing:-.5px;color:rgba(255,255,255,.92);min-width:130px}
 .brand-mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#F37F19,#FF5E2B);display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff}
@@ -82,7 +85,6 @@ button{cursor:pointer}
 .price-pill{display:inline-flex;align-items:baseline;gap:3px;padding:4px 12px;border-radius:20px;background:linear-gradient(90deg,#F37F19,#F79009);color:#fff;font-weight:800;font-size:16px}
 .price-pill small{font-size:12px;font-weight:500}
 .status-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:600}
-.status-pill.live{background:rgba(27,179,115,.16);color:#4ADE80;border:1px solid rgba(27,179,115,.32)}
 .status-pill.stopped{background:rgba(240,68,56,.16);color:#FCA5A5;border:1px solid rgba(240,68,56,.35)}
 
 .countdown-box{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--radius);background:rgba(16,16,19,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
@@ -100,7 +102,6 @@ button{cursor:pointer}
 .section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .section-head h2{margin:0;font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
 .section-head h2::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--orange)}
-.section-head-sub{font-size:12px;color:var(--muted)}
 
 .prize-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .prize-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:.18s;display:flex;flex-direction:column}
@@ -121,7 +122,6 @@ button{cursor:pointer}
 .buy-btn:hover:not(:disabled){background:linear-gradient(90deg,#FF8F2E,#FFA01E);transform:translateY(-1px)}
 .buy-btn:disabled{background:#32343B;color:rgba(255,255,255,.42);box-shadow:none;cursor:not-allowed}
 .limit-flag{position:absolute;top:-10px;right:-12px;padding:2px 8px;border-radius:10px 10px 10px 2px;background:#F2F3F5;color:#101013;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-.buy-hints{font-size:12px;color:var(--muted);text-align:center}
 
 /* Exchange Status Strip (Matches 3 uploaded screenshots + extra branches) */
 .marquee-list{display:flex;flex-direction:column;gap:10px}
@@ -140,7 +140,6 @@ button{cursor:pointer}
 .upc-left{display:flex;align-items:center;gap:14px;min-width:260px;flex:1}
 .upc-thumb{width:116px;height:64px;border-radius:3px;flex-shrink:0;display:flex;align-items:flex-end;padding:6px;font-size:11px;font-weight:700;color:#fff;position:relative;overflow:hidden}
 .upc-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.7),transparent)}
-.upc-thumb span{position:relative;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .upc-meta strong{display:block;font-size:15px;color:#fff;margin-bottom:3px}
 .upc-meta small{display:block;font-size:12px;color:var(--muted)}
 .upc-mid{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:160px;text-align:center}
@@ -228,6 +227,7 @@ button{cursor:pointer}
 </head>
 <body>
 
+<div class="top-sticky-wrap">
 <div class="demo-bar" role="region" aria-label="客户端场景演示控制栏">
   <span class="demo-tag">V1.2.9 客户端交互原型</span>
   <div class="demo-scenarios" id="scenarioBar"></div>
@@ -258,7 +258,7 @@ button{cursor:pointer}
 
 <header class="site-header">
   <div class="site-header-inner">
-    <a class="brand-logo" href="#topic" id="logoHome"><span class="brand-mark">Y</span><span>yoplay</span></a>
+    <a class="brand-logo" href="javascript:void(0)" id="logoHome" data-nav="topic"><span class="brand-mark">Y</span><span>yoplay</span></a>
     <nav class="site-nav">
       <button type="button" class="active" data-nav="topic">热门推荐</button>
       <button type="button" data-nav="topic">所有游戏</button>
@@ -267,6 +267,7 @@ button{cursor:pointer}
     <div class="header-user" id="headerUser"></div>
   </div>
 </header>
+</div>
 
 <main class="topic-shell">
   <div class="topic-hero-bg"></div>
@@ -298,9 +299,9 @@ button{cursor:pointer}
 
 <script>
 const PRIZES = [
-  { id:'p1', order:1, name:'生化危机9：安魂曲 标准版', prob:0.4, refPrice:348, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#43141C,#881337 58%,#1F1B24)', desc:'生存恐怖旗舰新作标准版，Steam 中国大陆地区激活。' },
+  { id:'p1', order:1, name:'生化危机9：安魂曲 标准版', prob:0.4, refPrice:348, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#43141C,#881337 58%,#1F1B24)', desc:'生存恐怖旗舰新作标准版，Steam 正版 CDKey。' },
   { id:'p2', order:2, name:'仁王3 PC版 标准版', prob:0.4, refPrice:348, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#1E1B4B,#6D28D9 60%,#111827)', desc:'暗黑战国动作 RPG 正统续作，支持 Steam 成就与云存档。' },
-  { id:'p3', order:3, name:'影之刃零 Steam版 标准版', prob:0.4, refPrice:268, platform:'Steam', region:'全球通用', grad:'linear-gradient(135deg,#0F172A,#334155 58%,#090A0F)', desc:'高速武侠动作大作，Steam 全球通用 CDKey。' },
+  { id:'p3', order:3, name:'影之刃零 Steam版 标准版', prob:0.4, refPrice:268, platform:'Steam', region:'全球通用', grad:'linear-gradient(135deg,#0F172A,#334155 58%,#090A0F)', desc:'高速武侠动作大作，Steam 正版 CDKey。' },
   { id:'p4', order:4, name:'战锤40K：战争黎明4 标准版', prob:0.4, refPrice:258, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#451A03,#B45309 55%,#1C1917)', desc:'经典即时战略系列新作，含单人战役与多人联机。' },
   { id:'p5', order:5, name:'无双全明星 PC版 标准版', prob:5, refPrice:299, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#7C2D12,#EA580C 58%,#1E1B18)', desc:'全明星角色集结动作割草体验。' },
   { id:'p6', order:6, name:'霓虹深渊2 PC版 标准版', prob:12, refPrice:58, platform:'Steam', region:'中国大陆', grad:'linear-gradient(135deg,#3B0764,#A21CAF 52%,#0EA5E9)', desc:'赛博朋克地牢动作肉鸽续作，支持多人联机。' },
@@ -318,7 +319,7 @@ const PUBLIC_MARQUEE = [
   { u1:'橘子汽水', g1:'霓虹深渊2 PC版 标准版', u2:'海盐芝士', g2:'我的小柯基 PC版 大陆版Key', c1:'#EC4899', c2:'#06B6D4' }
 ];
 
-const EXCHANGE_NOTICE = `1、购买福袋后若暂不领取激活码，可在自中奖起 7 天有效期内发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。
+const EXCHANGE_NOTICE = `1、购买福袋后若暂不提取激活码，可在自中奖起 7 天有效期内发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦提取激活码则锁定不可再交换。
 2、每位用户最多可成功交换 2 次；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。
 3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。
 4、若超过交换有效期仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。`;
@@ -327,14 +328,14 @@ const ACTIVITY_RULES = `一、活动说明
 本活动采用营销倒计时轮询展示，满周期自动开启新一轮倒计时；活动实际上下线以平台启停状态为准。
 
 二、福袋与中奖规则
-1、每个福袋包含 1 个随机游戏 CDKey，具体激活平台与地区以各奖品商品说明为准。
+1、每个福袋包含 1 个随机游戏 CDKey，具体激活平台以各奖品商品说明为准。
 2、有限购模式下，同一账号在限购次数内抽取到的游戏互不重复；无限购模式下默认允许重复中奖。
 3、虚拟数字化商品除质量问题外不支持退款。
 
-三、领取与交换规则
-1、直接领取：立即获取 CDKey，领取后该奖品锁定不可再参与交换。
-2、发起交换：在自中奖起 7 天有效期内提交期望目标游戏参与系统双向意向匹配；命中后自动互换并发放激活码，不可撤销。
-3、超时兜底：超过有效期仍未领取或未匹配成功，系统将自动发放原奖品 CDKey。
+三、提取与交换规则
+1、直接提取：立即获取 CDKey，提取后该奖品锁定不可再参与交换。
+2、发起交换：在自中奖起 7 天有效期内提交期望目标游戏参与系统双向意向匹配；匹配期间不可提取激活码，命中后自动互换并发放激活码，不可撤销。
+3、超时兜底：超过有效期仍未提取或未匹配成功，系统将自动发放原奖品 CDKey。
 4、活动停用后新用户不可继续购买，已中奖存量用户仍可在「个人中心 → 我的订单」继续提取与交换匹配。`;
 
 const SCENARIOS = [
@@ -343,7 +344,7 @@ const SCENARIOS = [
   { id:'unclaimed', label:'3. 已买未提/未换（图2）' },
   { id:'matching', label:'4. 发起交换匹配中（图3）' },
   { id:'exchanged', label:'5. 匹配成功自动发码' },
-  { id:'claimed', label:'6. 已直接领取' },
+  { id:'claimed', label:'6. 已直接提取' },
   { id:'expired', label:'7. 超时自动发原奖' },
   { id:'stopped', label:'8. 活动停用（存量视图）' }
 ];
@@ -390,6 +391,9 @@ function loadScenario(id){
   state.exchangeTab = 'create';
   state.loggedIn = id !== 'guest';
   state.activityStatus = id === 'stopped' ? '停用' : '启用';
+  state.limitMode = 'LIMITED_3';
+  const cfgLimitEl = document.getElementById('cfgLimit');
+  if (cfgLimitEl) cfgLimitEl.value = 'LIMITED_3';
   state.prizesOwned = [];
   state.matches = [];
   state.selectedHeldId = '';
@@ -398,7 +402,7 @@ function loadScenario(id){
   if (id === 'unclaimed') {
     state.prizesOwned = [{
       id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6',
-      drawAt:'2026-12-14 13:57:25', expireHint:'剩余 6 天 23 时', status:'待领取（可交换）', cdkey:'', exchangedToId:'', matchId:''
+      drawAt:'2026-12-14 13:57:25', expireHint:'剩余 6 天 23 时', status:'待提取（可交换）', cdkey:'', exchangedToId:'', matchId:''
     }];
   } else if (id === 'matching') {
     state.prizesOwned = [{
@@ -420,7 +424,7 @@ function loadScenario(id){
   } else if (id === 'claimed') {
     state.prizesOwned = [{
       id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6',
-      drawAt:'2026-12-14 13:57:25', expireHint:'已直接领取', status:'已领取（不可交换）', cdkey:'YOPL-3N7V-9C2R-5H8T', exchangedToId:'', matchId:''
+      drawAt:'2026-12-14 13:57:25', expireHint:'已直接提取', status:'已提取（不可交换）', cdkey:'YOPL-3N7V-9C2R-5H8T', exchangedToId:'', matchId:''
     }];
   } else if (id === 'expired') {
     state.prizesOwned = [{
@@ -432,7 +436,7 @@ function loadScenario(id){
     ];
   } else if (id === 'stopped') {
     state.prizesOwned = [
-      { id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6', drawAt:'2026-12-14 13:57:25', expireHint:'剩余 5 天 12 时', status:'待领取（可交换）', cdkey:'', exchangedToId:'', matchId:'' },
+      { id:'FP-20261214-001', orderId:'FO-20261214135525', prizeId:'p6', drawAt:'2026-12-14 13:57:25', expireHint:'剩余 5 天 12 时', status:'待提取（可交换）', cdkey:'', exchangedToId:'', matchId:'' },
       { id:'FP-20261214-002', orderId:'FO-20261214140912', prizeId:'p9', drawAt:'2026-12-14 14:09:12', expireHint:'剩余 5 天 14 时', status:'匹配中', cdkey:'', exchangedToId:'', matchId:'FM-20261214-009' }
     ];
     state.matches = [
@@ -455,7 +459,7 @@ function renderScenarioBar(){
 
 function renderHeader(){
   const el = document.getElementById('headerUser');
-  const pendingCount = state.prizesOwned.filter(p => p.status==='待领取（可交换）' || p.status==='匹配中').length;
+  const pendingCount = state.prizesOwned.filter(p => p.status==='待提取（可交换）' || p.status==='匹配中').length;
   el.innerHTML = `
     <button type="button" class="header-link ${state.view==='orders'?'active':''}" data-action="open-orders">
       我的订单${state.loggedIn && pendingCount ? `<span class="header-badge">${pendingCount}</span>` : ''}
@@ -488,7 +492,7 @@ function renderExchangeStrip(){
       const p = prizeById(rec.prizeId);
       const got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
       let mid = '', actions = '';
-      if (rec.status === '待领取（可交换）') {
+      if (rec.status === '待提取（可交换）') {
         mid = `<span class="badge-warn">待提取 · 可发起交换</span><small style="color:var(--muted);font-size:11px">交换有效期：${esc(rec.expireHint)}</small>`;
         actions = `
           <button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>
@@ -501,7 +505,7 @@ function renderExchangeStrip(){
       } else if (rec.status === '已交换') {
         mid = `<span class="badge-success">交换成功</span><small style="color:#4ADE80;font-size:11px">获得：${esc(got?.name||'')}</small>`;
         actions = `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">提取</button><button type="button" class="btn" data-action="go-my-matches">交换详情</button>`;
-      } else if (rec.status === '已领取（不可交换）') {
+      } else if (rec.status === '已提取（不可交换）') {
         mid = `<span class="badge-muted">已提取 · 不可交换</span>`;
         actions = `<button type="button" class="btn" data-action="view-cdkey" data-id="${rec.id}">提取</button>`;
       } else {
@@ -551,7 +555,7 @@ function renderTopicView(){
           ${isStopped ? '<span class="status-pill stopped">活动已停用（仅存量可提取/交换）</span>' : ''}
         </div>
       </div>
-      <div class="countdown-box">
+      ${isStopped ? '' : `<div class="countdown-box">
         <span class="countdown-label">距本轮结束</span>
         <div class="countdown-digits" id="cdDigits">
           <span class="cd-num">${dd}</span><span class="cd-unit">天</span>
@@ -559,7 +563,7 @@ function renderTopicView(){
           <span class="cd-num">${mm}</span><span class="cd-unit">分</span>
           <span class="cd-num">${ss}</span><span class="cd-unit">秒</span>
         </div>
-      </div>
+      </div>`}
     </div>
 
     ${isStopped ? `<div class="stopped-banner"><div><strong>当前福袋活动已停用，新用户暂不可购买。</strong> 已中奖的存量用户不受影响，仍可在交换有效期内提取激活码或继续交换匹配。</div><button type="button" class="btn primary" data-action="open-orders">前往我的订单</button></div>` : ''}
@@ -621,14 +625,14 @@ function renderSuccessView(){
       </div>
       <div class="success-actions">
         <button type="button" class="btn" style="height:42px;padding:0 26px" data-action="open-orders">前往订单提取</button>
-        ${rec.status==='待领取（可交换）' && state.exchangeEnabled ? `<button type="button" class="btn primary" style="height:42px;padding:0 26px" data-action="go-exchange" data-id="${rec.id}">⇄ 交换游戏</button>` : ''}
+        ${rec.status==='待提取（可交换）' && state.exchangeEnabled ? `<button type="button" class="btn primary" style="height:42px;padding:0 26px" data-action="go-exchange" data-id="${rec.id}">⇄ 交换游戏</button>` : ''}
       </div>
     </section>`;
 }
 
 function renderExchangeView(){
   const quota = remainingExchangeQuota();
-  const eligible = state.prizesOwned.filter(r => r.status === '待领取（可交换）');
+  const eligible = state.prizesOwned.filter(r => r.status === '待提取（可交换）');
   if (!state.selectedHeldId && eligible.length) state.selectedHeldId = eligible[0].id;
   const heldRec = eligible.find(r => r.id === state.selectedHeldId) || null;
   const heldPrize = heldRec ? prizeById(heldRec.prizeId) : null;
@@ -657,8 +661,8 @@ function renderExchangeView(){
       ${state.exchangeTab === 'create' ? `
         ${!eligible.length ? `
           <div style="padding:36px 20px;text-align:center;color:var(--muted)">
-            <p style="margin:0 0 12px;font-size:15px;color:#fff">当前暂无可发起交换的待领奖品</p>
-            <p style="margin:0 0 18px">仅「待领取（可交换）」状态的福袋奖品可发起交换匹配；已领取、匹配中或已交换奖品不可重复发起。</p>
+            <p style="margin:0 0 12px;font-size:15px;color:#fff">当前暂无可发起交换的待提取奖品</p>
+            <p style="margin:0 0 18px">仅「待提取（可交换）」状态的福袋奖品可发起交换匹配；已提取、匹配中或已交换奖品不可重复发起。</p>
             <button type="button" class="btn primary" data-action="ex-tab" data-tab="mine">查看我的交换记录</button>
           </div>
         ` : `
@@ -760,11 +764,11 @@ function renderOrdersView(){
               </div>
             </div>
             <div class="upc-mid">
-              <span class="${rec.status.includes('已交换')||rec.status.includes('已领取')?'badge-success':rec.status.includes('超时')?'badge-muted':'badge-warn'}">${esc(rec.status)}</span>
+              <span class="${rec.status.includes('已交换')||rec.status.includes('已提取')?'badge-success':rec.status.includes('超时')?'badge-muted':'badge-warn'}">${esc(rec.status)}</span>
               ${rec.status==='匹配中' ? '<small style="color:var(--muted);font-size:11px">匹配期间不可提取 CDK</small>' : ''}
             </div>
             <div class="upc-actions">
-              ${rec.status==='待领取（可交换）' ? `<button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">提取</button>${state.exchangeEnabled?`<button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>`:''}` : ''}
+              ${rec.status==='待提取（可交换）' ? `<button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">提取</button>${state.exchangeEnabled?`<button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>`:''}` : ''}
               ${rec.status==='匹配中' ? `<button type="button" class="btn" disabled title="匹配期间无法提取激活码，请先取消匹配">提取</button><button type="button" class="btn primary" data-action="go-my-matches">查看匹配</button>` : ''}
               ${rec.cdkey ? `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">提取</button>` : ''}
             </div>
@@ -805,7 +809,11 @@ document.getElementById('modalClose').onclick = closeModal;
 document.getElementById('modalMask').addEventListener('click', e => { if (e.target.id === 'modalMask') closeModal(); });
 
 document.getElementById('cfgLimit').onchange = e => { state.limitMode = e.target.value; render(); };
-document.getElementById('cfgExchange').onchange = e => { state.exchangeEnabled = e.target.value === 'ON'; render(); };
+document.getElementById('cfgExchange').onchange = e => {
+  state.exchangeEnabled = e.target.value === 'ON';
+  if (!state.exchangeEnabled && state.view === 'exchange') state.view = 'topic';
+  render();
+};
 document.getElementById('cfgBg').onchange = e => { state.bgColor = e.target.value; render(); };
 
 document.addEventListener('click', e => {
@@ -835,7 +843,7 @@ document.addEventListener('click', e => {
     return openModal('奖品商品详情', `
       <div class="upc-thumb" style="width:100%;height:150px;background:${p.grad};margin-bottom:14px"></div>
       <p style="margin:0 0 8px"><strong style="font-size:16px;color:#fff">${esc(p.name)}</strong></p>
-      <p style="margin:0 0 8px;color:var(--muted)">中奖概率：<strong style="color:#FFA94D">${p.prob}%</strong> · 参考售价：¥${p.refPrice} · 平台：${esc(p.platform)} · 激活地区：${esc(p.region)}</p>
+      <p style="margin:0 0 8px;color:var(--muted)">中奖概率：<strong style="color:#FFA94D">${p.prob}%</strong> · 参考售价：¥${p.refPrice} · 平台：${esc(p.platform)}</p>
       <p style="margin:0">${esc(p.desc)}</p>`);
   }
   if (act === 'buy') {
@@ -851,7 +859,7 @@ document.addEventListener('click', e => {
     state.prizesOwned.unshift({
       id: recId, orderId: 'FO-' + Date.now().toString().slice(-10), prizeId: picked.id,
       drawAt: new Date().toLocaleString('sv-SE'), expireHint: directClaim ? '已直接发放' : `剩余 ${state.validDays} 天 00 时`,
-      status: directClaim ? '已领取（不可交换）' : '待领取（可交换）', cdkey: directClaim ? makeKey() : '', exchangedToId:'', matchId:''
+      status: directClaim ? '已提取（不可交换）' : '待提取（可交换）', cdkey: directClaim ? makeKey() : '', exchangedToId:'', matchId:''
     });
     state.lastBoughtRecordId = recId;
     state.view = 'success';
@@ -866,7 +874,7 @@ document.addEventListener('click', e => {
     openModal('确认提取激活码', `<p>确认立即提取 <strong>${esc(p.name)}</strong> 的 CDKey？</p><p style="color:#FDBA74">注意：一旦提取激活码，该奖品将被锁定，无法再参与福袋交换。</p>`,
       `<button type="button" class="btn" onclick="closeModal()">暂不提取</button><button type="button" class="btn primary" id="mConfirmClaim">确认提取</button>`);
     document.getElementById('mConfirmClaim').onclick = () => {
-      rec.status = '已领取（不可交换）';
+      rec.status = '已提取（不可交换）';
       rec.cdkey = makeKey();
       rec.expireHint = '已直接提取';
       closeModal();
@@ -880,10 +888,18 @@ document.addEventListener('click', e => {
     if (!rec) return;
     if (rec.status === '匹配中') return showToast('匹配期间无法提取激活码，请先取消匹配');
     const p = prizeById(rec.exchangedToId || rec.prizeId);
-    return openModal('提取激活码', `
-      <p style="margin:0 0 8px"><strong>${esc(p.name)}</strong>（${esc(p.platform)} · ${esc(p.region)}）</p>
+    openModal('提取激活码', `
+      <p style="margin:0 0 8px"><strong>${esc(p.name)}</strong>（${esc(p.platform)}）</p>
       <div class="cdkey-pill" style="margin:10px 0">${esc(rec.cdkey)}</div>
-      <p style="margin:8px 0 0;color:var(--muted);font-size:12px">状态：${esc(rec.status)} · 订单号：${esc(rec.orderId)}</p>`);
+      <p style="margin:8px 0 0;color:var(--muted);font-size:12px">状态：${esc(rec.status)} · 订单号：${esc(rec.orderId)}</p>`,
+      `<button type="button" class="btn" onclick="closeModal()">关闭</button><button type="button" class="btn primary" id="mCopyCdkey">复制激活码</button>`);
+    document.getElementById('mCopyCdkey').onclick = () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(rec.cdkey).catch(()=>{});
+      }
+      showToast(`已复制激活码：${rec.cdkey}`);
+    };
+    return;
   }
   if (act === 'go-exchange') {
     if (!state.loggedIn) return showToast('请先登录');
@@ -908,7 +924,7 @@ document.addEventListener('click', e => {
   if (act === 'pick-desired') { state.selectedDesiredId = id; return render(); }
   if (act === 'submit-match') {
     if (remainingExchangeQuota() <= 0) return showToast('您的可用交换次数已用完');
-    const rec = state.prizesOwned.find(r=>r.id===state.selectedHeldId && r.status==='待领取（可交换）');
+    const rec = state.prizesOwned.find(r=>r.id===state.selectedHeldId && r.status==='待提取（可交换）');
     if (!rec || !state.selectedDesiredId || state.selectedDesiredId === rec.prizeId) return showToast('请选择有效的持有奖品与期望目标游戏');
     const mid = 'FM-' + Date.now().toString().slice(-6);
     rec.status = '匹配中';
@@ -935,7 +951,7 @@ document.addEventListener('click', e => {
       m.status = '已取消';
       m.endedAt = new Date().toLocaleString('sv-SE');
       const rec = state.prizesOwned.find(r=>r.id===m.prizeRecordId);
-      if (rec) { rec.status = '待领取（可交换）'; rec.matchId = ''; }
+      if (rec) { rec.status = '待提取（可交换）'; rec.matchId = ''; }
       closeModal();
       showToast('已取消匹配，本次交换额度已退还');
       render();
