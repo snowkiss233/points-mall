@@ -106,8 +106,7 @@ button{cursor:pointer}
 .prize-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:.18s;display:flex;flex-direction:column}
 .prize-card:hover{border-color:rgba(243,127,25,.55);transform:translateY(-2px)}
 .prize-cover{position:relative;aspect-ratio:16/9;padding:12px;display:flex;align-items:flex-end;overflow:hidden}
-.prize-cover-title{font-size:13px;font-weight:700;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);z-index:1;line-height:1.3}
-.prize-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(16,16,19,.86) 0%,rgba(16,16,19,.12) 60%)}
+.prize-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(16,16,19,.35) 0%,transparent 55%)}
 .prob-badge{position:absolute;top:8px;left:8px;z-index:2;padding:2px 8px;border-radius:2px;background:var(--chip-light);color:var(--chip-dark);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .prob-badge.rare{background:var(--orange);color:#fff}
 .prize-info{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
@@ -488,29 +487,28 @@ function renderExchangeStrip(){
       const got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
       let mid = '', actions = '';
       if (rec.status === '待领取（可交换）') {
-        mid = `<span class="badge-warn">待领取 · 可发起交换</span><small style="color:var(--muted);font-size:11px">交换有效期：${esc(rec.expireHint)}</small>`;
+        mid = `<span class="badge-warn">待提取 · 可发起交换</span><small style="color:var(--muted);font-size:11px">交换有效期：${esc(rec.expireHint)}</small>`;
         actions = `
-          <button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">领取激活码</button>
           <button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>
           <button type="button" class="btn" data-action="open-orders">查看订单</button>`;
       } else if (rec.status === '匹配中') {
         const m = state.matches.find(x => x.id === rec.matchId);
         const target = m ? prizeById(m.desiredPrizeId) : null;
-        mid = `<span class="badge-warn">匹配中...</span><small style="color:var(--muted);font-size:11px">期望换取：${esc(target?.name||'目标游戏')}</small>`;
+        mid = `<span class="badge-warn">匹配中（暂不可提取）</span><small style="color:var(--muted);font-size:11px">期望换取：${esc(target?.name||'目标游戏')}</small>`;
         actions = `<button type="button" class="btn primary" data-action="go-my-matches">⇄ 查看匹配</button>`;
       } else if (rec.status === '已交换') {
-        mid = `<span class="badge-success">交换成功 · 已自动发码</span><small style="color:#4ADE80;font-size:11px">获得：${esc(got?.name||'')}</small>`;
-        actions = `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">查看新激活码</button><button type="button" class="btn" data-action="go-my-matches">交换详情</button>`;
+        mid = `<span class="badge-success">交换成功</span><small style="color:#4ADE80;font-size:11px">获得：${esc(got?.name||'')}</small>`;
+        actions = `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">提取</button><button type="button" class="btn" data-action="go-my-matches">交换详情</button>`;
       } else if (rec.status === '已领取（不可交换）') {
-        mid = `<span class="badge-muted">已直接领取 · 不可交换</span>`;
-        actions = `<button type="button" class="btn" data-action="view-cdkey" data-id="${rec.id}">查看激活码</button>`;
+        mid = `<span class="badge-muted">已提取 · 不可交换</span>`;
+        actions = `<button type="button" class="btn" data-action="view-cdkey" data-id="${rec.id}">提取</button>`;
       } else {
-        mid = `<span class="badge-muted">已超时 · 已自动发放原奖品</span>`;
-        actions = `<button type="button" class="btn" data-action="view-cdkey" data-id="${rec.id}">查看原奖激活码</button>`;
+        mid = `<span class="badge-muted">已超时 · 已发放原奖品</span>`;
+        actions = `<button type="button" class="btn" data-action="view-cdkey" data-id="${rec.id}">提取</button>`;
       }
       return `<div class="user-prize-card">
         <div class="upc-left">
-          <div class="upc-thumb" style="background:${(got||p).grad}"><span>${esc((got||p).name)}</span></div>
+          <div class="upc-thumb" style="background:${(got||p).grad}"></div>
           <div class="upc-meta">
             <strong>${esc(got ? `${got.name}（原：${p.name}）` : p.name)}</strong>
             <small>${esc((got||p).platform)} · ${esc((got||p).region)} · 中奖时间 ${esc(rec.drawAt)}</small>
@@ -525,7 +523,7 @@ function renderExchangeStrip(){
   return `<section class="section-card">
     <div class="section-head">
       <h2>福袋交换</h2>
-      <span class="section-head-sub">购买福袋后暂不领码，可在中奖后 ${state.validDays} 天内发起交换匹配 · <a href="javascript:void(0)" style="color:#FFA94D" data-action="open-notice">查看交换须知</a></span>
+      <a href="javascript:void(0)" style="color:#FFA94D;font-size:12px" data-action="open-notice">查看交换须知</a>
     </div>
     ${content}
   </section>`;
@@ -544,16 +542,15 @@ function renderTopicView(){
   return `
     <div class="fortune-top">
       <div class="fortune-title-group">
-        <small>YOPLAY 专题活动 · 福袋抽选</small>
         <h1>锦鲤焕游福袋</h1>
         <div class="fortune-title-meta">
           <span class="price-pill">¥${state.drawPrice.toFixed(2)}<small>/次</small></span>
-          <span>共计 ${PRIZES.length} 款正版游戏</span>
-          <span class="status-pill ${isStopped?'stopped':'live'}">${isStopped?'活动已停用（仅存量可提取/交换）':'活动进行中'}</span>
+          <span>共计 ${PRIZES.length} 款游戏</span>
+          ${isStopped ? '<span class="status-pill stopped">活动已停用（仅存量可提取/交换）</span>' : ''}
         </div>
       </div>
-      <div class="countdown-box" title="仅营销倒计时展示，每满 ${state.cycleDays} 天自动轮询重置">
-        <span class="countdown-label">本轮倒计时（每${state.cycleDays}天轮询）</span>
+      <div class="countdown-box">
+        <span class="countdown-label">距本轮结束</span>
         <div class="countdown-digits" id="cdDigits">
           <span class="cd-num">${dd}</span><span class="cd-unit">天</span>
           <span class="cd-num">${hh}</span><span class="cd-unit">时</span>
@@ -568,14 +565,12 @@ function renderTopicView(){
     <section class="section-card">
       <div class="section-head">
         <h2>月度福袋奖品</h2>
-        <span class="section-head-sub">按后台排序展示 · 点击卡片查看对应商品平台与激活地区</span>
       </div>
       <div class="prize-grid">
         ${PRIZES.map(p=>`
           <article class="prize-card" data-action="prize-info" data-id="${p.id}">
             <div class="prize-cover" style="background:${p.grad}">
               <span class="prob-badge ${p.prob<=1?'rare':''}">${p.prob}%</span>
-              <span class="prize-cover-title">${esc(p.name)}</span>
             </div>
             <div class="prize-info">
               <div class="prize-name" title="${esc(p.name)}">${esc(p.name)}</div>
@@ -619,18 +614,16 @@ function renderSuccessView(){
       <h2>购买成功！恭喜抽中以下游戏</h2>
       <div class="success-order-no">订单号：${esc(rec.orderId)} · 中奖记录：${esc(rec.id)} · 中奖时间：${esc(rec.drawAt)}</div>
       <div class="success-prize-box">
-        <div class="upc-thumb" style="width:156px;height:86px;background:${p.grad}"><span>${esc(p.name)}</span></div>
+        <div class="upc-thumb" style="width:156px;height:86px;background:${p.grad}"></div>
         <div class="upc-meta">
           <strong>${esc(p.name)} × 1</strong>
           <small>使用平台：${esc(p.platform)} · 激活地区：${esc(p.region)} · 参考价 ¥${p.refPrice}</small>
-          <small style="color:#FDBA74;margin-top:4px">${state.exchangeEnabled ? `自中奖起 ${state.validDays} 天内可选择直接领取激活码，或暂不领码发起交换匹配` : '本期未开启交换，请直接领取激活码'}</small>
+          <small style="color:#FDBA74;margin-top:4px">${state.exchangeEnabled ? `自中奖起 ${state.validDays} 天内可发起交换，或前往「我的订单」直接提取激活码` : '请前往「我的订单」提取激活码'}</small>
         </div>
       </div>
       <div class="success-actions">
-        ${rec.status==='待领取（可交换）' ? `
-          <button type="button" class="btn" style="height:42px;padding:0 26px" data-action="claim-prize" data-id="${rec.id}">领取激活码</button>
-          ${state.exchangeEnabled ? `<button type="button" class="btn primary" style="height:42px;padding:0 26px" data-action="go-exchange" data-id="${rec.id}">⇄ 交换游戏</button>` : ''}
-        ` : `<div class="cdkey-pill">激活码：${esc(rec.cdkey)}</div>`}
+        <button type="button" class="btn" style="height:42px;padding:0 26px" data-action="open-orders">前往订单提取</button>
+        ${rec.status==='待领取（可交换）' && state.exchangeEnabled ? `<button type="button" class="btn primary" style="height:42px;padding:0 26px" data-action="go-exchange" data-id="${rec.id}">⇄ 交换游戏</button>` : ''}
       </div>
     </section>`;
 }
@@ -678,20 +671,20 @@ function renderExchangeView(){
                 ${eligible.map(r=>{
                   const p=prizeById(r.prizeId), sel=r.id===state.selectedHeldId;
                   return `<div class="ex-option ${sel?'selected':''}" data-action="pick-held" data-id="${r.id}">
-                    <div class="upc-thumb" style="width:88px;height:50px;background:${p.grad}"><span>${esc(p.name)}</span></div>
+                    <div class="upc-thumb" style="width:88px;height:50px;background:${p.grad}"></div>
                     <div class="upc-meta"><strong>${esc(p.name)}</strong><small>${esc(p.platform)} · ${esc(p.region)} · 有效期${esc(r.expireHint)}</small></div>
                   </div>`;
                 }).join('')}
               </div>
             </div>
             <div class="ex-col">
-              <h3><span>2. 选择期望换取的目标游戏</span><small style="color:var(--muted);font-weight:400">已过滤同款，系统双向精准撮合</small></h3>
+              <h3><span>2. 选择期望换取的目标游戏</span></h3>
               <div class="ex-option-list">
                 ${PRIZES.map(p=>{
                   const same = heldPrize && p.id === heldPrize.id;
                   const sel = p.id === state.selectedDesiredId && !same;
                   return `<div class="ex-option ${same?'disabled':''} ${sel?'selected':''}" ${same?'':'data-action="pick-desired"'} data-id="${p.id}">
-                    <div class="upc-thumb" style="width:88px;height:50px;background:${p.grad}"><span>${esc(p.name)}</span></div>
+                    <div class="upc-thumb" style="width:88px;height:50px;background:${p.grad}"></div>
                     <div class="upc-meta"><strong>${esc(p.name)}${same?'（当前持有）':''}</strong><small>${esc(p.platform)} · ${esc(p.region)} · 概率 ${p.prob}% · 参考 ¥${p.refPrice}</small></div>
                   </div>`;
                 }).join('')}
@@ -708,12 +701,12 @@ function renderExchangeView(){
       ` : `
         ${!state.matches.length ? `<div style="padding:36px;text-align:center;color:var(--muted)">暂无交换匹配记录</div>` : ''}
 
-        ${activeMatches.length ? `<div class="match-group-title">正在匹配（${activeMatches.length}）</div>` + activeMatches.map(m=>{
+        ${activeMatches.length ? `<div class="match-group-title">正在匹配（${activeMatches.length}）· 匹配期间不可提取激活码，取消后可提取</div>` + activeMatches.map(m=>{
           const h=prizeById(m.heldPrizeId), d=prizeById(m.desiredPrizeId);
           return `<div class="match-row">
-            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"><span>${esc(h.name)}</span></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>持有 · ${esc(h.platform)} · ${esc(h.region)}</small></div></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>持有 · ${esc(h.platform)} · ${esc(h.region)}</small></div></div>
             <div class="match-arrow"><span>⇄</span><span class="badge-warn" style="padding:2px 8px">匹配中</span></div>
-            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"><span>${esc(d.name)}</span></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>期望 · ${esc(d.platform)} · ${esc(d.region)}</small></div></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>期望 · ${esc(d.platform)} · ${esc(d.region)}</small></div></div>
             <div style="display:flex;flex-direction:column;gap:6px">
               <button type="button" class="btn danger" data-action="cancel-match" data-id="${m.id}">⊗ 取消匹配</button>
               <button type="button" class="btn dashed" data-action="sim-hit" data-id="${m.id}" title="演示双向反向意向命中自动撮合">⚡ 模拟匹配成功</button>
@@ -725,19 +718,19 @@ function renderExchangeView(){
           const h=prizeById(m.heldPrizeId), d=prizeById(m.desiredPrizeId);
           const pr=state.prizesOwned.find(r=>r.id===m.prizeRecordId);
           return `<div class="match-row">
-            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"><span>${esc(h.name)}</span></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>原奖品 · 单号 ${esc(m.exchangeId)}</small></div></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>原奖品 · 单号 ${esc(m.exchangeId)}</small></div></div>
             <div class="match-arrow"><span>⇄</span><span class="badge-success" style="padding:2px 8px">已互换</span></div>
-            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"><span>${esc(d.name)}</span></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>已自动发放 · 成交 ${esc(m.endedAt)}</small></div></div>
-            <div><button type="button" class="btn success" data-action="view-cdkey" data-id="${pr?.id||''}">查看新激活码</button></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>成交 ${esc(m.endedAt)}</small></div></div>
+            <div><button type="button" class="btn success" data-action="view-cdkey" data-id="${pr?.id||''}">提取</button></div>
           </div>`;
         }).join('') : ''}
 
         ${invalidMatches.length ? `<div class="match-group-title">已失效（${invalidMatches.length}）</div>` + invalidMatches.map(m=>{
           const h=prizeById(m.heldPrizeId), d=prizeById(m.desiredPrizeId);
           return `<div class="match-row" style="opacity:.72">
-            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"><span>${esc(h.name)}</span></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>发起 ${esc(m.createdAt)}</small></div></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${h.grad}"></div><div class="upc-meta"><strong>${esc(h.name)}</strong><small>发起 ${esc(m.createdAt)}</small></div></div>
             <div class="match-arrow"><span>⇄</span><span class="badge-muted" style="padding:2px 8px">${esc(m.status)}</span></div>
-            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"><span>${esc(d.name)}</span></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>${m.status==='已取消'?'已退还交换额度':'超期已自动发放原奖品'}</small></div></div>
+            <div class="match-game-box"><div class="upc-thumb" style="width:92px;height:52px;background:${d.grad}"></div><div class="upc-meta"><strong>${esc(d.name)}</strong><small>${m.status==='已取消'?'已退还交换额度':'超期已自动发放原奖品'}</small></div></div>
             <div style="font-size:12px;color:var(--muted)">${esc(m.endedAt)}</div>
           </div>`;
         }).join('') : ''}
@@ -752,8 +745,7 @@ function renderOrdersView(){
     </div>
     <section class="section-card">
       <div class="section-head">
-        <h2>我的福袋订单与奖品</h2>
-        <span class="section-head-sub">即使活动已停用或专题页下线，存量中奖奖品仍可在此提取激活码或继续交换匹配</span>
+        <h2>我的订单</h2>
       </div>
       ${!state.loggedIn ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>请先登录后查看您的福袋订单</p><button type="button" class="btn primary" data-action="login">立即登录</button></div>`
         : !state.prizesOwned.length ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>您尚未购买过福袋</p><button type="button" class="btn primary" data-action="go-topic">前往福袋专题页</button></div>`
@@ -761,18 +753,21 @@ function renderOrdersView(){
           const p = prizeById(rec.prizeId), got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
           return `<div class="user-prize-card">
             <div class="upc-left">
-              <div class="upc-thumb" style="background:${(got||p).grad}"><span>${esc((got||p).name)}</span></div>
+              <div class="upc-thumb" style="background:${(got||p).grad}"></div>
               <div class="upc-meta">
                 <strong>${esc(got ? `${got.name}（由 ${p.name} 换得）` : p.name)}</strong>
                 <small>订单号 ${esc(rec.orderId)} · 实付 ¥${state.drawPrice.toFixed(2)} · 中奖时间 ${esc(rec.drawAt)}</small>
                 <small>${esc((got||p).platform)} · ${esc((got||p).region)} · ${esc(rec.expireHint)}</small>
               </div>
             </div>
-            <div class="upc-mid"><span class="${rec.status.includes('已交换')||rec.status.includes('已领取')?'badge-success':rec.status.includes('超时')?'badge-muted':'badge-warn'}">${esc(rec.status)}</span></div>
+            <div class="upc-mid">
+              <span class="${rec.status.includes('已交换')||rec.status.includes('已领取')?'badge-success':rec.status.includes('超时')?'badge-muted':'badge-warn'}">${esc(rec.status)}</span>
+              ${rec.status==='匹配中' ? '<small style="color:var(--muted);font-size:11px">匹配期间不可提取 CDK</small>' : ''}
+            </div>
             <div class="upc-actions">
-              ${rec.status==='待领取（可交换）' ? `<button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">领取激活码</button>${state.exchangeEnabled?`<button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>`:''}` : ''}
-              ${rec.status==='匹配中' ? `<button type="button" class="btn primary" data-action="go-my-matches">查看匹配</button>` : ''}
-              ${rec.cdkey ? `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">查看激活码</button>` : ''}
+              ${rec.status==='待领取（可交换）' ? `<button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">提取</button>${state.exchangeEnabled?`<button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>`:''}` : ''}
+              ${rec.status==='匹配中' ? `<button type="button" class="btn" disabled title="匹配期间无法提取激活码，请先取消匹配">提取</button><button type="button" class="btn primary" data-action="go-my-matches">查看匹配</button>` : ''}
+              ${rec.cdkey ? `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">提取</button>` : ''}
             </div>
           </div>`;
         }).join('')}
@@ -839,7 +834,7 @@ document.addEventListener('click', e => {
   if (act === 'prize-info') {
     const p = prizeById(id);
     return openModal('奖品商品详情', `
-      <div class="upc-thumb" style="width:100%;height:150px;background:${p.grad};margin-bottom:14px"><span>${esc(p.name)}</span></div>
+      <div class="upc-thumb" style="width:100%;height:150px;background:${p.grad};margin-bottom:14px"></div>
       <p style="margin:0 0 8px"><strong style="font-size:16px;color:#fff">${esc(p.name)}</strong></p>
       <p style="margin:0 0 8px;color:var(--muted)">中奖概率：<strong style="color:#FFA94D">${p.prob}%</strong> · 参考售价：¥${p.refPrice} · 平台：${esc(p.platform)} · 激活地区：${esc(p.region)}</p>
       <p style="margin:0">${esc(p.desc)}</p>`);
@@ -867,15 +862,16 @@ document.addEventListener('click', e => {
   if (act === 'claim-prize') {
     const rec = state.prizesOwned.find(r => r.id === id);
     if (!rec) return;
+    if (rec.status === '匹配中') return showToast('匹配期间无法提取激活码，请先取消匹配');
     const p = prizeById(rec.prizeId);
-    openModal('确认领取激活码', `<p>确认立即领取 <strong>${esc(p.name)}</strong> 的 CDKey？</p><p style="color:#FDBA74">注意：一旦领取激活码，该奖品将被锁定，无法再参与福袋交换。</p>`,
-      `<button type="button" class="btn" onclick="closeModal()">暂不领取</button><button type="button" class="btn primary" id="mConfirmClaim">确认领取</button>`);
+    openModal('确认提取激活码', `<p>确认立即提取 <strong>${esc(p.name)}</strong> 的 CDKey？</p><p style="color:#FDBA74">注意：一旦提取激活码，该奖品将被锁定，无法再参与福袋交换。</p>`,
+      `<button type="button" class="btn" onclick="closeModal()">暂不提取</button><button type="button" class="btn primary" id="mConfirmClaim">确认提取</button>`);
     document.getElementById('mConfirmClaim').onclick = () => {
       rec.status = '已领取（不可交换）';
       rec.cdkey = makeKey();
-      rec.expireHint = '已直接领取';
+      rec.expireHint = '已直接提取';
       closeModal();
-      showToast('激活码已发放至您的账户');
+      showToast('激活码已提取');
       render();
     };
     return;
@@ -883,8 +879,9 @@ document.addEventListener('click', e => {
   if (act === 'view-cdkey') {
     const rec = state.prizesOwned.find(r => r.id === id);
     if (!rec) return;
+    if (rec.status === '匹配中') return showToast('匹配期间无法提取激活码，请先取消匹配');
     const p = prizeById(rec.exchangedToId || rec.prizeId);
-    return openModal('查看游戏激活码', `
+    return openModal('提取激活码', `
       <p style="margin:0 0 8px"><strong>${esc(p.name)}</strong>（${esc(p.platform)} · ${esc(p.region)}）</p>
       <div class="cdkey-pill" style="margin:10px 0">${esc(rec.cdkey)}</div>
       <p style="margin:8px 0 0;color:var(--muted);font-size:12px">状态：${esc(rec.status)} · 订单号：${esc(rec.orderId)}</p>`);
