@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 53;
+  const VERSION = 54;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -227,7 +227,7 @@ const Model = (() => {
 
   function envelope(db) {
     const errors = [];
-    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,VERSION].includes(db.version)) return ['不支持的备份版本'];
+    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,VERSION].includes(db.version)) return ['不支持的备份版本'];
     if (db.version < 12 && db.searchHints !== undefined && !Array.isArray(db.searchHints)) errors.push('旧搜索底纹数据必须是数组');
     const collections = [...Object.keys(SCHEMA).filter(k => SCHEMA[k].columns && (k !== 'searchPlaceholder' || db.version >= 23) && (!['gifts','bundles'].includes(k) || db.version >= 25) && (k !== 'activationRegions' || db.version >= 40)), 'productSuppliers'];
     for (const key of collections) {
@@ -635,6 +635,7 @@ const Model = (() => {
     if (db.version < 51 && typeof ActivityPages !== 'undefined') { ActivityPages.upgrade(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'新增用户中奖奖品记录并关联交换记录；合并为福袋记录菜单，保留旧交换流水'}); }
     if (db.version < 52 && typeof ActivityPages !== 'undefined') { ActivityPages.upgrade(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'对齐双向意向自动撮合逻辑：福袋活动新增交换须知文案，福袋记录拆分为中奖记录、匹配记录、交换记录三页签并迁移演示流水'}); }
     if (db.version < 53 && typeof ActivityPages !== 'undefined') { ActivityPages.upgrade(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'福袋活动配置调整：移除奖品激活地区，活动起止时间改为营销倒计时轮询天数，限购区分无限/有限，未完成交换收敛为自动发放原奖品'}); }
+    if (db.version < 54 && typeof ActivityPages !== 'undefined') { ActivityPages.upgrade(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'福袋交换截止调整为自中奖起相对有效天数（默认 7 天）；明确停用活动仅停售新购，存量中奖用户继续支持提取与交换匹配'}); }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};
     return db;
