@@ -11,16 +11,18 @@ else GROUPS.splice(GROUPS.findIndex(group=>group[0]==='商品管理')+1,0,['营�
 const ActivityPages=(()=>{
  const copy=value=>JSON.parse(JSON.stringify(value));
  const now=()=>new Date().toLocaleString('sv-SE');
- const DEFAULT_RULES_TEXT='每个福袋包含 1 个随机游戏 CDKey，具体激活平台与地区以奖品商品说明为准。购买后可直接领取，或在自中奖起规定的交换有效期内提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。超过交换有效期仍未匹配时，系统自动发放原奖品。虚拟商品除质量问题外不支持退款。';
+ const DEFAULT_RULES_TEXT='每个福袋包含 1 个随机游戏 CDKey，具体激活平台以奖品商品说明为准。购买后可直接提取，或在自中奖起规定的交换有效期内提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。超过交换有效期仍未匹配时，系统自动发放原奖品。虚拟商品除质量问题外不支持退款。';
  const LEGACY_RULES_TEXTS=[
   '每个福袋包含 1 个随机游戏 CDKey。购买后可直接领取，或在活动结束前与其他用户交换；交换双方确认后自动发放且不可撤销。交换超时或活动结束仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。',
   '每个福袋包含 1 个随机游戏 CDKey，仅限中国大陆地区激活使用。购买后可直接领取，或在交换截止前提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。截止时间仍未匹配时，自动发放原奖品。虚拟商品除质量问题外不支持退款。',
-  '每个福袋包含 1 个随机游戏 CDKey，具体激活平台与地区以奖品商品说明为准。购买后可直接领取，或在交换截止前提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。截止时间仍未匹配时，系统自动发放原奖品。虚拟商品除质量问题外不支持退款。'
+  '每个福袋包含 1 个随机游戏 CDKey，具体激活平台与地区以奖品商品说明为准。购买后可直接领取，或在交换截止前提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。截止时间仍未匹配时，系统自动发放原奖品。虚拟商品除质量问题外不支持退款。',
+  '每个福袋包含 1 个随机游戏 CDKey，具体激活平台与地区以奖品商品说明为准。购买后可直接领取，或在自中奖起规定的交换有效期内提交期望交换的目标游戏参与匹配；双向意向匹配成功后系统自动发放激活码，不可撤销、不可再次交换。超过交换有效期仍未匹配时，系统自动发放原奖品。虚拟商品除质量问题外不支持退款。'
  ];
- const DEFAULT_EXCHANGE_NOTICE='1、购买福袋后若暂不领取激活码，可在自中奖起规定有效期内发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若超过交换有效期仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。';
+ const DEFAULT_EXCHANGE_NOTICE='1、购买福袋后若暂不提取激活码，可在自中奖起规定有效期内发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦提取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若超过交换有效期仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。';
  const LEGACY_EXCHANGE_NOTICES=[
   '1、购买福袋后若暂不领取激活码，可发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若到达交换截止时间仍未匹配成功，系统按活动策略自动发放原奖品或交由运营处理。',
-  '1、购买福袋后若暂不领取激活码，可发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若到达交换截止时间仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。'
+  '1、购买福袋后若暂不领取激活码，可发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若到达交换截止时间仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。',
+  '1、购买福袋后若暂不领取激活码，可在自中奖起规定有效期内发起交换匹配（选择持有奖品及期望交换的目标奖品）；一旦领取激活码则锁定不可再交换。\n2、每位用户最多可成功交换活动规定次数；匹配中临时占用 1 次额度，主动取消匹配或超时未匹配自动退还次数。\n3、系统按双向意向精确撮合：当另一位用户同时挂出相反意向时自动交换成功并直接发放激活码，不可撤销、不可再次交换。\n4、若超过交换有效期仍未匹配成功，系统将自动发放原奖品，届时无法再进行交换。'
  ];
  const samplePrizes=()=>[{id:'prize-1',order:1,productId:'1',probability:5},{id:'prize-2',order:2,productId:'3',probability:10},{id:'prize-3',order:3,productId:'4',probability:15},{id:'prize-4',order:4,productId:'5',probability:30},{id:'prize-5',order:5,productId:'6',probability:40}];
  const defaultTemplates=()=>[
@@ -78,11 +80,15 @@ const ActivityPages=(()=>{
     {id:'FP-DEMO-003',activityId:a.id,activityName:a.name,userUid:'U100033',userName:'机库管理员',purchaseOrderId:'FO-20261211-0003',prizeId:'4',prizeName:p('4'),drawAt:'2026-12-11 10:35:00',status:'匹配中',matchRecordId:'FM-DEMO-004',exchangeRecordId:'',result:'前 1 次匹配已取消并退还额度，当前正在匹配中'},
     {id:'FP-DEMO-004',activityId:a.id,activityName:a.name,userUid:'U100052',userName:'白夜',purchaseOrderId:'FO-20261211-0004',prizeId:'5',prizeName:p('5'),drawAt:'2026-12-11 10:59:00',status:'匹配中',matchRecordId:'FM-DEMO-005',exchangeRecordId:'',result:'已提交交换意向，等待反向意向自动撮合'},
     {id:'FP-DEMO-005',activityId:a.id,activityName:a.name,userUid:'U100019',userName:'秋日信笺',purchaseOrderId:'FO-20261210-0016',prizeId:'6',prizeName:p('6'),drawAt:'2026-12-10 18:35:00',status:'已发放（超时原奖）',matchRecordId:'FM-DEMO-006',exchangeRecordId:'',result:'超过交换截止时间未匹配，已自动发放原奖品'},
-    {id:'FP-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100026',userName:'橘子汽水',purchaseOrderId:'FO-20261211-0005',prizeId:'5',prizeName:p('5'),drawAt:'2026-12-11 11:16:00',status:'待领取（可交换）',matchRecordId:'',exchangeRecordId:'',result:'用户尚未领取，可直接领码或发起匹配'},
-    {id:'FP-DEMO-007',activityId:a.id,activityName:a.name,userUid:'U100044',userName:'海盐芝士',purchaseOrderId:'FO-20261211-0006',prizeId:'3',prizeName:p('3'),drawAt:'2026-12-11 11:21:00',status:'已领取（不可交换）',matchRecordId:'',exchangeRecordId:'',result:'用户已直接领取激活码，锁定不可交换'}
+    {id:'FP-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100026',userName:'橘子汽水',purchaseOrderId:'FO-20261211-0005',prizeId:'5',prizeName:p('5'),drawAt:'2026-12-11 11:16:00',status:'待提取（可交换）',matchRecordId:'',exchangeRecordId:'',result:'用户尚未提取，可直接提取或发起匹配'},
+    {id:'FP-DEMO-007',activityId:a.id,activityName:a.name,userUid:'U100044',userName:'海盐芝士',purchaseOrderId:'FO-20261211-0006',prizeId:'3',prizeName:p('3'),drawAt:'2026-12-11 11:21:00',status:'已提取（不可交换）',matchRecordId:'',exchangeRecordId:'',result:'用户已直接提取激活码，锁定不可交换'}
    );}
    for(const pr of db.fortunePrizeRecords){
     if(pr.status==='交换待确认')pr.status='匹配中';
+    if(pr.status==='待领取（可交换）')pr.status='待提取（可交换）';
+    if(pr.status==='已领取（不可交换）')pr.status='已提取（不可交换）';
+    if(pr.id==='FP-DEMO-006')pr.result='用户尚未提取，可直接提取或发起匹配';
+    if(pr.id==='FP-DEMO-007')pr.result='用户已直接提取激活码，锁定不可交换';
     if(pr.id==='FP-DEMO-001'){pr.matchRecordId||='FM-DEMO-001';pr.exchangeRecordId='EX-DEMO-001';pr.result='与月下旅人双向意向匹配成功，已自动发放目标奖品';}
     if(pr.id==='FP-DEMO-002'){pr.matchRecordId||='FM-DEMO-002';pr.exchangeRecordId='EX-DEMO-001';pr.result='与星河玩家双向意向匹配成功，已自动发放目标奖品';}
     if(pr.id==='FP-DEMO-003'){pr.status='匹配中';pr.matchRecordId='FM-DEMO-004';pr.exchangeRecordId='';pr.result='前 1 次匹配已取消并退还额度，当前正在匹配中';}
