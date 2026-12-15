@@ -517,7 +517,7 @@ function renderExchangeStrip(){
           <div class="upc-thumb" style="background:${(got||p).grad}"></div>
           <div class="upc-meta">
             <strong>${esc(got ? `${got.name}（原：${p.name}）` : p.name)}</strong>
-            <small>${esc((got||p).platform)} · 中奖时间 ${esc(rec.drawAt)}</small>
+            <small>${esc((got||p).platform)} · 购买时间 ${esc(rec.drawAt)}</small>
           </div>
         </div>
         <div class="upc-mid">${mid}</div>
@@ -614,7 +614,7 @@ function renderSuccessView(){
     <section class="success-panel">
       <div class="success-icon">✓</div>
       <h2>购买成功！恭喜抽中以下游戏</h2>
-      <div class="success-order-no">订单号：${esc(rec.orderId)} · 中奖记录：${esc(rec.id)} · 中奖时间：${esc(rec.drawAt)}</div>
+      <div class="success-order-no">订单号：${esc(rec.orderId)} · 购买记录：${esc(rec.id)} · 购买时间：${esc(rec.drawAt)}</div>
       <div class="success-prize-box">
         <div class="upc-thumb" style="width:156px;height:86px;background:${p.grad}"></div>
         <div class="upc-meta">
@@ -759,7 +759,7 @@ function renderOrdersView(){
               <div class="upc-thumb" style="background:${(got||p).grad}"></div>
               <div class="upc-meta">
                 <strong>${esc(got ? `${got.name}（由 ${p.name} 换得）` : p.name)}</strong>
-                <small>订单号 ${esc(rec.orderId)} · 实付 ¥${state.drawPrice.toFixed(2)} · 中奖时间 ${esc(rec.drawAt)}</small>
+                <small>订单号 ${esc(rec.orderId)} · 实付 ¥${state.drawPrice.toFixed(2)} · 购买时间 ${esc(rec.drawAt)}</small>
                 <small>${esc((got||p).platform)} · ${esc(rec.expireHint)}</small>
               </div>
             </div>

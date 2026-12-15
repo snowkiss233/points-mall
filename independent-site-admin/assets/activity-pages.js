@@ -40,7 +40,7 @@ const ActivityPages=(()=>{
   const purchaseLimitType=overrides.purchaseLimitType==='UNLIMITED'?'UNLIMITED':'LIMITED';
   const purchaseLimit=purchaseLimitType==='UNLIMITED'?null:Number(overrides.purchaseLimit||3);
   const countdownCycleDays=Number.isInteger(Number(overrides.countdownCycleDays))&&Number(overrides.countdownCycleDays)>=1?Number(overrides.countdownCycleDays):7;
-  const row={id,name:'锦鲤焕游福袋（演示）',status:'启用',drawPrice:45,countdownCycleDays,purchaseLimitType,purchaseLimit,nonRepeatWithinLimit:purchaseLimitType==='UNLIMITED'?false:true,prizes:samplePrizes(),rulesText:DEFAULT_RULES_TEXT,createdAt:now(),updatedAt:now(),refs:{},...overrides,countdownCycleDays,purchaseLimitType,purchaseLimit,exchange,rulesText:overrides.rulesText||DEFAULT_RULES_TEXT,id};
+  const row={id,name:'锦鲤焕游福袋（演示）',status:'启用',drawPrice:45,countdownCycleDays,purchaseLimitType,purchaseLimit,nonRepeatWithinLimit:overrides.nonRepeatWithinLimit!==undefined?Boolean(overrides.nonRepeatWithinLimit):true,prizes:samplePrizes(),rulesText:DEFAULT_RULES_TEXT,createdAt:now(),updatedAt:now(),refs:{},...overrides,countdownCycleDays,purchaseLimitType,purchaseLimit,exchange,rulesText:overrides.rulesText||DEFAULT_RULES_TEXT,id};
   delete row.startAt;delete row.endAt;delete row.activationRegion;
   return row;
  }
@@ -67,7 +67,6 @@ const ActivityPages=(()=>{
    }
    act.purchaseLimitType=act.purchaseLimitType==='UNLIMITED'?'UNLIMITED':'LIMITED';
    act.purchaseLimit=act.purchaseLimitType==='UNLIMITED'?null:(Number.isInteger(Number(act.purchaseLimit))&&Number(act.purchaseLimit)>=1?Number(act.purchaseLimit):3);
-   if(act.purchaseLimitType==='UNLIMITED')act.nonRepeatWithinLimit=false;
    delete act.startAt;delete act.endAt;delete act.activationRegion;
    act.prizes=(act.prizes||[]).map((p,i)=>({...p,order:Number.isInteger(Number(p.order))&&Number(p.order)>=1?Number(p.order):i+1}));
   }
