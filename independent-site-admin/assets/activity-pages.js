@@ -119,6 +119,13 @@ const ActivityPages=(()=>{
     exchange.matchedAt||=exchange.confirmedAt||exchange.createdAt||'';
     exchange.grantStatus||=(exchange.status==='交换成功'?'双方已发码':'待处理');
    }
+   db.orders||=[];
+   const fortuneOrders=[
+    {uid:'order-fortune-001','订单编号':'FO-20261211-0001','第三方商户订单号':'MERCHANT-FO-001','订单支付渠道':'微信扫码','第三方单号':'THIRD-FO-001','买家手机号':'13800010028','订单类型':'福袋订单','所属卖家':'商店自营','供应商':'商店自营','商品名称':p('3'),'游戏名称':'黑神话：悟空','支付方式':'微信扫码','订单金额（元）':45,'手续费(元)':0.27,'商品进价(元)':180,'实付金额(元)':45,'订单来源':'独立站','渠道名称':'独立站','当日注册付费':'否','ip':'192.0.2.28','地域':'广东','订单状态':'履约完成','支付状态':'已支付','是否提取':'是','下单时间':'2026-12-11 10:05:00',fortuneMeta:{activityId:a.id,activityName:a.name,prizeRecordId:'FP-DEMO-001',originalPrizeName:p('1'),finalPrizeName:p('3'),exchangeRecordId:'EX-DEMO-001'}},
+    {uid:'order-fortune-003','订单编号':'FO-20261211-0003','第三方商户订单号':'MERCHANT-FO-003','订单支付渠道':'支付宝扫码','第三方单号':'THIRD-FO-003','买家手机号':'13800010033','订单类型':'福袋订单','所属卖家':'商店自营','供应商':'商店自营','商品名称':p('4'),'游戏名称':'黑神话：悟空','支付方式':'支付宝扫码','订单金额（元）':45,'手续费(元)':0.27,'商品进价(元)':210,'实付金额(元)':45,'订单来源':'独立站','渠道名称':'独立站','当日注册付费':'是','ip':'192.0.2.33','地域':'上海','订单状态':'履约完成','支付状态':'已支付','是否提取':'否','下单时间':'2026-12-11 10:35:00',fortuneMeta:{activityId:a.id,activityName:a.name,prizeRecordId:'FP-DEMO-003',originalPrizeName:p('4'),finalPrizeName:p('4'),exchangeRecordId:''}},
+    {uid:'order-fortune-005','订单编号':'FO-20261211-0005','第三方商户订单号':'MERCHANT-FO-005','订单支付渠道':'微信扫码','第三方单号':'THIRD-FO-005','买家手机号':'13800010026','订单类型':'福袋订单','所属卖家':'商店自营','供应商':'商店自营','商品名称':p('5'),'游戏名称':'绝地求生','支付方式':'微信扫码','订单金额（元）':45,'手续费(元)':0.27,'商品进价(元)':26,'实付金额(元)':45,'订单来源':'独立站','渠道名称':'独立站','当日注册付费':'否','ip':'192.0.2.26','地域':'浙江','订单状态':'履约完成','支付状态':'已支付','是否提取':'否','下单时间':'2026-12-11 11:16:00',fortuneMeta:{activityId:a.id,activityName:a.name,prizeRecordId:'FP-DEMO-006',originalPrizeName:p('5'),finalPrizeName:p('5'),exchangeRecordId:''}}
+   ];
+   for(const fo of fortuneOrders.reverse()){if(!db.orders.some(o=>o['订单编号']===fo['订单编号']))db.orders.unshift(fo);}
   }
   for(const row of [...db.activityTemplates,...db.fortuneActivities,...db.exchangeRecords,...db.fortunePrizeRecords,...db.fortuneMatchRecords,...db.activityPages])row.refs||={};
  }
