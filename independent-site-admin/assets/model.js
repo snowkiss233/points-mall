@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 57;
+  const VERSION = 58;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -144,6 +144,19 @@ const Model = (() => {
     return available.find(b => b.sourceId === product['手动当前货源ID']) || null;
   }
 
+  function sourceBatchSummary(db, sourceId) {
+    const all = (db.batches || []).filter(b => b.parentId === sourceId);
+    if (!all.length) return { costPrice: '—', allowBelowCost: '—' };
+    const activeWithStock = all.filter(b => b['状态'] === '上架' && Number(b['商品库存'] || 0) > 0);
+    const active = activeWithStock.length ? activeWithStock : all.filter(b => b['状态'] === '上架');
+    const target = active.length ? active : all;
+    const prices = [...new Set(target.map(b => b['不含税进价(元)']).filter(v => v !== '' && v != null && Number.isFinite(Number(v))).map(Number))].sort((a, b) => a - b);
+    const costPrice = !prices.length ? '—' : prices.length === 1 ? `¥ ${prices[0].toFixed(2)}` : `¥ ${prices[0].toFixed(2)} ~ ${prices[prices.length - 1].toFixed(2)}`;
+    const flags = [...new Set(target.map(b => b['是否破价']).filter(v => v === '是' || v === '否'))];
+    const allowBelowCost = !flags.length ? '—' : flags.join(' / ');
+    return { costPrice, allowBelowCost };
+  }
+
   function refresh(db) {
     for (const user of db.users || []) { user['账号状态'] ||= '正常'; user['注销申请时间'] ||= '—'; user['注销完成时间'] ||= '—'; }
     for (const [key, schema] of Object.entries(SCHEMA)) {
@@ -153,7 +166,16 @@ const Model = (() => {
         row[label] = relation.multi ? (value || []).map(id => key === 'recommend' && label === '生效渠道' && id === ALL_CHANNELS ? '全部渠道（含未来新增渠道）' : name(relation.target, get(db, relation.target, id))) : name(relation.target, get(db, relation.target, value));
       }
     }
-    for (const batch of db.batches) batch['商品库存'] = stockRows(db, 'batch', batch.uid).filter(r => r['状态'] === '未使用').length;
+    for (const batch of db.batches) {
+      batch['商品库存'] = stockRows(db, 'batch', batch.uid).filter(r => r['状态'] === '未使用').length;
+      const source = get(db, 'sources', batch.parentId);
+      const supplier = get(db, 'suppliers', source?.parentId);
+      const product = source ? db.products.find(p => p['商品ID'] === source['商品ID']) : null;
+      const gameName = product ? (get(db, 'games', product.refs?.['绑定游戏类别'])?.['游戏名称'] || product['绑定游戏类别'] || product['商品名称']) : '';
+      batch['游戏名称'] = gameName || source?.['商品名称'] || '—';
+      batch['供货商名称'] = supplier?.['供货商'] || '—';
+      if (!['是', '否', ''].includes(batch['是否破价'])) batch['是否破价'] = '';
+    }
     for (const source of db.sources) {
       if (get(db, 'suppliers', source.parentId)?.['合作方式'] === '导入') source['商品库存'] = db.batches.filter(b => b.parentId === source.uid && b['状态'] === '上架').reduce((n,b) => n + b['商品库存'], 0);
     }
@@ -227,7 +249,7 @@ const Model = (() => {
 
   function envelope(db) {
     const errors = [];
-    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,VERSION].includes(db.version)) return ['不支持的备份版本'];
+    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,VERSION].includes(db.version)) return ['不支持的备份版本'];
     if (db.version < 12 && db.searchHints !== undefined && !Array.isArray(db.searchHints)) errors.push('旧搜索底纹数据必须是数组');
     const collections = [...Object.keys(SCHEMA).filter(k => SCHEMA[k].columns && (k !== 'searchPlaceholder' || db.version >= 23) && (!['gifts','bundles'].includes(k) || db.version >= 25) && (k !== 'activationRegions' || db.version >= 40)), 'productSuppliers'];
     for (const key of collections) {
@@ -636,6 +658,12 @@ const Model = (() => {
     if (db.version < 52 && typeof ActivityPages !== 'undefined') { ActivityPages.upgrade(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'对齐双向意向自动撮合逻辑：福袋活动新增交换须知文案，福袋记录拆分为中奖记录、匹配记录、交换记录三页签并迁移演示流水'}); }
     if (db.version < 53 && typeof ActivityPages !== 'undefined') { ActivityPages.upgrade(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'福袋活动配置调整：移除奖品激活地区，活动起止时间改为营销倒计时轮询天数，限购区分无限/有限，未完成交换收敛为自动发放原奖品'}); }
     if (db.version < 54 && typeof ActivityPages !== 'undefined') { ActivityPages.upgrade(db); db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'福袋交换截止调整为自中奖起相对有效天数（默认 7 天）；明确停用活动仅停售新购，存量中奖用户继续支持提取与交换匹配'}); }
+    if (db.version < 58) {
+      (db.batches || []).forEach((batch, i) => {
+        if (!['是', '否', ''].includes(batch['是否破价'])) batch['是否破价'] = i === 0 ? '否' : i === 1 ? '是' : '';
+      });
+      db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'批次管理列表新增游戏名称、供货商名称与是否破价字段，新增批次支持非必填是否破价配置；商品供货商管理弹窗新增批次管理入口、成本价及是否破价展示'});
+    }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};
     return db;
@@ -678,5 +706,5 @@ const Model = (() => {
     const parent = parentKey && get(db,parentKey,route.parent);
     return {parentKey,parent,valid:!parentKey || Boolean(parent)};
   }
-  return {VERSION,ALL_CHANNELS,copy,uid,name,get,benefitSpec,saveBenefitSpec,fields,relations,promotionTargetIds,bundleScopeConflict,choices,formDraft,fromForm,promotionStatus,statusAction,stockRows,productSupplierBindings,resolveProductSupplier,refresh,references,matches,validate,prepare,addStock,routeInfo,routeHref,parentContext};
+  return {VERSION,ALL_CHANNELS,copy,uid,name,get,benefitSpec,saveBenefitSpec,fields,relations,promotionTargetIds,bundleScopeConflict,choices,formDraft,fromForm,promotionStatus,statusAction,stockRows,sourceBatchSummary,productSupplierBindings,resolveProductSupplier,refresh,references,matches,validate,prepare,addStock,routeInfo,routeHref,parentContext};
 })();
