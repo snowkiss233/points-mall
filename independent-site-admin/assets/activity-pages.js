@@ -73,50 +73,50 @@ const ActivityPages=(()=>{
   if(oldTpl){oldTpl.name='福袋抽选 + 奖品交换';oldTpl.description='展示关联福袋活动的奖品概率、购买入口、交换入口和活动规则；活动规则在「福袋活动」独立配置。';oldTpl.layout='fortune-bag';oldTpl.sections=[];for(const key of ['drawPrice','purchaseLimit','exchangeLimit','activityEndAt','rulesText'])delete oldTpl[key];}
   const a=db.fortuneActivities[0],products=db.products||[],p=id=>products.find(x=>x.uid===id)?.['商品名称']||'演示奖品';
   if(a){
+   const phoneByUid={U100028:'13800010028',U100041:'13800010041',U100033:'13800010033',U100052:'13800010052',U100019:'13800010019',U100026:'13800010026',U100044:'13800010044'};
    if(!db.fortunePrizeRecords.length){db.fortunePrizeRecords.push(
-    {id:'FP-DEMO-001',activityId:a.id,activityName:a.name,userUid:'U100028',userName:'星河玩家',purchaseOrderId:'FO-20261211-0001',prizeId:'1',prizeName:p('1'),drawAt:'2026-12-11 10:05:00',status:'已交换',matchRecordId:'FM-DEMO-001',exchangeRecordId:'EX-DEMO-001',result:'与月下旅人双向意向匹配成功，已自动发放目标奖品'},
-    {id:'FP-DEMO-002',activityId:a.id,activityName:a.name,userUid:'U100041',userName:'月下旅人',purchaseOrderId:'FO-20261211-0002',prizeId:'3',prizeName:p('3'),drawAt:'2026-12-11 10:08:00',status:'已交换',matchRecordId:'FM-DEMO-002',exchangeRecordId:'EX-DEMO-001',result:'与星河玩家双向意向匹配成功，已自动发放目标奖品'},
-    {id:'FP-DEMO-003',activityId:a.id,activityName:a.name,userUid:'U100033',userName:'机库管理员',purchaseOrderId:'FO-20261211-0003',prizeId:'4',prizeName:p('4'),drawAt:'2026-12-11 10:35:00',status:'匹配中',matchRecordId:'FM-DEMO-004',exchangeRecordId:'',result:'前 1 次匹配已取消并退还额度，当前正在匹配中'},
-    {id:'FP-DEMO-004',activityId:a.id,activityName:a.name,userUid:'U100052',userName:'白夜',purchaseOrderId:'FO-20261211-0004',prizeId:'5',prizeName:p('5'),drawAt:'2026-12-11 10:59:00',status:'匹配中',matchRecordId:'FM-DEMO-005',exchangeRecordId:'',result:'已提交交换意向，等待反向意向自动撮合'},
-    {id:'FP-DEMO-005',activityId:a.id,activityName:a.name,userUid:'U100019',userName:'秋日信笺',purchaseOrderId:'FO-20261210-0016',prizeId:'6',prizeName:p('6'),drawAt:'2026-12-10 18:35:00',status:'已发放（超时原奖）',matchRecordId:'FM-DEMO-006',exchangeRecordId:'',result:'超过交换截止时间未匹配，已自动发放原奖品'},
-    {id:'FP-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100026',userName:'橘子汽水',purchaseOrderId:'FO-20261211-0005',prizeId:'5',prizeName:p('5'),drawAt:'2026-12-11 11:16:00',status:'待提取（可交换）',matchRecordId:'',exchangeRecordId:'',result:'用户尚未提取，可直接提取或发起匹配'},
-    {id:'FP-DEMO-007',activityId:a.id,activityName:a.name,userUid:'U100044',userName:'海盐芝士',purchaseOrderId:'FO-20261211-0006',prizeId:'3',prizeName:p('3'),drawAt:'2026-12-11 11:21:00',status:'已提取（不可交换）',matchRecordId:'',exchangeRecordId:'',result:'用户已直接提取激活码，锁定不可交换'}
+    {id:'FP-DEMO-001',activityId:a.id,activityName:a.name,userUid:'U100028',userPhone:'13800010028',userName:'星河玩家',purchaseOrderId:'FO-20261211-0001',prizeId:'1',prizeName:p('1'),drawAt:'2026-12-11 10:05:00',status:'已交换',matchRecordId:'FM-DEMO-001',exchangeRecordId:'EX-DEMO-001'},
+    {id:'FP-DEMO-002',activityId:a.id,activityName:a.name,userUid:'U100041',userPhone:'13800010041',userName:'月下旅人',purchaseOrderId:'FO-20261211-0002',prizeId:'3',prizeName:p('3'),drawAt:'2026-12-11 10:08:00',status:'已交换',matchRecordId:'FM-DEMO-002',exchangeRecordId:'EX-DEMO-001'},
+    {id:'FP-DEMO-003',activityId:a.id,activityName:a.name,userUid:'U100033',userPhone:'13800010033',userName:'机库管理员',purchaseOrderId:'FO-20261211-0003',prizeId:'4',prizeName:p('4'),drawAt:'2026-12-11 10:35:00',status:'匹配中',matchRecordId:'FM-DEMO-004',exchangeRecordId:''},
+    {id:'FP-DEMO-004',activityId:a.id,activityName:a.name,userUid:'U100052',userPhone:'13800010052',userName:'白夜',purchaseOrderId:'FO-20261211-0004',prizeId:'5',prizeName:p('5'),drawAt:'2026-12-11 10:59:00',status:'匹配中',matchRecordId:'FM-DEMO-005',exchangeRecordId:''},
+    {id:'FP-DEMO-005',activityId:a.id,activityName:a.name,userUid:'U100019',userPhone:'13800010019',userName:'秋日信笺',purchaseOrderId:'FO-20261210-0016',prizeId:'6',prizeName:p('6'),drawAt:'2026-12-10 18:35:00',status:'已发放（超时原奖）',matchRecordId:'FM-DEMO-006',exchangeRecordId:''},
+    {id:'FP-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100026',userPhone:'13800010026',userName:'橘子汽水',purchaseOrderId:'FO-20261211-0005',prizeId:'5',prizeName:p('5'),drawAt:'2026-12-11 11:16:00',status:'待提取（可交换）',matchRecordId:'',exchangeRecordId:''},
+    {id:'FP-DEMO-007',activityId:a.id,activityName:a.name,userUid:'U100044',userPhone:'13800010044',userName:'海盐芝士',purchaseOrderId:'FO-20261211-0006',prizeId:'3',prizeName:p('3'),drawAt:'2026-12-11 11:21:00',status:'已提取（不可交换）',matchRecordId:'',exchangeRecordId:''}
    );}
    for(const pr of db.fortunePrizeRecords){
+    pr.userPhone||=phoneByUid[pr.userUid]||'';
     if(pr.status==='交换待确认')pr.status='匹配中';
     if(pr.status==='待领取（可交换）')pr.status='待提取（可交换）';
     if(pr.status==='已领取（不可交换）')pr.status='已提取（不可交换）';
-    if(pr.id==='FP-DEMO-006')pr.result='用户尚未提取，可直接提取或发起匹配';
-    if(pr.id==='FP-DEMO-007')pr.result='用户已直接提取激活码，锁定不可交换';
-    if(pr.id==='FP-DEMO-001'){pr.matchRecordId||='FM-DEMO-001';pr.exchangeRecordId='EX-DEMO-001';pr.result='与月下旅人双向意向匹配成功，已自动发放目标奖品';}
-    if(pr.id==='FP-DEMO-002'){pr.matchRecordId||='FM-DEMO-002';pr.exchangeRecordId='EX-DEMO-001';pr.result='与星河玩家双向意向匹配成功，已自动发放目标奖品';}
-    if(pr.id==='FP-DEMO-003'){pr.status='匹配中';pr.matchRecordId='FM-DEMO-004';pr.exchangeRecordId='';pr.result='前 1 次匹配已取消并退还额度，当前正在匹配中';}
-    if(pr.id==='FP-DEMO-004'){pr.status='匹配中';pr.matchRecordId='FM-DEMO-005';pr.exchangeRecordId='';pr.result='已提交交换意向，等待反向意向自动撮合';}
-    if(pr.id==='FP-DEMO-005'){pr.matchRecordId='FM-DEMO-006';pr.exchangeRecordId='';pr.result='超过交换截止时间未匹配，已自动发放原奖品';}
+    if(pr.id==='FP-DEMO-001'){pr.matchRecordId||='FM-DEMO-001';pr.exchangeRecordId='EX-DEMO-001';}
+    if(pr.id==='FP-DEMO-002'){pr.matchRecordId||='FM-DEMO-002';pr.exchangeRecordId='EX-DEMO-001';}
+    if(pr.id==='FP-DEMO-003'){pr.status='匹配中';pr.matchRecordId='FM-DEMO-004';pr.exchangeRecordId='';}
+    if(pr.id==='FP-DEMO-004'){pr.status='匹配中';pr.matchRecordId='FM-DEMO-005';pr.exchangeRecordId='';}
+    if(pr.id==='FP-DEMO-005'){pr.matchRecordId='FM-DEMO-006';pr.exchangeRecordId='';}
     pr.matchRecordId||='';
    }
    if(!db.fortuneMatchRecords.length){db.fortuneMatchRecords.push(
-    {id:'FM-DEMO-001',activityId:a.id,activityName:a.name,userUid:'U100028',userName:'星河玩家',prizeRecordId:'FP-DEMO-001',heldPrizeId:'1',heldPrizeName:p('1'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'已匹配',createdAt:'2026-12-11 10:12:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001',result:'与 FM-DEMO-002 反向意向命中，自动成交'},
-    {id:'FM-DEMO-002',activityId:a.id,activityName:a.name,userUid:'U100041',userName:'月下旅人',prizeRecordId:'FP-DEMO-002',heldPrizeId:'3',heldPrizeName:p('3'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已匹配',createdAt:'2026-12-11 10:26:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001',result:'与 FM-DEMO-001 反向意向命中，自动成交'},
-    {id:'FM-DEMO-003',activityId:a.id,activityName:a.name,userUid:'U100033',userName:'机库管理员',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已取消',createdAt:'2026-12-11 10:40:00',endedAt:'2026-12-11 10:52:00',exchangeRecordId:'',result:'用户主动取消匹配，已退还本次交换额度'},
-    {id:'FM-DEMO-004',activityId:a.id,activityName:a.name,userUid:'U100033',userName:'机库管理员',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'5',desiredPrizeName:p('5'),status:'匹配中',createdAt:'2026-12-11 11:03:00',endedAt:'',exchangeRecordId:'',result:`排队等待反向意向（持有 ${p('5')} 且期望 ${p('4')}）`},
-    {id:'FM-DEMO-005',activityId:a.id,activityName:a.name,userUid:'U100052',userName:'白夜',prizeRecordId:'FP-DEMO-004',heldPrizeId:'5',heldPrizeName:p('5'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'匹配中',createdAt:'2026-12-11 11:10:00',endedAt:'',exchangeRecordId:'',result:`排队等待反向意向（持有 ${p('3')} 且期望 ${p('5')}）`},
-    {id:'FM-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100019',userName:'秋日信笺',prizeRecordId:'FP-DEMO-005',heldPrizeId:'6',heldPrizeName:p('6'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已超时',createdAt:'2026-12-10 18:40:00',endedAt:'2026-12-10 20:40:00',exchangeRecordId:'',result:'超过交换截止时间仍未匹配，已自动发放原奖品并退还额度'}
+    {id:'FM-DEMO-001',activityId:a.id,activityName:a.name,userUid:'U100028',userPhone:'13800010028',userName:'星河玩家',prizeRecordId:'FP-DEMO-001',heldPrizeId:'1',heldPrizeName:p('1'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'已匹配',createdAt:'2026-12-11 10:12:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001'},
+    {id:'FM-DEMO-002',activityId:a.id,activityName:a.name,userUid:'U100041',userPhone:'13800010041',userName:'月下旅人',prizeRecordId:'FP-DEMO-002',heldPrizeId:'3',heldPrizeName:p('3'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已匹配',createdAt:'2026-12-11 10:26:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001'},
+    {id:'FM-DEMO-003',activityId:a.id,activityName:a.name,userUid:'U100033',userPhone:'13800010033',userName:'机库管理员',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已取消',createdAt:'2026-12-11 10:40:00',endedAt:'2026-12-11 10:52:00',exchangeRecordId:''},
+    {id:'FM-DEMO-004',activityId:a.id,activityName:a.name,userUid:'U100033',userPhone:'13800010033',userName:'机库管理员',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'5',desiredPrizeName:p('5'),status:'匹配中',createdAt:'2026-12-11 11:03:00',endedAt:'',exchangeRecordId:''},
+    {id:'FM-DEMO-005',activityId:a.id,activityName:a.name,userUid:'U100052',userPhone:'13800010052',userName:'白夜',prizeRecordId:'FP-DEMO-004',heldPrizeId:'5',heldPrizeName:p('5'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'匹配中',createdAt:'2026-12-11 11:10:00',endedAt:'',exchangeRecordId:''},
+    {id:'FM-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100019',userPhone:'13800010019',userName:'秋日信笺',prizeRecordId:'FP-DEMO-005',heldPrizeId:'6',heldPrizeName:p('6'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已超时',createdAt:'2026-12-10 18:40:00',endedAt:'2026-12-10 20:40:00',exchangeRecordId:''}
    );}
+   for(const mr of db.fortuneMatchRecords){mr.userPhone||=phoneByUid[mr.userUid]||'';}
    db.exchangeRecords=db.exchangeRecords.filter(ex=>!['EX-DEMO-002','EX-DEMO-003'].includes(ex.id));
    if(!db.exchangeRecords.length){db.exchangeRecords.push(
-    {id:'EX-DEMO-001',activityId:a.id,activityName:a.name,requesterUid:'U100028',requesterName:'星河玩家',requesterPrizeId:'1',requesterPrizeName:p('1'),requesterPrizeRecordId:'FP-DEMO-001',requesterMatchId:'FM-DEMO-001',targetUid:'U100041',targetName:'月下旅人',targetPrizeId:'3',targetPrizeName:p('3'),targetPrizeRecordId:'FP-DEMO-002',targetMatchId:'FM-DEMO-002',status:'交换成功',grantStatus:'双方已发码',createdAt:'2026-12-11 10:26:00',matchedAt:'2026-12-11 10:26:00',completedAt:'2026-12-11 10:27:00',result:'双向意向自动撮合成功，双方激活码已自动发放（不可撤销）'}
+    {id:'EX-DEMO-001',activityId:a.id,activityName:a.name,requesterUid:'U100028',requesterPhone:'13800010028',requesterName:'星河玩家',requesterPrizeId:'1',requesterPrizeName:p('1'),requesterPrizeRecordId:'FP-DEMO-001',requesterMatchId:'FM-DEMO-001',targetUid:'U100041',targetPhone:'13800010041',targetName:'月下旅人',targetPrizeId:'3',targetPrizeName:p('3'),targetPrizeRecordId:'FP-DEMO-002',targetMatchId:'FM-DEMO-002',status:'交换成功',createdAt:'2026-12-11 10:26:00',matchedAt:'2026-12-11 10:26:00'}
    );}
    for(const exchange of db.exchangeRecords){
+    exchange.requesterPhone||=phoneByUid[exchange.requesterUid]||'';
+    exchange.targetPhone||=phoneByUid[exchange.targetUid]||'';
     if(exchange.id==='EX-DEMO-001'){
      exchange.requesterPrizeRecordId||='FP-DEMO-001';exchange.targetPrizeRecordId||='FP-DEMO-002';
      exchange.requesterMatchId||='FM-DEMO-001';exchange.targetMatchId||='FM-DEMO-002';
      exchange.matchedAt||=exchange.confirmedAt||'2026-12-11 10:26:00';
-     exchange.grantStatus||='双方已发码';
-     exchange.result='双向意向自动撮合成功，双方激活码已自动发放（不可撤销）';
     }
     exchange.matchedAt||=exchange.confirmedAt||exchange.createdAt||'';
-    exchange.grantStatus||=(exchange.status==='交换成功'?'双方已发码':'待处理');
    }
    db.orders||=[];
    const fortuneOrders=[
