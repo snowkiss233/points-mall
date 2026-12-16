@@ -95,27 +95,31 @@ const ActivityPages=(()=>{
     if(pr.id==='FP-DEMO-005'){pr.matchRecordId='FM-DEMO-006';pr.exchangeRecordId='';}
     pr.matchRecordId||='';
    }
+   const orderByPrizeId={'FP-DEMO-001':'FO-20261211-0001','FP-DEMO-002':'FO-20261211-0002','FP-DEMO-003':'FO-20261211-0003','FP-DEMO-004':'FO-20261211-0004','FP-DEMO-005':'FO-20261210-0016','FP-DEMO-006':'FO-20261211-0005','FP-DEMO-007':'FO-20261211-0006'};
    if(!db.fortuneMatchRecords.length){db.fortuneMatchRecords.push(
-    {id:'FM-DEMO-001',activityId:a.id,activityName:a.name,userUid:'U100028',userPhone:'13800010028',userName:'星河玩家',prizeRecordId:'FP-DEMO-001',heldPrizeId:'1',heldPrizeName:p('1'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'已匹配',createdAt:'2026-12-11 10:12:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001'},
-    {id:'FM-DEMO-002',activityId:a.id,activityName:a.name,userUid:'U100041',userPhone:'13800010041',userName:'月下旅人',prizeRecordId:'FP-DEMO-002',heldPrizeId:'3',heldPrizeName:p('3'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已匹配',createdAt:'2026-12-11 10:26:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001'},
-    {id:'FM-DEMO-003',activityId:a.id,activityName:a.name,userUid:'U100033',userPhone:'13800010033',userName:'机库管理员',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已取消',createdAt:'2026-12-11 10:40:00',endedAt:'2026-12-11 10:52:00',exchangeRecordId:''},
-    {id:'FM-DEMO-004',activityId:a.id,activityName:a.name,userUid:'U100033',userPhone:'13800010033',userName:'机库管理员',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'5',desiredPrizeName:p('5'),status:'匹配中',createdAt:'2026-12-11 11:03:00',endedAt:'',exchangeRecordId:''},
-    {id:'FM-DEMO-005',activityId:a.id,activityName:a.name,userUid:'U100052',userPhone:'13800010052',userName:'白夜',prizeRecordId:'FP-DEMO-004',heldPrizeId:'5',heldPrizeName:p('5'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'匹配中',createdAt:'2026-12-11 11:10:00',endedAt:'',exchangeRecordId:''},
-    {id:'FM-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100019',userPhone:'13800010019',userName:'秋日信笺',prizeRecordId:'FP-DEMO-005',heldPrizeId:'6',heldPrizeName:p('6'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已超时',createdAt:'2026-12-10 18:40:00',endedAt:'2026-12-10 20:40:00',exchangeRecordId:''}
+    {id:'FM-DEMO-001',activityId:a.id,activityName:a.name,userUid:'U100028',userPhone:'13800010028',userName:'星河玩家',orderId:'FO-20261211-0001',prizeRecordId:'FP-DEMO-001',heldPrizeId:'1',heldPrizeName:p('1'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'已匹配',createdAt:'2026-12-11 10:12:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001'},
+    {id:'FM-DEMO-002',activityId:a.id,activityName:a.name,userUid:'U100041',userPhone:'13800010041',userName:'月下旅人',orderId:'FO-20261211-0002',prizeRecordId:'FP-DEMO-002',heldPrizeId:'3',heldPrizeName:p('3'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已匹配',createdAt:'2026-12-11 10:26:00',endedAt:'2026-12-11 10:26:00',exchangeRecordId:'EX-DEMO-001'},
+    {id:'FM-DEMO-003',activityId:a.id,activityName:a.name,userUid:'U100033',userPhone:'13800010033',userName:'机库管理员',orderId:'FO-20261211-0003',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已取消',createdAt:'2026-12-11 10:40:00',endedAt:'2026-12-11 10:52:00',exchangeRecordId:''},
+    {id:'FM-DEMO-004',activityId:a.id,activityName:a.name,userUid:'U100033',userPhone:'13800010033',userName:'机库管理员',orderId:'FO-20261211-0003',prizeRecordId:'FP-DEMO-003',heldPrizeId:'4',heldPrizeName:p('4'),desiredPrizeId:'5',desiredPrizeName:p('5'),status:'匹配中',createdAt:'2026-12-11 11:03:00',endedAt:'',exchangeRecordId:''},
+    {id:'FM-DEMO-005',activityId:a.id,activityName:a.name,userUid:'U100052',userPhone:'13800010052',userName:'白夜',orderId:'FO-20261211-0004',prizeRecordId:'FP-DEMO-004',heldPrizeId:'5',heldPrizeName:p('5'),desiredPrizeId:'3',desiredPrizeName:p('3'),status:'匹配中',createdAt:'2026-12-11 11:10:00',endedAt:'',exchangeRecordId:''},
+    {id:'FM-DEMO-006',activityId:a.id,activityName:a.name,userUid:'U100019',userPhone:'13800010019',userName:'秋日信笺',orderId:'FO-20261210-0016',prizeRecordId:'FP-DEMO-005',heldPrizeId:'6',heldPrizeName:p('6'),desiredPrizeId:'1',desiredPrizeName:p('1'),status:'已超时',createdAt:'2026-12-10 18:40:00',endedAt:'2026-12-10 20:40:00',exchangeRecordId:''}
    );}
-   for(const mr of db.fortuneMatchRecords){mr.userPhone||=phoneByUid[mr.userUid]||'';}
+   for(const mr of db.fortuneMatchRecords){mr.userPhone||=phoneByUid[mr.userUid]||'';mr.orderId||=orderByPrizeId[mr.prizeRecordId]||db.fortunePrizeRecords.find(x=>x.id===mr.prizeRecordId)?.purchaseOrderId||'';}
    db.exchangeRecords=db.exchangeRecords.filter(ex=>!['EX-DEMO-002','EX-DEMO-003'].includes(ex.id));
    if(!db.exchangeRecords.length){db.exchangeRecords.push(
-    {id:'EX-DEMO-001',activityId:a.id,activityName:a.name,requesterUid:'U100028',requesterPhone:'13800010028',requesterName:'星河玩家',requesterPrizeId:'1',requesterPrizeName:p('1'),requesterPrizeRecordId:'FP-DEMO-001',requesterMatchId:'FM-DEMO-001',targetUid:'U100041',targetPhone:'13800010041',targetName:'月下旅人',targetPrizeId:'3',targetPrizeName:p('3'),targetPrizeRecordId:'FP-DEMO-002',targetMatchId:'FM-DEMO-002',status:'交换成功',createdAt:'2026-12-11 10:26:00',matchedAt:'2026-12-11 10:26:00'}
+    {id:'EX-DEMO-001',activityId:a.id,activityName:a.name,requesterUid:'U100028',requesterPhone:'13800010028',requesterName:'星河玩家',requesterPrizeId:'1',requesterPrizeName:p('1'),requesterOrderId:'FO-20261211-0001',requesterPrizeRecordId:'FP-DEMO-001',requesterMatchId:'FM-DEMO-001',targetUid:'U100041',targetPhone:'13800010041',targetName:'月下旅人',targetPrizeId:'3',targetPrizeName:p('3'),targetOrderId:'FO-20261211-0002',targetPrizeRecordId:'FP-DEMO-002',targetMatchId:'FM-DEMO-002',status:'交换成功',createdAt:'2026-12-11 10:26:00',matchedAt:'2026-12-11 10:26:00'}
    );}
    for(const exchange of db.exchangeRecords){
     exchange.requesterPhone||=phoneByUid[exchange.requesterUid]||'';
     exchange.targetPhone||=phoneByUid[exchange.targetUid]||'';
     if(exchange.id==='EX-DEMO-001'){
      exchange.requesterPrizeRecordId||='FP-DEMO-001';exchange.targetPrizeRecordId||='FP-DEMO-002';
+     exchange.requesterOrderId||='FO-20261211-0001';exchange.targetOrderId||='FO-20261211-0002';
      exchange.requesterMatchId||='FM-DEMO-001';exchange.targetMatchId||='FM-DEMO-002';
      exchange.matchedAt||=exchange.confirmedAt||'2026-12-11 10:26:00';
     }
+    exchange.requesterOrderId||=orderByPrizeId[exchange.requesterPrizeRecordId]||db.fortunePrizeRecords.find(x=>x.id===exchange.requesterPrizeRecordId)?.purchaseOrderId||'';
+    exchange.targetOrderId||=orderByPrizeId[exchange.targetPrizeRecordId]||db.fortunePrizeRecords.find(x=>x.id===exchange.targetPrizeRecordId)?.purchaseOrderId||'';
     exchange.matchedAt||=exchange.confirmedAt||exchange.createdAt||'';
    }
    db.orders||=[];
