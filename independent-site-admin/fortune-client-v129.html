@@ -827,7 +827,7 @@ function renderOrdersView(){
             <button type="button" class="orders-tab" onclick="showToast('演示：待支付订单')">待支付</button>
             <button type="button" class="orders-tab" onclick="showToast('演示：已退款订单')">已退款</button>
           </div>
-          <div style="font-size:12px;color:var(--muted)">福袋订单支持在此提取卡密、取消匹配或查看交换快照</div>
+          <div style="font-size:12px;color:var(--muted)">福袋订单支持在此提取卡密、取消匹配或查看交换商品信息</div>
         </div>
         ${state.pendingRefreshBanner ? `<div class="refresh-banner"><span>检测到您的交换已匹配成功，请刷新订单列表查看最新商品。</span><button type="button" class="btn success" data-action="refresh-orders">刷新页面</button></div>` : ''}
         ${!state.loggedIn ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>请先登录后查看您的订单</p><button type="button" class="btn primary" data-action="login">立即登录</button></div>`
@@ -886,7 +886,7 @@ function openOrderDetail(recId){
   const exchangeSnapHtml = got ? `
     <div class="od-divider"></div>
     <div>
-      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">锦鲤焕游福袋 · 交换商品快照</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">锦鲤焕游福袋 · 交换商品信息</div>
       <div class="exchange-snap-wrap">
         <div class="exchange-snap-card">
           <div class="upc-thumb" style="width:104px;height:58px;background:${orig.grad}"></div>
