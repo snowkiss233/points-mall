@@ -195,6 +195,54 @@ button{cursor:pointer}
 .match-group-title{margin:18px 0 10px;font-size:13px;font-weight:700;color:var(--muted)}
 .cdkey-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:3px;background:#0F1117;border:1px dashed rgba(27,179,115,.5);font-family:Consolas,monospace;font-size:13px;color:#4ADE80}
 
+/* Native YOPLAY My Orders & Order Detail Modal (Matching uploaded screenshots 1-3) */
+.orders-shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.uc-side{background:#18191E;border:1px solid var(--border);border-radius:var(--radius);padding:20px 14px}
+.uc-profile{display:flex;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.uc-ava{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
+.uc-profile strong{display:block;font-size:14px;color:#fff}
+.uc-profile small{display:block;font-size:11px;color:var(--muted)}
+.uc-nav{display:flex;flex-direction:column;gap:4px}
+.uc-nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:4px;font-size:13px;color:var(--muted);background:transparent;border:0;text-align:left}
+.uc-nav-item.active{background:rgba(255,255,255,.08);color:#fff;font-weight:600}
+.orders-main{background:#18191E;border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.orders-main-head h2{margin:0 0 4px;font-size:20px;color:#fff}
+.orders-main-head p{margin:0 0 16px;font-size:12px;color:var(--muted)}
+.orders-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px}
+.orders-tabs{display:flex;gap:18px}
+.orders-tab{background:none;border:0;padding:4px 0 8px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent}
+.orders-tab.active{color:#fff;font-weight:700;border-bottom-color:var(--orange)}
+.native-order-card{background:#1D1E24;border:1px solid var(--border);border-radius:4px;margin-bottom:14px;overflow:hidden}
+.noc-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.noc-body{display:grid;grid-template-columns:minmax(260px,1.8fr) 64px 86px 86px 86px minmax(170px,auto);align-items:center;gap:12px;padding:16px}
+.noc-prod{display:flex;align-items:center;gap:12px;min-width:0}
+.noc-prod-meta{min-width:0}
+.noc-prod-meta strong{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noc-prod-meta small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.noc-tag{display:inline-block;padding:1px 6px;border-radius:2px;background:rgba(243,127,25,.16);color:#FFA94D;font-size:11px;font-weight:600;margin-right:6px}
+.noc-col{text-align:center;font-size:12px}
+.noc-col span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.noc-col b{color:#fff;font-weight:600}
+.noc-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.noc-foot-hint{padding:8px 16px;border-top:1px solid rgba(255,255,255,.05);font-size:12px;color:#FDBA74;background:rgba(247,144,9,.05);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.od-rows{display:flex;flex-direction:column;gap:10px}
+.od-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
+.od-row span:first-child{color:var(--muted)}
+.od-row strong{color:#fff;font-weight:600}
+.od-divider{height:1px;background:var(--border);margin:14px 0}
+.od-total{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#fff}
+.od-total b{font-size:22px;font-weight:800;color:#fff}
+.exchange-snap-wrap{position:relative;display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.exchange-snap-card{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:5px;background:#14151A;border:1px solid rgba(255,255,255,.09)}
+.exchange-snap-meta small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.exchange-snap-meta strong{display:block;font-size:15px;color:#fff}
+.exchange-snap-partner{display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--muted)}
+.exchange-stamp{position:absolute;right:18px;top:50%;transform:translateY(-50%) rotate(-18deg);width:94px;height:94px;border-radius:50%;border:3px solid rgba(255,255,255,.22);display:grid;place-items:center;pointer-events:none;color:rgba(255,255,255,.32);font-size:14px;font-weight:800;letter-spacing:1px;text-align:center;box-shadow:inset 0 0 0 4px rgba(255,255,255,.08)}
+.exchange-stamp span{display:block;padding:3px 8px;border-top:1px solid rgba(255,255,255,.26);border-bottom:1px solid rgba(255,255,255,.26);background:rgba(27,28,34,.72)}
+.od-code-box{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:4px;background:#121318;border:1px solid rgba(255,255,255,.08);margin-top:10px}
+.od-code-box code{font-family:Consolas,monospace;font-size:14px;color:#F37F19;font-weight:700}
+.refresh-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:14px;border-radius:4px;background:rgba(27,179,115,.14);border:1px solid rgba(27,179,115,.38);color:#86EFAC;font-size:13px}
+
 /* Footer (Matching yoplay.hk/topics/shidi) */
 .site-footer{background:#191919;border-top:1px solid rgba(255,255,255,.06);margin-top:40px}
 .footer-main{max-width:1134px;margin:0 auto;padding:36px 48px;display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.2fr;gap:28px;font-size:13px;color:var(--muted)}
@@ -218,7 +266,7 @@ button{cursor:pointer}
 @media(max-width:960px){
   .site-header-inner,.topic-inner,.footer-main{padding-inline:20px}
   .prize-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .ex-picker-grid{grid-template-columns:1fr}
+  .ex-picker-grid,.orders-shell,.noc-body{grid-template-columns:1fr}
   .match-row{grid-template-columns:1fr}
   .footer-main{grid-template-columns:repeat(2,1fr)}
   .site-search{display:none}
@@ -367,6 +415,7 @@ const state = {
   selectedHeldId:'',
   selectedDesiredId:'',
   lastBoughtRecordId:'',
+  pendingRefreshBanner:false,
   countdownSec: 6*86400 + 23*3600 + 48*60 + 19
 };
 
@@ -398,6 +447,7 @@ function loadScenario(id){
   state.matches = [];
   state.selectedHeldId = '';
   state.selectedDesiredId = '';
+  state.pendingRefreshBanner = false;
 
   if (id === 'unclaimed') {
     state.prizesOwned = [{
@@ -750,38 +800,209 @@ function renderExchangeView(){
 function renderOrdersView(){
   return `
     <div class="view-back-bar">
-      <div class="breadcrumb"><button type="button" data-action="go-topic">← 返回锦鲤焕游福袋</button><span>/</span><span>个人中心 · 我的订单（福袋独立入口）</span></div>
+      <div class="breadcrumb"><span>商城首页</span><span>/</span><span>个人中心</span><span>/</span><span style="color:#fff">我的订单</span></div>
+      <button type="button" class="btn" data-action="go-topic">← 返回锦鲤焕游福袋</button>
     </div>
-    <section class="section-card">
-      <div class="section-head">
-        <h2>我的订单</h2>
-      </div>
-      ${!state.loggedIn ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>请先登录后查看您的福袋订单</p><button type="button" class="btn primary" data-action="login">立即登录</button></div>`
-        : !state.prizesOwned.length ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>您尚未购买过福袋</p><button type="button" class="btn primary" data-action="go-topic">前往福袋专题页</button></div>`
-        : state.prizesOwned.map(rec => {
-          const p = prizeById(rec.prizeId), got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
-          return `<div class="user-prize-card">
-            <div class="upc-left">
-              <div class="upc-thumb" style="background:${(got||p).grad}"></div>
-              <div class="upc-meta">
-                <strong>${esc(got ? `${got.name}（由 ${p.name} 换得）` : p.name)}</strong>
-                <small>订单号 ${esc(rec.orderId)} · 实付 ¥${state.drawPrice.toFixed(2)} · 购买时间 ${esc(rec.drawAt)}</small>
-                <small>${esc((got||p).platform)} · ${esc(rec.expireHint)}</small>
+    <div class="orders-shell">
+      <aside class="uc-side">
+        <div class="uc-profile">
+          <div class="uc-ava">星</div>
+          <div><strong>176****2323</strong><small>ID: 200006007 · 星河玩家</small></div>
+        </div>
+        <div class="uc-nav">
+          <button type="button" class="uc-nav-item" onclick="showToast('演示：安全设置')">安全设置</button>
+          <button type="button" class="uc-nav-item active">我的订单</button>
+          <button type="button" class="uc-nav-item" onclick="showToast('演示：我的优惠券')">我的优惠券</button>
+        </div>
+      </aside>
+      <section class="orders-main">
+        <div class="orders-main-head">
+          <h2>我的订单</h2>
+          <p>支付成功后，在订单中提取平台激活码并查看激活说明。</p>
+        </div>
+        <div class="orders-filter-bar">
+          <div class="orders-tabs">
+            <button type="button" class="orders-tab active">全部订单</button>
+            <button type="button" class="orders-tab" onclick="showToast('演示：待支付订单')">待支付</button>
+            <button type="button" class="orders-tab" onclick="showToast('演示：已退款订单')">已退款</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">福袋订单支持在此提取卡密、取消匹配或查看交换快照</div>
+        </div>
+        ${state.pendingRefreshBanner ? `<div class="refresh-banner"><span>检测到您的交换已匹配成功，请刷新订单列表查看最新商品。</span><button type="button" class="btn success" data-action="refresh-orders">刷新页面</button></div>` : ''}
+        ${!state.loggedIn ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>请先登录后查看您的订单</p><button type="button" class="btn primary" data-action="login">立即登录</button></div>`
+          : !state.prizesOwned.length ? `<div style="padding:36px;text-align:center;color:var(--muted)"><p>您尚未购买过福袋</p><button type="button" class="btn primary" data-action="go-topic">前往福袋专题页</button></div>`
+          : state.prizesOwned.map(rec => {
+            const p = prizeById(rec.prizeId), got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
+            const cur = got || p;
+            const statusText = rec.status === '已交换' ? '交换成功' : rec.status;
+            const statusCls = (rec.status.includes('已交换') || rec.status.includes('已提取')) ? 'badge-success' : (rec.status.includes('超时') || rec.status === '已退款') ? 'badge-muted' : 'badge-warn';
+            let actionBtns = '';
+            if (rec.status === '匹配中') {
+              // Requirement 1: Hide 提取卡密 when matching, show 取消匹配 + 查看 instead
+              actionBtns = `<button type="button" class="btn danger" data-action="cancel-match" data-id="${esc(rec.matchId)}">取消匹配</button><button type="button" class="btn" data-action="order-detail" data-id="${rec.id}">查看</button>`;
+            } else if (rec.status === '待提取（可交换）') {
+              actionBtns = `<button type="button" class="btn primary" data-action="claim-prize" data-id="${rec.id}">提取卡密</button>${state.exchangeEnabled ? `<button type="button" class="btn" data-action="go-exchange" data-id="${rec.id}">发起交换</button>` : ''}<button type="button" class="btn" data-action="order-detail" data-id="${rec.id}">查看</button>`;
+            } else if (rec.status === '待提取（不可交换）') {
+              actionBtns = `<button type="button" class="btn primary" data-action="claim-prize" data-id="${rec.id}">提取卡密</button><button type="button" class="btn" data-action="order-detail" data-id="${rec.id}">查看</button>`;
+            } else {
+              actionBtns = `<button type="button" class="btn" data-action="order-detail" data-id="${rec.id}">查看</button>`;
+            }
+            return `<div class="native-order-card">
+              <div class="noc-head">
+                <span>订单编号 ${esc(rec.orderId)} &nbsp;·&nbsp; ${esc(rec.drawAt)}</span>
+                <span class="${statusCls}" style="padding:2px 8px">${esc(statusText)}</span>
               </div>
-            </div>
-            <div class="upc-mid">
-              <span class="${rec.status.includes('已交换')||rec.status.includes('已提取')?'badge-success':(rec.status.includes('超时')||rec.status==='已退款')?'badge-muted':'badge-warn'}">${esc(rec.status)}</span>
-              ${rec.status==='匹配中' ? '<small style="color:var(--muted);font-size:11px">匹配期间不可提取 CDK</small>' : rec.status==='已退款' ? '<small style="color:var(--muted);font-size:11px">已售后退款，不可提取/交换</small>' : ''}
-            </div>
-            <div class="upc-actions">
-              ${rec.status==='待提取（可交换）' ? `<button type="button" class="btn" data-action="claim-prize" data-id="${rec.id}">提取</button>${state.exchangeEnabled?`<button type="button" class="btn primary" data-action="go-exchange" data-id="${rec.id}">⇄ 发起交换</button>`:''}` : ''}
-              ${rec.status==='待提取（不可交换）' ? `<button type="button" class="btn primary" data-action="claim-prize" data-id="${rec.id}">提取</button>` : ''}
-              ${rec.status==='匹配中' ? `<button type="button" class="btn" disabled title="匹配期间无法提取激活码，请先取消匹配">提取</button><button type="button" class="btn primary" data-action="go-my-matches">查看匹配</button>` : ''}
-              ${rec.status!=='已退款' && rec.cdkey ? `<button type="button" class="btn success" data-action="view-cdkey" data-id="${rec.id}">查看激活码</button>` : ''}
-            </div>
-          </div>`;
-        }).join('')}
-    </section>`;
+              <div class="noc-body">
+                <div class="noc-prod">
+                  <div class="upc-thumb" style="width:96px;height:54px;background:${cur.grad}"></div>
+                  <div class="noc-prod-meta">
+                    <strong title="${esc(cur.name)}">${esc(cur.name)}</strong>
+                    <small><span class="noc-tag">锦鲤焕游福袋</span>${esc(cur.platform)}${got ? ` · 由「${esc(p.name)}」换得` : ''}</small>
+                  </div>
+                </div>
+                <div class="noc-col"><span>数量</span><b>× 1</b></div>
+                <div class="noc-col"><span>商品金额</span><b>${state.drawPrice.toFixed(0)}元</b></div>
+                <div class="noc-col"><span>实付金额</span><b>${state.drawPrice.toFixed(0)}元</b></div>
+                <div class="noc-col"><span>优惠</span><b style="color:var(--muted)">暂无优惠</b></div>
+                <div class="noc-actions">${actionBtns}</div>
+              </div>
+              ${rec.status === '匹配中' ? `<div class="noc-foot-hint"><span>当前正在交换匹配中，不展示提取卡密按钮；点击「取消匹配」后即可恢复提取卡密。</span><button type="button" class="btn" style="height:26px;font-size:12px" data-action="go-my-matches">查看匹配进度</button></div>` : ''}
+            </div>`;
+          }).join('')}
+      </section>
+    </div>`;
+}
+
+function openOrderDetail(recId){
+  const rec = state.prizesOwned.find(r => r.id === recId);
+  if (!rec) return;
+  const orig = prizeById(rec.prizeId);
+  const got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
+  const cur = got || orig;
+  const statusLabel = rec.status === '已交换' ? '交换成功' : rec.status;
+  const statusCls = (rec.status.includes('已交换') || rec.status.includes('已提取')) ? 'badge-success' : (rec.status.includes('超时') || rec.status === '已退款') ? 'badge-muted' : 'badge-warn';
+
+  const exchangeSnapHtml = got ? `
+    <div class="od-divider"></div>
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">锦鲤焕游福袋 · 交换商品快照</div>
+      <div class="exchange-snap-wrap">
+        <div class="exchange-snap-card">
+          <div class="upc-thumb" style="width:104px;height:58px;background:${orig.grad}"></div>
+          <div class="exchange-snap-meta">
+            <small>福袋获得的游戏（交换前）</small>
+            <strong>${esc(orig.name)}</strong>
+          </div>
+        </div>
+        <div class="exchange-snap-card" style="border-color:rgba(243,127,25,.35)">
+          <div class="upc-thumb" style="width:104px;height:58px;background:${got.grad}"></div>
+          <div class="exchange-snap-meta">
+            <small>得到的游戏（交换后）</small>
+            <strong>${esc(got.name)}</strong>
+            <span class="exchange-snap-partner">对方用户：月下旅人（U100041）</span>
+          </div>
+        </div>
+        <div class="exchange-stamp"><span>交换成功</span></div>
+      </div>
+    </div>` : '';
+
+  let codeSectionHtml = '';
+  if (rec.status === '已退款') {
+    codeSectionHtml = `<p style="margin:8px 0 0;color:var(--muted)">该订单已售后退款，激活码已失效。</p>`;
+  } else if (rec.status === '匹配中') {
+    codeSectionHtml = `
+      <div class="exchange-snap-card" style="margin-top:8px;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="upc-thumb" style="width:84px;height:48px;background:${orig.grad}"></div>
+          <div><strong style="color:#fff;display:block">${esc(orig.name)}</strong><small style="color:#FDBA74">交换匹配中，暂不可提取激活码，取消匹配后可提取</small></div>
+        </div>
+        <button type="button" class="btn danger" id="odCancelMatchBtn">取消匹配</button>
+      </div>`;
+  } else if (!rec.cdkey) {
+    codeSectionHtml = `
+      <div class="exchange-snap-card" style="margin-top:8px;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="upc-thumb" style="width:84px;height:48px;background:${cur.grad}"></div>
+          <div><strong style="color:#fff;display:block">${esc(cur.name)}</strong><small style="color:var(--muted)">${esc(cur.platform)} · 数量 1 · 尚未提取激活码</small></div>
+        </div>
+        <button type="button" class="btn primary" id="odExtractNowBtn">提取卡密</button>
+      </div>`;
+  } else {
+    codeSectionHtml = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0">
+          <div class="upc-thumb" style="width:80px;height:46px;background:${cur.grad}"></div>
+          <div style="min-width:0"><strong style="color:#fff;display:block">${esc(cur.name)}</strong><small style="color:var(--muted)">${esc(cur.platform)} · 数量 1</small></div>
+        </div>
+        <button type="button" class="btn" onclick="showToast('演示：打开 Steam 激活指南')">查看激活指南</button>
+      </div>
+      <div class="od-code-box">
+        <span>兑换码：<code>${esc(rec.cdkey)}</code></span>
+        <button type="button" class="btn primary" style="height:28px;font-size:12px" id="odCopyCodeBtn">复制</button>
+      </div>`;
+  }
+
+  openModal('订单详情', `
+    <div class="od-rows">
+      <div class="od-row"><span>订单编号</span><strong>${esc(rec.orderId)}</strong></div>
+      <div class="od-row"><span>订单状态</span><span class="${statusCls}" style="padding:2px 10px">${esc(statusLabel)}</span></div>
+      <div class="od-row"><span>支付方式</span><strong>微信支付</strong></div>
+      <div class="od-row"><span>创建时间</span><strong>${esc(rec.drawAt)}</strong></div>
+    </div>
+    <div class="od-divider"></div>
+    <div class="od-total"><span>商品合计</span><b>¥${state.drawPrice.toFixed(0)}</b></div>
+    ${exchangeSnapHtml}
+    <div class="od-divider"></div>
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#fff">激活码</div>
+      ${codeSectionHtml}
+    </div>
+  `, '<button type="button" class="btn" onclick="closeModal()">关闭</button>');
+
+  const copyBtn = document.getElementById('odCopyCodeBtn');
+  if (copyBtn) copyBtn.onclick = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(rec.cdkey).catch(()=>{});
+    showToast(`已复制激活码：${rec.cdkey}`);
+  };
+  const cancelBtn = document.getElementById('odCancelMatchBtn');
+  if (cancelBtn) cancelBtn.onclick = () => {
+    closeModal();
+    triggerCancelMatch(rec.matchId);
+  };
+  const extractBtn = document.getElementById('odExtractNowBtn');
+  if (extractBtn) extractBtn.onclick = () => {
+    closeModal();
+    document.querySelector(`[data-action="claim-prize"][data-id="${rec.id}"]`)?.click();
+  };
+}
+
+function triggerCancelMatch(matchId){
+  const m = state.matches.find(x => x.id === matchId && x.status === '匹配中');
+  if (!m) return;
+  const h = prizeById(m.heldPrizeId), d = prizeById(m.desiredPrizeId);
+  openModal('确认取消匹配', `
+    <p style="margin:0 0 8px">确定要取消将 <strong>${esc(h.name)}</strong> 交换为 <strong style="color:#FFA94D">${esc(d.name)}</strong> 的匹配吗？</p>
+    <p style="margin:0;color:#FDBA74">提示：取消匹配后再进行交换需要重新排队。</p>`,
+    `<button type="button" class="btn" onclick="closeModal()">暂不取消</button>
+     <button type="button" class="btn dashed" id="mSimAlreadyMatched" title="演示并发边界：点击取消时后端已撮合成功">模拟：后端已匹配成功</button>
+     <button type="button" class="btn danger" id="mConfirmCancelMatch">确认取消匹配</button>`);
+  document.getElementById('mConfirmCancelMatch').onclick = () => {
+    m.status = '已取消';
+    m.endedAt = new Date().toLocaleString('sv-SE');
+    const rec = state.prizesOwned.find(r => r.id === m.prizeRecordId);
+    if (rec) { rec.status = '待提取（可交换）'; rec.matchId = ''; }
+    closeModal();
+    showToast('已取消匹配，订单已恢复「提取卡密」按钮');
+    render();
+  };
+  document.getElementById('mSimAlreadyMatched').onclick = () => {
+    // Requirement 2: Backend already matched when user clicked cancel
+    m._backendMatched = true;
+    state.pendingRefreshBanner = true;
+    closeModal();
+    showToast('已经匹配成功，请刷新页面查看商品');
+    render();
+  };
 }
 
 function render(){
@@ -842,6 +1063,26 @@ document.addEventListener('click', e => {
   }
   if (act === 'go-topic') { state.view = 'topic'; return render(); }
   if (act === 'open-orders') { state.view = 'orders'; return render(); }
+  if (act === 'order-detail') { return openOrderDetail(id); }
+  if (act === 'refresh-orders') {
+    state.matches.forEach(m => {
+      if (m._backendMatched && m.status === '匹配中') {
+        m.status = '已匹配';
+        m.endedAt = new Date().toLocaleString('sv-SE');
+        m.exchangeId = 'EX-' + Date.now().toString().slice(-6);
+        const rec = state.prizesOwned.find(r => r.id === m.prizeRecordId);
+        if (rec) {
+          rec.status = '已交换';
+          rec.exchangedToId = m.desiredPrizeId;
+          rec.cdkey = makeKey();
+          rec.expireHint = '已完成交换';
+        }
+      }
+    });
+    state.pendingRefreshBanner = false;
+    showToast('页面已刷新，已展示交换后的最新商品');
+    return render();
+  }
   if (act === 'open-notice') {
     return openModal('福袋游戏交换须知', `<div style="white-space:pre-line">${esc(EXCHANGE_NOTICE)}</div>`);
   }
@@ -947,23 +1188,7 @@ document.addEventListener('click', e => {
     return render();
   }
   if (act === 'cancel-match') {
-    const m = state.matches.find(x=>x.id===id && x.status==='匹配中');
-    if (!m) return;
-    const h = prizeById(m.heldPrizeId), d = prizeById(m.desiredPrizeId);
-    openModal('确认取消匹配', `
-      <p style="margin:0 0 8px">确定要取消将 <strong>${esc(h.name)}</strong> 交换为 <strong style="color:#FFA94D">${esc(d.name)}</strong> 的匹配吗？</p>
-      <p style="margin:0;color:#FDBA74">提示：取消匹配后再进行交换需要重新排队。</p>`,
-      `<button type="button" class="btn" onclick="closeModal()">暂不取消</button><button type="button" class="btn danger" id="mConfirmCancelMatch">确认取消匹配</button>`);
-    document.getElementById('mConfirmCancelMatch').onclick = () => {
-      m.status = '已取消';
-      m.endedAt = new Date().toLocaleString('sv-SE');
-      const rec = state.prizesOwned.find(r=>r.id===m.prizeRecordId);
-      if (rec) { rec.status = '待提取（可交换）'; rec.matchId = ''; }
-      closeModal();
-      showToast('已取消匹配，本次交换额度已退还');
-      render();
-    };
-    return;
+    return triggerCancelMatch(id);
   }
   if (act === 'sim-hit') {
     const m = state.matches.find(x=>x.id===id && x.status==='匹配中');
