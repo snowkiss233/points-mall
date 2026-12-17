@@ -835,8 +835,9 @@ function renderOrdersView(){
           : state.prizesOwned.map(rec => {
             const p = prizeById(rec.prizeId), got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
             const cur = got || p;
-            const statusText = rec.status === '已交换' ? '交换成功' : rec.status;
-            const statusCls = (rec.status.includes('已交换') || rec.status.includes('已提取')) ? 'badge-success' : (rec.status.includes('超时') || rec.status === '已退款') ? 'badge-muted' : 'badge-warn';
+            // Preserve native YOPLAY order status machine (待支付 / 已完成 / 已退款)
+            const statusText = rec.status === '已退款' ? '已退款' : '已完成';
+            const statusCls = rec.status === '已退款' ? 'badge-muted' : 'badge-success';
             let actionBtns = '';
             if (rec.status === '匹配中') {
               // Requirement 1: Hide 提取卡密 when matching, show 取消匹配 + 查看 instead
@@ -880,8 +881,8 @@ function openOrderDetail(recId){
   const orig = prizeById(rec.prizeId);
   const got = rec.exchangedToId ? prizeById(rec.exchangedToId) : null;
   const cur = got || orig;
-  const statusLabel = rec.status === '已交换' ? '交换成功' : rec.status;
-  const statusCls = (rec.status.includes('已交换') || rec.status.includes('已提取')) ? 'badge-success' : (rec.status.includes('超时') || rec.status === '已退款') ? 'badge-muted' : 'badge-warn';
+  const statusLabel = rec.status === '已退款' ? '已退款' : '已完成';
+  const statusCls = rec.status === '已退款' ? 'badge-muted' : 'badge-success';
 
   const exchangeSnapHtml = got ? `
     <div class="od-divider"></div>
