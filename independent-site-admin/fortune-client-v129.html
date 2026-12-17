@@ -196,7 +196,7 @@ button{cursor:pointer}
 .cdkey-pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:3px;background:#0F1117;border:1px dashed rgba(27,179,115,.5);font-family:Consolas,monospace;font-size:13px;color:#4ADE80}
 
 /* Native YOPLAY My Orders & Order Detail Modal (Matching uploaded screenshots 1-3) */
-.orders-shell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start}
+.orders-shell{display:grid;grid-template-columns:196px minmax(0,1fr);gap:18px;align-items:start}
 .uc-side{background:#18191E;border:1px solid var(--border);border-radius:var(--radius);padding:20px 14px}
 .uc-profile{display:flex;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid var(--border)}
 .uc-ava{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0}
@@ -205,7 +205,7 @@ button{cursor:pointer}
 .uc-nav{display:flex;flex-direction:column;gap:4px}
 .uc-nav-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:4px;font-size:13px;color:var(--muted);background:transparent;border:0;text-align:left}
 .uc-nav-item.active{background:rgba(255,255,255,.08);color:#fff;font-weight:600}
-.orders-main{background:#18191E;border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.orders-main{background:#18191E;border:1px solid var(--border);border-radius:var(--radius);padding:20px}
 .orders-main-head h2{margin:0 0 4px;font-size:20px;color:#fff}
 .orders-main-head p{margin:0 0 16px;font-size:12px;color:var(--muted)}
 .orders-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px}
@@ -214,7 +214,7 @@ button{cursor:pointer}
 .orders-tab.active{color:#fff;font-weight:700;border-bottom-color:var(--orange)}
 .native-order-card{background:#1D1E24;border:1px solid var(--border);border-radius:4px;margin-bottom:14px;overflow:hidden}
 .noc-head{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(255,255,255,.025);border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
-.noc-body{display:grid;grid-template-columns:minmax(260px,1.8fr) 64px 86px 86px 86px minmax(170px,auto);align-items:center;gap:12px;padding:16px}
+.noc-body{display:grid;grid-template-columns:minmax(185px,1.5fr) 44px 60px 60px 62px minmax(156px,auto);align-items:center;gap:10px;padding:14px}
 .noc-prod{display:flex;align-items:center;gap:12px;min-width:0}
 .noc-prod-meta{min-width:0}
 .noc-prod-meta strong{display:block;font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -223,7 +223,8 @@ button{cursor:pointer}
 .noc-col{text-align:center;font-size:12px}
 .noc-col span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
 .noc-col b{color:#fff;font-weight:600}
-.noc-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.noc-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.noc-actions .btn{height:30px;padding:0 10px;font-size:12px}
 .noc-foot-hint{padding:8px 16px;border-top:1px solid rgba(255,255,255,.05);font-size:12px;color:#FDBA74;background:rgba(247,144,9,.05);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .od-rows{display:flex;flex-direction:column;gap:10px}
 .od-row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}
@@ -854,7 +855,7 @@ function renderOrdersView(){
               </div>
               <div class="noc-body">
                 <div class="noc-prod">
-                  <div class="upc-thumb" style="width:96px;height:54px;background:${cur.grad}"></div>
+                  <div class="upc-thumb" style="width:76px;height:44px;background:${cur.grad}"></div>
                   <div class="noc-prod-meta">
                     <strong title="${esc(cur.name)}">${esc(cur.name)}</strong>
                     <small><span class="noc-tag">锦鲤焕游福袋</span>${esc(cur.platform)}${got ? ` · 由「${esc(p.name)}」换得` : ''}</small>
