@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOPLAY 专题页客户端交互原型（V1.3.0）</title>
+<style>
+:root{
+  --page-bg:#1C1C1C;
+  --surface:#161619;
+  --surface-2:#1F2026;
+  --surface-3:#272830;
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.15);
+  --text:rgba(255,255,255,.92);
+  --muted:rgba(255,255,255,.56);
+  --orange:#F37F19;
+  --gold:#F79009;
+  --green:#0BB07B;
+  --radius:4px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--page-bg);color:var(--text);font:14px/1.55 "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+
+.top-sticky{position:sticky;top:0;z-index:50}
+.demo-bar{background:#0F1117;border-bottom:1px solid rgba(247,144,9,.32);padding:8px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:12px}
+.demo-tag{background:rgba(247,144,9,.16);color:#FFB75E;border:1px solid rgba(247,144,9,.42);padding:2px 8px;border-radius:3px;font-weight:700;white-space:nowrap}
+.demo-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.demo-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);padding:4px 10px;border-radius:3px;font-size:12px}
+.demo-pill.active{background:var(--gold);border-color:var(--gold);color:#101013;font-weight:700}
+.demo-right{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.demo-ctrl{display:flex;align-items:center;gap:5px;color:var(--muted)}
+.demo-ctrl select{background:#1B1E28;border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:3px 7px;font-size:12px;color:#fff}
+.demo-link{color:#FFB75E;white-space:nowrap}
+.demo-link:hover{text-decoration:underline}
+
+.site-header{height:76px;background:rgba(22,22,25,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.site-header-inner{max-width:1200px;height:100%;margin:0 auto;padding:0 36px;display:flex;align-items:center;gap:28px}
+.brand-logo{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:800;letter-spacing:-.5px}
+.brand-mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#F37F19,#FF5E2B);display:grid;place-items:center;font-size:15px;font-weight:900;color:#fff}
+.site-nav{display:flex;gap:28px;color:var(--muted);font-weight:600}
+.site-nav .active{color:#fff}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.header-btn{height:32px;padding:0 14px;border:0;border-radius:2px;background:rgba(255,255,255,.92);color:#101013;font-size:13px;font-weight:700}
+
+/* Top Hero Banner */
+.hero-shell{position:relative;border-bottom:1px solid var(--border);background:#101013}
+.hero-static{max-width:1200px;margin:0 auto;height:360px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse 60% 70% at 25% 30%,rgba(247,144,9,.36),transparent 62%),linear-gradient(125deg,#251710 0%,#3a1f12 45%,#171a26 100%)}
+.hero-static-inner{text-align:center;padding:24px}
+.hero-static-inner small{display:inline-block;padding:3px 10px;border-radius:3px;background:rgba(255,255,255,.12);color:#ffd08a;font-size:12px;margin-bottom:10px}
+.hero-static-inner h1{margin:0;font-size:38px;font-weight:800;letter-spacing:.5px}
+.hero-static-inner p{margin:10px 0 0;color:rgba(255,255,255,.72)}
+
+.hero-multi{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 292px;min-height:430px;position:relative}
+.hero-stage{position:relative;min-height:430px;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:38px 42px;overflow:hidden;transition:background-image .25s ease}
+.hero-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,16,19,.92) 0%,rgba(16,16,19,.56) 52%,rgba(16,16,19,.18) 100%),linear-gradient(0deg,rgba(28,28,28,.95) 0%,transparent 36%);pointer-events:none}
+.hero-overlay{position:relative;z-index:2;max-width:540px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.hero-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{padding:3px 9px;border-radius:2px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600}
+.pill.gold{background:rgba(247,144,9,.2);color:#FFD08A;border:1px solid rgba(247,144,9,.45)}
+.hero-overlay h1{margin:0;font-size:34px;line-height:1.18;font-weight:800;color:#fff}
+.hero-desc{margin:0;color:rgba(255,255,255,.72);font-size:13px;max-width:460px}
+.hero-price-row{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.disc-badge{padding:3px 8px;border-radius:2px;background:var(--green);color:#fff;font-size:13px;font-weight:800}
+.sale-price{font-size:30px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.orig-price{font-size:15px;color:var(--muted);text-decoration:line-through}
+.hero-cta-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.cta-primary{height:44px;padding:0 28px;border:0;border-radius:2px;background:rgba(255,255,255,.94);color:#101013;font-size:15px;font-weight:800;transition:.15s}
+.cta-primary:hover{background:#fff;transform:translateY(-1px)}
+.cta-hint{font-size:12px;color:var(--muted)}
+
+.hero-switcher{background:#14151A;border-left:1px solid var(--border);padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.hero-switcher-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 4px 4px}
+.hero-switcher-head b{color:#fff}
+.hero-tab{display:flex;align-items:center;gap:12px;padding:12px;border-radius:4px;border:1px solid rgba(255,255,255,.07);background:#1C1D24;text-align:left;transition:.15s;position:relative;overflow:hidden}
+.hero-tab:hover{background:#23252E}
+.hero-tab.active{border-color:var(--gold);background:linear-gradient(90deg,rgba(247,144,9,.18),rgba(247,144,9,.04))}
+.hero-tab-thumb{width:64px;height:40px;border-radius:3px;flex:none;background-size:cover;background-position:center;border:1px solid rgba(255,255,255,.12)}
+.hero-tab-info{flex:1;min-width:0}
+.hero-tab-info strong,.hero-tab-info small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero-tab-info strong{font-size:13px;color:#fff}
+.hero-tab-info small{font-size:12px;color:var(--gold);margin-top:3px;font-weight:700}
+.hero-tab-info small em{font-style:normal;color:var(--muted);font-weight:400;margin-left:6px}
+.hero-progress{position:absolute;left:0;bottom:0;height:2px;background:var(--gold);width:0}
+.hero-tab.active .hero-progress{width:100%;transition:width linear var(--switch-ms,5000ms)}
+
+/* Main Body */
+.topic-main{max-width:1200px;margin:0 auto;padding:36px 36px 72px;display:flex;flex-direction:column;gap:42px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.section-head h2{margin:0;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+.section-head h2::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--gold)}
+.section-meta{font-size:12px;color:var(--muted)}
+
+/* Ranking Boards */
+.rank-grid{display:grid;gap:18px}
+.rank-grid.single{grid-template-columns:1fr}
+.rank-grid.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rank-board{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.rank-board-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.rank-board-head h3{margin:0;font-size:17px;font-weight:700;color:#fff}
+.rank-board-head span{font-size:12px;color:var(--gold);font-weight:700}
+.rank-list{display:flex;flex-direction:column;gap:10px}
+
+.rank-item-wide{display:grid;grid-template-columns:34px 124px minmax(0,1fr) auto 108px;align-items:center;gap:16px;padding:12px 14px;border-radius:4px;background:var(--surface-2);border:1px solid transparent;cursor:pointer;transition:.15s}
+.rank-item-wide:hover{border-color:rgba(247,144,9,.45);background:var(--surface-3)}
+.rank-num{width:30px;height:30px;border-radius:4px;background:#2F313C;color:#D6DAE5;font-size:14px;font-weight:800;display:grid;place-items:center;flex:none}
+.rank-num.r1{background:linear-gradient(135deg,#FFB020,#F37F19);color:#101013}
+.rank-num.r2{background:linear-gradient(135deg,#E2E8F0,#94A3B8);color:#101013}
+.rank-num.r3{background:linear-gradient(135deg,#D98A4E,#A45A28);color:#fff}
+.rank-thumb{height:68px;border-radius:4px;background-size:cover;background-position:center;border:1px solid var(--border);display:flex;align-items:flex-end;padding:6px 8px;font-size:11px;font-weight:700;color:#fff;position:relative;overflow:hidden}
+.rank-thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.62),transparent 65%)}
+.rank-thumb span{position:relative;z-index:1}
+.rank-info{min-width:0}
+.rank-info strong{display:block;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.rank-tags span{font-size:11px;padding:2px 7px;border-radius:2px;background:rgba(255,255,255,.07);color:var(--muted)}
+.rank-price-box{text-align:right;white-space:nowrap}
+.rank-price-box .disc{display:inline-block;padding:2px 6px;border-radius:2px;background:rgba(11,176,123,.2);color:#4ADE80;font-size:12px;font-weight:700;margin-right:6px}
+.rank-price-box del{font-size:12px;color:var(--muted);margin-right:6px}
+.rank-price-box b{font-size:20px;color:var(--gold);font-weight:800}
+.rank-buy-btn{height:34px;border:0;border-radius:2px;background:rgba(255,255,255,.92);color:#101013;font-size:13px;font-weight:700}
+.rank-buy-btn.secondary{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--border-strong)}
+
+.rank-item-compact{display:flex;align-items:center;gap:10px;padding:10px;border-radius:4px;background:var(--surface-2);border:1px solid transparent;cursor:pointer;transition:.15s}
+.rank-item-compact:hover{border-color:rgba(247,144,9,.45);background:var(--surface-3)}
+.rank-item-compact .rank-num{width:24px;height:24px;font-size:12px}
+.rank-item-compact .rank-thumb-sm{width:64px;height:38px;border-radius:3px;flex:none;background-size:cover;background-position:center;border:1px solid var(--border)}
+.rank-item-compact .rank-info strong{font-size:13px}
+.rank-item-compact .rank-info small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.rank-item-compact .compact-price{margin-left:auto;text-align:right;flex:none}
+.rank-item-compact .compact-price b{display:block;font-size:15px;color:var(--gold);font-weight:800}
+.rank-item-compact .compact-price em{font-style:normal;font-size:11px;color:#4ADE80}
+
+/* Regular Product Grid */
+.prod-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.prod-card{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;cursor:pointer;transition:.15s;display:flex;flex-direction:column}
+.prod-card:hover{border-color:rgba(247,144,9,.5);transform:translateY(-2px)}
+.prod-cover{aspect-ratio:16/9;background-size:cover;background-position:center;position:relative;padding:10px;display:flex;align-items:flex-end}
+.prod-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prod-body strong{font-size:14px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-body small{font-size:12px;color:var(--muted)}
+.prod-foot{margin-top:auto;display:flex;align-items:baseline;justify-content:space-between;padding-top:6px}
+.prod-foot b{font-size:18px;color:var(--gold)}
+
+/* Modal */
+dialog{width:min(500px,calc(100vw - 28px));background:#1B1C22;color:#fff;border:1px solid var(--border-strong);border-radius:6px;padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-head h3{margin:0;font-size:18px}
+.modal-close{background:none;border:0;color:var(--muted);font-size:20px}
+.pay-card{background:#131419;border:1px solid var(--border);border-radius:4px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0}
+.pay-qr{width:136px;height:136px;margin:14px auto;background:#fff;padding:10px;border-radius:4px;display:grid;place-items:center;color:#101013;font-weight:800;font-size:12px;text-align:center;border:6px solid #fff;background-image:repeating-conic-gradient(#111 0 25%,#fff 0 50%);background-size:14px 14px}
+.pay-methods{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.pay-m{padding:6px 14px;border-radius:3px;border:1px solid var(--border-strong);background:var(--surface-2);font-size:12px}
+.pay-m.active{border-color:var(--gold);color:#FFD08A;background:rgba(247,144,9,.12)}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.btn-sec{height:36px;padding:0 16px;border-radius:3px;border:1px solid var(--border-strong);background:transparent;color:#fff}
+.btn-pri{height:36px;padding:0 18px;border-radius:3px;border:0;background:var(--gold);color:#101013;font-weight:800}
+
+@media(max-width:960px){
+  .hero-multi{grid-template-columns:1fr}
+  .rank-grid.triple{grid-template-columns:1fr}
+  .prod-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rank-item-wide{grid-template-columns:28px 86px minmax(0,1fr) auto}
+  .rank-buy-btn{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="top-sticky">
+  <div class="demo-bar">
+    <span class="demo-tag">V1.3.0 专题页客户端原型</span>
+    <div class="demo-pills" id="modePills">
+      <button type="button" class="demo-pill active" data-banner-mode="multiGame">多游戏切换大图 Banner</button>
+      <button type="button" class="demo-pill" data-banner-mode="static">对比：静态主视觉 Banner</button>
+    </div>
+    <div class="demo-right">
+      <label class="demo-ctrl">字典轮播时间
+        <select id="dictInterval">
+          <option value="5000" selected>5 秒（字典默认）</option>
+          <option value="3000">3 秒（字典测试）</option>
+          <option value="0">暂停自动轮播</option>
+        </select>
+      </label>
+      <label class="demo-ctrl">演示范围
+        <select id="sectionFilter">
+          <option value="all" selected>全部区域（单榜 + 三榜 + 分区）</option>
+          <option value="single">仅看：一行 1 个排行榜</option>
+          <option value="triple">仅看：一行 3 个排行榜</option>
+        </select>
+      </label>
+      <a class="demo-link" href="index.html#/marketing/activityPages">← 返回管理后台配置</a>
+    </div>
+  </div>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand-logo"><span class="brand-mark">Y</span>YOPLAY</div>
+      <nav class="site-nav"><span>首页</span><span>全部游戏</span><span class="active">冬季特惠专题</span><span>激活指南</span></nav>
+      <div class="header-right"><button type="button" class="header-btn">176****2323</button></div>
+    </div>
+  </header>
+</div>
+
+<section class="hero-shell" id="heroMount"></section>
+<main class="topic-main" id="bodyMount"></main>
+
+<dialog id="actionDialog">
+  <div class="modal-head"><h3 id="dlgTitle">确认支付</h3><button type="button" class="modal-close" id="dlgClose">×</button></div>
+  <div id="dlgBody"></div>
+  <div class="modal-foot"><button type="button" class="btn-sec" id="dlgCancel">关闭</button><button type="button" class="btn-pri" id="dlgConfirm">完成演示</button></div>
+</dialog>
+
+<script>
+const makeArt = (label, c1, c2, c3) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="52%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient><radialGradient id="r" cx="76%" cy="32%" r="50%"><stop offset="0%" stop-color="#f79009" stop-opacity="0.46"/><stop offset="100%" stop-color="#f79009" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="460" fill="url(#g)"/><rect width="1200" height="460" fill="url(#r)"/><polygon points="730,460 930,60 1120,210 1200,110 1200,460" fill="#ffffff" fill-opacity="0.06"/><polygon points="590,460 770,150 960,460" fill="#000000" fill-opacity="0.24"/><text x="1140" y="388" text-anchor="end" fill="#ffffff" fill-opacity="0.13" font-size="82" font-weight="900" font-family="Microsoft YaHei,sans-serif">${label}</text></svg>`)}`;
+
+const FALLBACK_PRODUCTS = [
+  {uid:'3',name:'黑神话：悟空 标准版',platform:'Steam',category:'游戏本体',price:268,orig:298,desc:'国产 3A 动作角色扮演大作，重走西游天命之路，即买即发 Steam 国区激活码。',art:makeArt('BLACK MYTH','#1c1410','#542915','#14161e')},
+  {uid:'4',name:'黑神话：悟空 豪华版',platform:'Steam',category:'游戏本体',price:328,orig:368,desc:'含兵器铜云棒、披挂百戏傩面与精选数字音乐集，收藏玩家首选。',art:makeArt('DELUXE EDITION','#231510','#6b3514','#181822')},
+  {uid:'1',name:'战争雷霆-T29 载具礼包',platform:'Steam',category:'游戏道具',price:99,orig:129,desc:'内含 T29 重型坦克、高级账号 7 天及 1000 金鹰，助力陆战速升。',art:makeArt('WAR THUNDER','#101a24','#274354','#13161b')},
+  {uid:'6',name:'城市：天际线',platform:'Steam',category:'游戏本体',price:88,orig:118,desc:'经典城市模拟建造神作，规划交通与天际线，打造理想大都会。',art:makeArt('CITIES SKYLINES','#151d2e','#2f4469','#13151d')},
+  {uid:'5',name:'绝地求生 G-COIN 礼包',platform:'Steam',category:'游戏道具',price:35,orig:45,desc:'直充/兑换 G-COIN 道具包，轻松入手赛季通行证与限定皮肤。',art:makeArt('PUBG G-COIN','#1d1a10','#4b401b','#14151a')},
+  {uid:'2',name:'战争雷霆-J-7D 礼包',platform:'Steam',category:'游戏道具',price:129,orig:159,desc:'中系顶级喷气战机礼包，附带金鹰与高账天数。',art:makeArt('J-7D PACK','#111d29','#2a4c64','#131720')},
+  {uid:'8',name:'Steam 充值卡（面值 50）',platform:'Steam',category:'游戏道具',price:50,orig:60,desc:'官方卡密秒发，适用于国区钱包余额充值。',art:makeArt('STEAM WALLET','#132234','#234970','#101724')},
+  {uid:'9',name:'城市：天际线 DLC 扩展包',platform:'Steam',category:'游戏道具',price:28,orig:48,desc:'解锁更多公共交通与工业区玩法，低价入手不亏。',art:makeArt('SKYLINES DLC','#172536','#2f5878','#131a24')},
+  {uid:'11',name:'战争雷霆-新手启航礼包',platform:'Steam',category:'游戏道具',price:19,orig:29,desc:'高性价比新人起步礼包，含初级载具与银狮补给。',art:makeArt('STARTER PACK','#1c1b28','#3a345c','#14151e')}
+];
+
+const FALLBACK_PAGE = {
+  name:'YOPLAY 冬季特惠精选（V1.3.0 演示）',
+  bannerMode:'multiGame',
+  bannerSlides:[
+    {id:'s1',order:1,productId:'3',image:makeArt('BLACK MYTH','#1c1410','#542915','#14161e'),cardAction:'quick-buy'},
+    {id:'s2',order:2,productId:'1',image:makeArt('WAR THUNDER','#101a24','#274354','#13161b'),cardAction:'quick-buy'},
+    {id:'s3',order:3,productId:'6',image:makeArt('CITIES SKYLINES','#151d2e','#2f4469','#13151d'),cardAction:'detail'}
+  ],
+  sections:[
+    {id:'r1',type:'ranking',order:1,rankingLayout:'single',cardAction:'quick-buy',boards:[{id:'b1',title:'本周热销 TOP 榜',productIds:['3','4','1','6','5']}]},
+    {id:'r3',type:'ranking',order:2,rankingLayout:'triple',cardAction:'detail',boards:[
+      {id:'t1',title:'人气热销榜',productIds:['3','1','5','8']},
+      {id:'t2',title:'高分必玩榜',productIds:['4','6','2','9']},
+      {id:'t3',title:'超值特惠榜',productIds:['11','9','5','8']}
+    ]},
+    {id:'g1',type:'products',order:3,title:'更多特惠好物',layout:'grid',cardAction:'detail',productIds:['1','2','3','6']}
+  ]
+};
+
+function loadFromAdmin(){
+  try{
+    const raw = localStorage.getItem('nn-independent-admin-v1');
+    if(!raw) return null;
+    const db = JSON.parse(raw);
+    const products = (db.products||[]).filter(p=>p['状态']==='上架'&&p['商品类型']!=='组合商品').map((p,i)=>({
+      uid:p.uid,name:p['商品名称'],platform:p['生效平台']||'Steam',category:p['商品分类']||'游戏商品',
+      price:Number(p['人民币售价']||0),orig:Number(p['人民币原价']||0),
+      desc:p['商品详情']||p['商品子标题']||'数字商品即买即发，支持自助提取激活码。',
+      art:FALLBACK_PRODUCTS.find(f=>f.uid===p.uid)?.art || makeArt(p['商品名称'].slice(0,10),'#1a1d28','#2e3650','#12141c')
+    }));
+    const page = (db.activityPages||[]).find(a=>a.id==='act-demo-v130-showcase') || (db.activityPages||[]).find(a=>a.bannerMode==='multiGame'||(a.sections||[]).some(s=>s.type==='ranking'));
+    if(!page || !products.length) return null;
+    return {page, products};
+  }catch{return null;}
+}
+
+const synced = loadFromAdmin();
+const PRODUCTS = synced?.products || FALLBACK_PRODUCTS;
+const PAGE = synced?.page || FALLBACK_PAGE;
+const prodById = id => PRODUCTS.find(p=>p.uid===id);
+const calcDisc = (price, orig) => orig>price && orig>0 ? Math.round((1-price/orig)*100) : 0;
+const esc = s => String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const state = {
+  bannerMode: PAGE.bannerMode === 'multiGame' ? 'multiGame' : 'static',
+  activeSlide: 0,
+  intervalMs: 5000,
+  sectionFilter: 'all',
+  timer: null,
+  hoverPaused: false
+};
+
+function getValidSlides(){
+  return (PAGE.bannerSlides||[]).filter(s=>prodById(s.productId)).sort((a,b)=>Number(a.order||0)-Number(b.order||0));
+}
+
+function restartTimer(){
+  if(state.timer){clearInterval(state.timer);state.timer=null;}
+  const slides = getValidSlides();
+  if(state.bannerMode!=='multiGame' || slides.length<=1 || !state.intervalMs || state.hoverPaused) return;
+  state.timer = setInterval(()=>{
+    state.activeSlide = (state.activeSlide + 1) % slides.length;
+    renderHero();
+  }, state.intervalMs);
+}
+
+function renderHero(){
+  const mount = document.getElementById('heroMount');
+  const slides = getValidSlides();
+  if(state.bannerMode==='static' || !slides.length){
+    mount.innerHTML = `<div class="hero-static"><div class="hero-static-inner"><small>静态主视觉模式（存量专题页默认）</small><h1>${esc(PAGE.name)}</h1><p>顶部仅展示单张静态主视觉图，不可切换游戏或直接点击购买</p></div></div>`;
+    return;
+  }
+  const idx = state.activeSlide % slides.length;
+  const slide = slides[idx];
+  const p = prodById(slide.productId);
+  const disc = calcDisc(p.price, p.orig);
+  const isQuick = slide.cardAction !== 'detail';
+  const bg = slide.image || p.art;
+  mount.innerHTML = `
+    <div class="hero-multi" id="heroMultiWrap" style="--switch-ms:${state.intervalMs||5000}ms">
+      <div class="hero-stage" style="background-image:url(&quot;${esc(bg)}&quot;)">
+        <div class="hero-overlay">
+          <div class="hero-badges">
+            <span class="pill">${esc(p.platform)}</span>
+            <span class="pill">${esc(p.category)}</span>
+            <span class="pill gold">${state.intervalMs?`自动切换 · ${state.intervalMs/1000}s（数据字典）`:'已暂停自动切换'}</span>
+          </div>
+          <h1>${esc(p.name)}</h1>
+          <p class="hero-desc">${esc(p.desc)}</p>
+          <div class="hero-price-row">
+            ${disc?`<span class="disc-badge">-${disc}%</span>`:''}
+            <span class="sale-price">¥${p.price.toFixed(2)}</span>
+            ${p.orig>p.price?`<span class="orig-price">¥${p.orig.toFixed(2)}</span>`:''}
+          </div>
+          <div class="hero-cta-row">
+            <button type="button" class="cta-primary" data-buy-action="${isQuick?'quick-buy':'detail'}" data-product-id="${esc(p.uid)}">${isQuick?'立即购买':'查看商品详情'}</button>
+            <span class="cta-hint">${isQuick?'点击直接在本专题页拉起收银台支付':'点击跳转对应商品详情页'}</span>
+          </div>
+        </div>
+      </div>
+      <aside class="hero-switcher">
+        <div class="hero-switcher-head"><b>精选游戏切换</b><span>${idx+1} / ${slides.length}</span></div>
+        ${slides.map((s,i)=>{
+          const sp = prodById(s.productId);
+          return `<button type="button" class="hero-tab ${i===idx?'active':''}" data-slide-idx="${i}">
+            <div class="hero-tab-thumb" style="background-image:url(&quot;${esc(s.image||sp.art)}&quot;)"></div>
+            <div class="hero-tab-info">
+              <strong>${esc(sp.name)}</strong>
+              <small>¥${sp.price.toFixed(2)}<em>${s.cardAction==='detail'?'跳商详':'直接购买'}</em></small>
+            </div>
+            <span class="hero-progress"></span>
+          </button>`;
+        }).join('')}
+      </aside>
+    </div>`;
+  const wrap = document.getElementById('heroMultiWrap');
+  wrap.onmouseenter = ()=>{state.hoverPaused=true;restartTimer();};
+  wrap.onmouseleave = ()=>{state.hoverPaused=false;restartTimer();};
+}
+
+function renderBody(){
+  const mount = document.getElementById('bodyMount');
+  const sections = (PAGE.sections||[]).slice().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
+  const filtered = sections.filter(s=>{
+    if(state.sectionFilter==='single') return s.type==='ranking' && s.rankingLayout!=='triple';
+    if(state.sectionFilter==='triple') return s.type==='ranking' && s.rankingLayout==='triple';
+    return true;
+  });
+  mount.innerHTML = filtered.map(sec=>{
+    if(sec.type==='ranking'){
+      const isTriple = sec.rankingLayout==='triple';
+      const action = sec.cardAction==='quick-buy'?'quick-buy':'detail';
+      const validBoards = (sec.boards||[]).map(b=>({...b,items:(b.productIds||[]).map(prodById).filter(Boolean).slice(0,10)})).filter(b=>b.items.length);
+      if(!validBoards.length) return '';
+      return `<section>
+        <div class="section-head">
+          <h2>${isTriple?'多维商品排行榜（一行 3 个）':esc(validBoards[0].title)+'（一行 1 个排行榜）'}</h2>
+          <span class="section-meta">人工精选榜单（每榜最多 10 条） · 点击行为：${action==='quick-buy'?'专题页拉起支付':'跳转商品详情页'}</span>
+        </div>
+        <div class="rank-grid ${isTriple?'triple':'single'}">
+          ${validBoards.map(board=>`<div class="rank-board">
+            <div class="rank-board-head"><h3>${esc(board.title)}</h3><span>TOP ${board.items.length}</span></div>
+            <div class="rank-list">
+              ${board.items.map((p,idx)=>{
+                const disc=calcDisc(p.price,p.orig), rCls=idx===0?'r1':idx===1?'r2':idx===2?'r3':'';
+                if(isTriple){
+                  return `<article class="rank-item-compact" data-buy-action="${action}" data-product-id="${esc(p.uid)}">
+                    <span class="rank-num ${rCls}">${idx+1}</span>
+                    <div class="rank-thumb-sm" style="background-image:url(&quot;${esc(p.art)}&quot;)"></div>
+                    <div class="rank-info"><strong>${esc(p.name)}</strong><small>${esc(p.platform)} · ${esc(p.category)}</small></div>
+                    <div class="compact-price"><b>¥${p.price.toFixed(0)}</b>${disc?`<em>-${disc}%</em>`:''}</div>
+                  </article>`;
+                }
+                return `<article class="rank-item-wide" data-buy-action="${action}" data-product-id="${esc(p.uid)}">
+                  <span class="rank-num ${rCls}">${idx+1}</span>
+                  <div class="rank-thumb" style="background-image:url(&quot;${esc(p.art)}&quot;)"><span>${esc(p.platform)}</span></div>
+                  <div class="rank-info"><strong>${esc(p.name)}</strong><div class="rank-tags"><span>${esc(p.platform)}</span><span>${esc(p.category)}</span><span>即买即发</span></div></div>
+                  <div class="rank-price-box">${disc?`<span class="disc">-${disc}%</span>`:''}${p.orig>p.price?`<del>¥${p.orig.toFixed(2)}</del>`:''}<b>¥${p.price.toFixed(2)}</b></div>
+                  <button type="button" class="rank-buy-btn ${action==='quick-buy'?'':'secondary'}">${action==='quick-buy'?'立即购买':'查看详情'}</button>
+                </article>`;
+              }).join('')}
+            </div>
+          </div>`).join('')}
+        </div>
+      </section>`;
+    }
+    const items = (sec.productIds||[]).map(prodById).filter(Boolean);
+    if(!items.length) return '';
+    const action = sec.cardAction==='quick-buy'?'quick-buy':'detail';
+    return `<section>
+      <div class="section-head"><h2>${esc(sec.title||'精选商品')}</h2><span class="section-meta">存量普通商品分区 · 共 ${items.length} 件</span></div>
+      <div class="prod-grid">${items.map(p=>{
+        const disc=calcDisc(p.price,p.orig);
+        return `<article class="prod-card" data-buy-action="${action}" data-product-id="${esc(p.uid)}">
+          <div class="prod-cover" style="background-image:url(&quot;${esc(p.art)}&quot;)">${disc?`<span class="disc-badge">-${disc}%</span>`:''}</div>
+          <div class="prod-body"><strong>${esc(p.name)}</strong><small>${esc(p.platform)} · ${esc(p.category)}</small><div class="prod-foot"><b>¥${p.price.toFixed(2)}</b><small>${action==='quick-buy'?'专题页购买':'跳商详页'}</small></div></div>
+        </article>`;
+      }).join('')}</div>
+    </section>`;
+  }).join('');
+}
+
+function openActionModal(productId, action){
+  const p = prodById(productId);
+  if(!p) return;
+  const dlg = document.getElementById('actionDialog');
+  const title = document.getElementById('dlgTitle');
+  const body = document.getElementById('dlgBody');
+  const confirmBtn = document.getElementById('dlgConfirm');
+  if(action==='quick-buy'){
+    title.textContent = '专题页快捷收银台（演示）';
+    body.innerHTML = `<div class="pay-card"><div><strong>${esc(p.name)}</strong><div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(p.platform)} · ${esc(p.category)}</div></div><b style="font-size:22px;color:var(--gold)">¥${p.price.toFixed(2)}</b></div><div class="pay-methods"><span class="pay-m active">微信扫码支付</span><span class="pay-m">支付宝扫码</span></div><div class="pay-qr"></div><p style="text-align:center;color:var(--muted);font-size:12px;margin:0">演示二维码 · 实际结算沿用商城收银台价格与库存校验</p>`;
+    confirmBtn.textContent = '模拟支付完成';
+  }else{
+    title.textContent = '跳转商品详情页（演示）';
+    body.innerHTML = `<div class="pay-card"><div><strong>${esc(p.name)}</strong><div style="font-size:12px;color:var(--muted);margin-top:4px">${esc(p.platform)} · ${esc(p.category)}</div></div><b style="font-size:20px;color:var(--gold)">¥${p.price.toFixed(2)}</b></div><p style="color:var(--muted);font-size:13px">${esc(p.desc)}</p><p style="color:#ffd08a;font-size:12px">当前配置为「跳转商品详情页」，实际线上将直接跳转至该商品详情页并锚定对应版本。</p>`;
+    confirmBtn.textContent = '知道了';
+  }
+  dlg.showModal();
+}
+
+document.addEventListener('click', e=>{
+  const modeBtn = e.target.closest('[data-banner-mode]');
+  if(modeBtn){
+    state.bannerMode = modeBtn.dataset.bannerMode;
+    document.querySelectorAll('[data-banner-mode]').forEach(b=>b.classList.toggle('active',b===modeBtn));
+    renderHero();restartTimer();return;
+  }
+  const slideBtn = e.target.closest('[data-slide-idx]');
+  if(slideBtn){
+    state.activeSlide = Number(slideBtn.dataset.slideIdx);
+    renderHero();restartTimer();return;
+  }
+  const buyEl = e.target.closest('[data-buy-action]');
+  if(buyEl){
+    openActionModal(buyEl.dataset.productId, buyEl.dataset.buyAction);
+  }
+});
+
+document.getElementById('dictInterval').onchange = e=>{state.intervalMs=Number(e.target.value);renderHero();restartTimer();};
+document.getElementById('sectionFilter').onchange = e=>{state.sectionFilter=e.target.value;renderBody();};
+['dlgClose','dlgCancel','dlgConfirm'].forEach(id=>document.getElementById(id).onclick=()=>document.getElementById('actionDialog').close());
+
+renderHero();
+renderBody();
+restartTimer();
+</script>
+</body>
+</html>
