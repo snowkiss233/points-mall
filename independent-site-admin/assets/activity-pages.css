@@ -105,3 +105,25 @@
 .ap-rank-row.compact .ap-rank-badge{width:20px;height:20px;font-size:11px}
 .ap-rank-row.compact .ap-rank-meta strong{font-size:12px}
 @media(max-width:960px){.ranking-boards-grid.double,.ranking-boards-grid.triple,.ap-rank-grid.double,.ap-rank-grid.triple{grid-template-columns:1fr}.ap-multi-hero{grid-template-columns:1fr}.banner-mode-bar,.banner-slide-grid,.activity-ranking-row>.ranking-top-bar{grid-template-columns:1fr!important}}
+/* 任务与抽奖配置及预览样式 */
+.tl-prize-row{display:grid;grid-template-columns:72px 116px minmax(150px,1.3fr) 104px 104px 86px 90px auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;margin-bottom:8px}
+.tl-prize-row .field{min-width:0}
+.tl-prize-row .field input,.tl-prize-row .field select{width:100%;min-width:0}
+.tl-preview{background:#1C1C1C;color:#fff;border-radius:8px;overflow:hidden;min-height:560px}
+.tl-preview-hero{padding:34px 36px;background:radial-gradient(ellipse at 75% 25%,rgba(247,144,9,.32),transparent 55%),linear-gradient(135deg,#181920,#261b17 55%,#14151a);border-bottom:1px solid #ffffff14}
+.tl-preview-hero small{display:inline-block;padding:2px 8px;border-radius:3px;background:#ffffff18;color:#ffd08a;font-size:11px;margin-bottom:8px}
+.tl-preview-hero h1{margin:0 0 8px;font-size:26px}
+.tl-preview-hero p{margin:0;color:#ffffffb0;font-size:13px}
+.tl-preview-body{max-width:960px;margin:0 auto;padding:24px 32px 42px;display:flex;flex-direction:column;gap:22px}
+.tl-preview-box{background:#1D1D1F;border:1px solid #ffffff16;border-radius:6px;padding:18px}
+.tl-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #ffffff12}
+.tl-preview-head h2{margin:0;font-size:16px}
+.tl-preview-head span{font-size:12px;color:#ffffff99}
+.tl-preview-head b{color:#f79009;font-size:15px}
+.tl-wheel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tl-wheel-cell{background:#25262b;border:1px solid #ffffff16;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:5px}
+.tl-wheel-cell span{font-size:11px;color:#f79009;font-weight:700}
+.tl-wheel-cell strong{font-size:13px;color:#fff}
+.tl-wheel-cell small{font-size:11px;color:#ffffff80}
+.tl-rules-copy{font-size:12px;line-height:1.8;color:#ffffffb0}
+@media(max-width:960px){.tl-prize-row{grid-template-columns:1fr 1fr}.tl-wheel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

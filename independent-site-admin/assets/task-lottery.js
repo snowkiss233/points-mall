@@ -1,0 +1,165 @@
+/* 任务活动、任务记录、抽奖活动与抽奖记录数据模型（V1.3.0 轻量解耦版）。 */
+const TASK_LOTTERY_KEYS={
+ taskActivities:{name:'任务活动',path:'/marketing/taskActivities'},
+ taskRecords:{name:'任务记录',path:'/marketing/taskRecords'},
+ lotteryActivities:{name:'抽奖活动',path:'/marketing/lotteryActivities'},
+ lotteryRecords:{name:'抽奖记录',path:'/marketing/lotteryRecords'}
+};
+for(const [key,page] of Object.entries(TASK_LOTTERY_KEYS)){
+ ROUTES[key]=page.path;
+ SCHEMA[key]={
+  name:page.name,
+  desc:key==='taskActivities'?'独立配置购物任务指标与任务奖励（本期实现买任一指定商品送抽奖次数，预留指标与奖励拓展字段）。'
+   :key==='taskRecords'?'查询用户任务完成记录及奖励发放明细（按订单ID+任务ID幂等）。'
+   :key==='lotteryActivities'?'独立配置抽奖轮盘奖品池、真实/展示概率、奖品库存上限及活动规则。'
+   :'查询用户中奖记录与抽奖次数变动流水。'
+ };
+}
+{
+ const grp=GROUPS.find(g=>g[0]==='营销管理');
+ if(grp){
+  const keys=Object.keys(TASK_LOTTERY_KEYS);
+  grp[1]=grp[1].filter(k=>!keys.includes(k));
+  const insertAfter=grp[1].indexOf('fortuneRecords');
+  if(insertAfter>=0)grp[1].splice(insertAfter+1,0,...keys);
+  else grp[1].push(...keys);
+ }
+}
+const TaskLottery=(()=>{
+ const copy=v=>JSON.parse(JSON.stringify(v));
+ const now=()=>new Date().toLocaleString('sv-SE');
+ const METRIC_TYPES=[
+  {value:'BUY_SPECIFIED_PRODUCTS',label:'购买任一指定商品',enabled:true},
+  {value:'ORDER_PAID_AMOUNT',label:'单笔订单实付满额（后续拓展）',enabled:false},
+  {value:'DAILY_CHECKIN',label:'每日签到（后续拓展）',enabled:false}
+ ];
+ const REWARD_TYPES=[
+  {value:'LOTTERY_CHANCE',label:'抽奖机会（指定抽奖活动）',enabled:true},
+  {value:'COUPON_GRANT',label:'发放优惠券（后续拓展）',enabled:false}
+ ];
+ const PRIZE_TYPES=[
+  {value:'PRODUCT',label:'商城商品'},
+  {value:'COUPON',label:'优惠券'},
+  {value:'THANKS',label:'谢谢参与'}
+ ];
+ const DEFAULT_LOTTERY_RULES='1、购买专题页展示的任意指定活动商品，单笔订单支付成功后系统自动发放对应抽奖机会，单用户参与次数以任务上限为准。\n2、每次抽奖消耗 1 次抽奖机会；抽中商城商品将自动生成履约订单（可在个人中心查看并提取卡密），抽中优惠券自动发放至「我的优惠券」。\n3、限量奖品抽完后不再中出；虚拟数字商品除质量问题外不支持退款，业务口径不支持已参与抽奖订单退款。';
+
+ function makeLottery(id='lottery-activity-demo-1',overrides={}){
+  const base={
+   id,
+   name:'冬日幸运大轮盘（演示）',
+   status:'启用',
+   rulesText:DEFAULT_LOTTERY_RULES,
+   prizes:[
+    {id:'lp-1',order:1,prizeType:'PRODUCT',productId:'4',couponTemplateId:'',label:'黑神话：悟空 豪华版',stockLimitType:'LIMITED',stockLimit:5,stockUsed:1,probability:2,displayProbability:5},
+    {id:'lp-2',order:2,prizeType:'PRODUCT',productId:'1',couponTemplateId:'',label:'战争雷霆-T29礼包',stockLimitType:'LIMITED',stockLimit:20,stockUsed:4,probability:8,displayProbability:12},
+    {id:'lp-3',order:3,prizeType:'COUPON',productId:'',couponTemplateId:'',label:'优惠券奖励',stockLimitType:'LIMITED',stockLimit:100,stockUsed:18,probability:30,displayProbability:33},
+    {id:'lp-4',order:4,prizeType:'THANKS',productId:'',couponTemplateId:'',label:'谢谢参与',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:42,probability:60,displayProbability:50}
+   ],
+   createdAt:now(),
+   updatedAt:now(),
+   refs:{},
+   ...overrides,
+   id
+  };
+  return base;
+ }
+
+ function makeTask(id='task-activity-demo-1',overrides={}){
+  const limitType=overrides.limitType==='UNLIMITED'?'UNLIMITED':'LIMITED';
+  const maxCompletions=limitType==='UNLIMITED'?null:(Number.isInteger(Number(overrides.maxCompletions))&&Number(overrides.maxCompletions)>=1?Number(overrides.maxCompletions):3);
+  return {
+   id,
+   name:'冬日购游送抽奖任务（演示）',
+   status:'启用',
+   description:'购买任意指定活动游戏，单笔订单支付成功后自动获得 1 次大轮盘抽奖机会。',
+   metricType:'BUY_SPECIFIED_PRODUCTS',
+   metricConfig:{productIds:['3','4','1','6'],minOrderAmount:null,...(overrides.metricConfig||{})},
+   triggerMode:'PER_PAID_ORDER',
+   limitType,
+   maxCompletions,
+   rewardType:'LOTTERY_CHANCE',
+   rewardConfig:{lotteryActivityId:'lottery-activity-demo-1',grantCount:1,couponPlanId:'',...(overrides.rewardConfig||{})},
+   grantMode:'AUTO',
+   createdAt:now(),
+   updatedAt:now(),
+   refs:{},
+   ...overrides,
+   limitType,
+   maxCompletions,
+   id
+  };
+ }
+
+ function ensureMenu(db,parent,key,page){
+  let row=db.permissions.find(item=>item['路径']===page.path);
+  if(!row){
+   row={uid:'perm-'+key,'权限名称':page.name,'菜单类型':'子菜单','父级菜单':'营销管理','组件':key,'路径':page.path,'状态':'启用','创建时间':now(),refs:{'父级菜单':parent.uid}};
+   db.permissions.push(row);
+  }else{
+   row['权限名称']=page.name;row['组件']=key;row['状态']='启用';row.refs||={};row.refs['父级菜单']=parent.uid;
+  }
+  return row.uid;
+ }
+
+ function ensureMenus(db){
+  let parent=db.permissions.find(row=>row['菜单类型']==='一级菜单'&&row['权限名称']==='营销管理');
+  if(!parent){
+   parent={uid:'perm-marketing-activity-parent','权限名称':'营销管理','菜单类型':'一级菜单','组件':'Layout','路径':'/marketing','状态':'启用','创建时间':now(),refs:{}};
+   db.permissions.push(parent);
+  }
+  const ids=Object.entries(TASK_LOTTERY_KEYS).map(([k,p])=>ensureMenu(db,parent,k,p));
+  for(const role of (db.roles||[]).filter(r=>['管理员','平台运营'].includes(r['角色名称']))){
+   db.rolePermissions[role.uid]=[...new Set([...(db.rolePermissions[role.uid]||[]),parent.uid,...ids])];
+  }
+ }
+
+ function seed(db){
+  db.lotteryActivities||=[];
+  db.taskActivities||=[];
+  db.taskRecords||=[];
+  db.lotteryRecords||=[];
+  db.lotteryChanceLogs||=[];
+  const firstCouponTpl=(db.couponData?.templates||[])[0];
+  if(!db.lotteryActivities.length){
+   const l=makeLottery('lottery-activity-demo-1');
+   if(firstCouponTpl){
+    const cPrize=l.prizes.find(p=>p.prizeType==='COUPON');
+    if(cPrize){cPrize.couponTemplateId=firstCouponTpl.id;cPrize.label=firstCouponTpl.name||'满减优惠券';}
+   }
+   db.lotteryActivities.push(l);
+  }
+  if(!db.taskActivities.length){
+   db.taskActivities.push(makeTask('task-activity-demo-1',{rewardConfig:{lotteryActivityId:db.lotteryActivities[0].id,grantCount:1,couponPlanId:''}}));
+  }
+  const t=db.taskActivities[0],l=db.lotteryActivities[0];
+  if(t&&l&&!db.taskRecords.length){
+   db.taskRecords.push(
+    {id:'TR-DEMO-001',taskId:t.id,taskName:t.name,userUid:'U100028',userPhone:'13800010028',orderId:'ORDER-DEMO-001',productId:'3',productName:'黑神话：悟空 标准版',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:08:12'},
+    {id:'TR-DEMO-002',taskId:t.id,taskName:t.name,userUid:'U100041',userPhone:'13800010041',orderId:'ORDER-DEMO-002',productId:'1',productName:'战争雷霆-T29礼包',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:15:30'},
+    {id:'TR-DEMO-003',taskId:t.id,taskName:t.name,userUid:'U100033',userPhone:'13800010033',orderId:'ORDER-DEMO-003',productId:'6',productName:'城市：天际线',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:22:05'}
+   );
+  }
+  if(l&&!db.lotteryRecords.length){
+   db.lotteryRecords.push(
+    {id:'LR-DEMO-001',lotteryId:l.id,lotteryName:l.name,userUid:'U100028',userPhone:'13800010028',prizeType:'PRODUCT',prizeLabel:'战争雷霆-T29礼包',fulfillStatus:'已发放',fulfillRef:'LO-20261222-0001',drawnAt:'2026-12-22 10:09:05'},
+    {id:'LR-DEMO-002',lotteryId:l.id,lotteryName:l.name,userUid:'U100041',userPhone:'13800010041',prizeType:'COUPON',prizeLabel:firstCouponTpl?.name||'优惠券奖励',fulfillStatus:'已发放',fulfillRef:'CP-20261222-0008',drawnAt:'2026-12-22 10:16:40'},
+    {id:'LR-DEMO-003',lotteryId:l.id,lotteryName:l.name,userUid:'U100033',userPhone:'13800010033',prizeType:'THANKS',prizeLabel:'谢谢参与',fulfillStatus:'无需履约',fulfillRef:'—',drawnAt:'2026-12-22 10:23:18'}
+   );
+  }
+  if(l&&!db.lotteryChanceLogs.length){
+   db.lotteryChanceLogs.push(
+    {id:'CL-DEMO-001',lotteryId:l.id,lotteryName:l.name,userUid:'U100028',userPhone:'13800010028',changeType:'任务发放',delta:'+1',sourceRef:'ORDER-DEMO-001 / TR-DEMO-001',createdAt:'2026-12-22 10:08:12'},
+    {id:'CL-DEMO-002',lotteryId:l.id,lotteryName:l.name,userUid:'U100028',userPhone:'13800010028',changeType:'抽奖消耗',delta:'-1',sourceRef:'LR-DEMO-001',createdAt:'2026-12-22 10:09:05'},
+    {id:'CL-DEMO-003',lotteryId:l.id,lotteryName:l.name,userUid:'U100041',userPhone:'13800010041',changeType:'任务发放',delta:'+1',sourceRef:'ORDER-DEMO-002 / TR-DEMO-002',createdAt:'2026-12-22 10:15:30'},
+    {id:'CL-DEMO-004',lotteryId:l.id,lotteryName:l.name,userUid:'U100041',userPhone:'13800010041',changeType:'抽奖消耗',delta:'-1',sourceRef:'LR-DEMO-002',createdAt:'2026-12-22 10:16:40'}
+   );
+  }
+  for(const row of [...db.lotteryActivities,...db.taskActivities,...db.taskRecords,...db.lotteryRecords,...db.lotteryChanceLogs])row.refs||={};
+ }
+
+ function upgrade(db){seed(db);ensureMenus(db);}
+ return {METRIC_TYPES,REWARD_TYPES,PRIZE_TYPES,DEFAULT_LOTTERY_RULES,makeTask,makeLottery,seed,upgrade,ensureMenus,copy,now};
+})();
+const _makeSeedWithTaskLottery=makeSeed;
+makeSeed=function(){const db=_makeSeedWithTaskLottery();TaskLottery.seed(db);TaskLottery.ensureMenus(db);return db;};
