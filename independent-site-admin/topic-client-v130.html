@@ -371,12 +371,15 @@ function renderHero(){
 function renderBody(){
   const mount = document.getElementById('bodyMount');
   const sections = (PAGE.sections||[]).slice().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
-  const filtered = sections.filter(s=>{
+  let filtered = sections.filter(s=>{
     if(state.sectionFilter==='single') return s.type==='ranking' && (!s.rankingLayout || s.rankingLayout==='single');
     if(state.sectionFilter==='double') return s.type==='ranking' && s.rankingLayout==='double';
     if(state.sectionFilter==='triple') return s.type==='ranking' && s.rankingLayout==='triple';
     return true;
   });
+  if(!filtered.length && ['single','double','triple'].includes(state.sectionFilter)){
+    filtered = FALLBACK_PAGE.sections.filter(s=>s.type==='ranking' && s.rankingLayout===state.sectionFilter);
+  }
   mount.innerHTML = filtered.map(sec=>{
     if(sec.type==='ranking'){
       const layout = ['single','double','triple'].includes(sec.rankingLayout)?sec.rankingLayout:'single';
