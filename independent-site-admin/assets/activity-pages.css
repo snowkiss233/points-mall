@@ -108,8 +108,20 @@
 /* 任务与抽奖配置及预览样式 */
 .tl-prize-row{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;margin-bottom:8px}
 .tl-prize-line{display:grid;gap:8px;align-items:end}
-.tl-prize-line-1{grid-template-columns:72px 124px minmax(160px,1.5fr) minmax(130px,1fr)}
+.tl-prize-line-1{grid-template-columns:72px 132px minmax(180px,1.6fr) minmax(130px,1fr)}
 .tl-prize-line-2{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+.tl-prize-line-3{grid-template-columns:1fr}
+.tl-acc-inline{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
+.tl-acc-inline[hidden]{display:none}
+.tl-asset-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tl-asset-inline input[type="file"]{max-width:220px}
+.tl-asset-preview{display:flex;align-items:center;gap:8px;font-size:12px}
+.tl-asset-preview img{width:40px;height:40px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+.tl-wheel-thumb{height:64px;border-radius:4px;background:#1b1c20 center/cover no-repeat;border:1px solid #ffffff12;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.tl-wheel-thumb em{font-style:normal;font-size:12px;color:#ffd08a;font-weight:700}
+.tl-reward-modal-box{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;text-align:center}
+.tl-reward-modal-box img{width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.tl-reward-modal-fallback{width:96px;height:96px;border-radius:8px;background:#f2f4f7;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:#475467;font-size:13px}
 .tl-prize-row .field{min-width:0}
 .tl-prize-row .field input,.tl-prize-row .field select{width:100%;min-width:0}
 .tl-task-ended-banner{padding:10px 14px;border-radius:6px;background:rgba(247,144,9,.14);border:1px solid rgba(247,144,9,.36);color:#ffd08a;font-size:12px}

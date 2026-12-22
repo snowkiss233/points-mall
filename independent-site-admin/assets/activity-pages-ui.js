@@ -272,6 +272,17 @@ const ActivityPagesUI=(()=>{
   return `<div class="ap-multi-hero-stage" style="${bgStyle}"><div class="ap-multi-hero-overlay"><div class="ap-multi-hero-tags"><span>${h(product['生效平台']||'Steam')}</span>${product['商品分类']?`<span>${h(product['商品分类'])}</span>`:''}<span class="dict-tag">字典控制切换间隔</span></div><h2>${h(product['商品名称']||'未关联商品')}</h2><div class="ap-multi-hero-price">${discount?`<b>-${discount}%</b>`:''}<strong>¥${price.toFixed(2)}</strong>${original>price?`<del>¥${original.toFixed(2)}</del>`:''}</div><button type="button" class="ap-multi-hero-cta" data-preview-card data-preview-action="${h(slide.cardAction||'quick-buy')}" data-preview-product="${h(slide.productId)}">${ctaLabel}</button></div></div>`;
  }
 
+ function resolvePrizeImage(p){
+  if(p?.image)return p.image;
+  if(p?.prizeType==='PRODUCT'){const prod=findProduct(p.productId);return prod?.['横图样式']||prod?.['商品图片']||'';}
+  return '';
+ }
+ function resolveTaskRewardAsset(task){
+  const rc=task?.rewardConfig||{};
+  if(rc.rewardImage)return rc.rewardImage;
+  if(task?.rewardType==='PRODUCT'){const prod=findProduct(rc.productId);return prod?.['横图样式']||prod?.['商品图片']||'';}
+  return '';
+ }
  function previewTaskLottery(data,isTemplate,task,lottery){
   const pids=(task?.metricConfig?.productIds||[]).filter(isAvailableProduct);
   const prizes=(lottery?.prizes||[]).slice().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
@@ -279,7 +290,8 @@ const ActivityPagesUI=(()=>{
   const taskEnded=task&&task.status!=='启用';
   const pageBg=data.backgroundColor?`background:${h(data.backgroundColor)}`:'';
   const heroBg=data.heroImage?`background-image:linear-gradient(90deg,#121318cc,#12131855),url(&quot;${h(data.heroImage)}&quot;);background-size:cover;background-position:center`:'';
-  const html=`<div class="tl-preview" style="${pageBg}"><div class="activity-preview-top"><b>YOPLAY</b><span>首页　 商城　 游戏　 活动</span><span>176****2323</span></div><section class="tl-preview-hero" style="${heroBg}"><small>任务抽奖专题 · 买指定商品赢抽奖机会</small><h1>${h(data.name||task?.name||'冬日购游赢大奖')}</h1><p>${h(task?.description||'购买下方任意指定活动商品，单笔支付成功后自动发放抽奖机会。')}</p></section><div class="tl-preview-body">${taskEnded?'<div class="tl-task-ended-banner">当前任务活动已停用（不再发放新抽奖机会），已获得次数的用户仍可继续抽完下方剩余抽奖次数。</div>':''}<section class="tl-preview-box"><div class="tl-preview-head"><h2>第一步 · 购买任务商品（自动读取自任务活动）</h2><span>演示进度：已完成 <b>1</b> / ${task?.limitType==='UNLIMITED'?'不限':h(task?.maxCompletions||3)} 次 · 单笔送 ${h(task?.rewardConfig?.grantCount||1)} 次抽奖</span></div><div class="activity-preview-products">${pids.map(id=>{const p=findProduct(id);return p?`<article class="activity-product-card" data-preview-card data-preview-action="${h(action)}" data-preview-product="${h(id)}"><div class="activity-product-cover">${h(p['商品名称'].slice(0,18))}</div><b>${h(p['商品名称'])}</b><strong>¥${Number(p['人民币售价']||0).toFixed(2)}</strong><small>${action==='quick-buy'?'点击：专题页拉起支付':'点击：跳转商品详情页'}</small></article>`:'';}).join('')||'<div class="empty">该任务活动暂未配置有效上架商品</div>'}</div></section><section class="tl-preview-box"><div class="tl-preview-head"><h2>第二步 · ${h(lottery?.name||'幸运大轮盘')}（${prizes.length} 格）</h2><span>演示剩余抽奖次数：<b id="tlPreviewChances">2</b> 次　<button type="button" class="link-btn" style="color:#ffd08a" data-tl-demo-wins>我的中奖记录</button></span></div><div class="tl-wheel-grid">${prizes.map(p=>`<div class="tl-wheel-cell"><span>${h(TaskLottery.PRIZE_TYPES.find(x=>x.value===p.prizeType)?.label||p.prizeType)}</span><strong title="${h(p.label||'奖品')}">${h(p.shortLabel||p.label||'奖品')}</strong><small>展示概率 ${h(p.displayProbability??p.probability)}%${p.stockLimitType==='LIMITED'?` · 限量 ${h(p.stockLimit)} 件`:' · 兜底不限'}</small></div>`).join('')||'<div class="empty">该抽奖活动暂未配置奖品</div>'}</div><div style="text-align:center;margin-top:16px"><button type="button" class="btn primary" data-tl-demo-draw>立即抽奖（演示）</button></div></section><section class="tl-preview-box"><div class="tl-preview-head"><h2>活动规则</h2></div><div class="tl-rules-copy">${h(lottery?.rulesText||TaskLottery.DEFAULT_LOTTERY_RULES).replaceAll('\n','<br>')}</div></section></div></div>`;
+  window.__tlPreviewContext={task,lottery,prizes};
+  const html=`<div class="tl-preview" style="${pageBg}"><div class="activity-preview-top"><b>YOPLAY</b><span>首页　 商城　 游戏　 活动</span><span>176****2323</span></div><section class="tl-preview-hero" style="${heroBg}"><small>任务抽奖专题</small><h1>${h(data.name||task?.name||'冬日购游赢大奖')}</h1><p>${h(task?.description||'')}</p></section><div class="tl-preview-body">${taskEnded?'<div class="tl-task-ended-banner">当前任务活动已停用（不再发放新奖励），已获次数的用户仍可继续抽完下方剩余抽奖次数。</div>':''}<section class="tl-preview-box"><div class="tl-preview-head"><h2>第一步 · 购买任务商品</h2><span>进度：已完成 <b>1</b> / ${task?.limitType==='UNLIMITED'?'不限':h(task?.maxCompletions||3)} 次　<button type="button" class="link-btn" style="color:#ffd08a" data-tl-demo-task-reward>查看任务奖励弹窗</button></span></div><div class="activity-preview-products">${pids.map(id=>{const p=findProduct(id);return p?`<article class="activity-product-card" data-preview-card data-preview-action="${h(action)}" data-preview-product="${h(id)}"><div class="activity-product-cover">${h(p['商品名称'].slice(0,18))}</div><b>${h(p['商品名称'])}</b><strong>¥${Number(p['人民币售价']||0).toFixed(2)}</strong><small>${action==='quick-buy'?'点击：专题页拉起支付':'点击：跳转商品详情页'}</small></article>`:'';}).join('')||'<div class="empty">该任务活动暂未配置有效上架商品</div>'}</div></section><section class="tl-preview-box"><div class="tl-preview-head"><h2>第二步 · ${h(lottery?.name||'幸运大轮盘')}（${prizes.length} 格）</h2><span>剩余抽奖次数：<b id="tlPreviewChances">2</b> 次　<button type="button" class="link-btn" style="color:#ffd08a" data-tl-demo-wins>我的中奖记录</button></span></div><div class="tl-wheel-grid">${prizes.map(p=>{const img=resolvePrizeImage(p),typeName=TaskLottery.PRIZE_TYPES.find(x=>x.value===p.prizeType)?.label||p.prizeType;return `<div class="tl-wheel-cell"><div class="tl-wheel-thumb" ${img?`style="background-image:url('${h(img)}')"`:''}>${img?'':`<em>${h(typeName.slice(0,2))}</em>`}</div><span>${h(typeName)}</span><strong title="${h(p.label||'奖品')}">${h(p.shortLabel||p.label||'奖品')}</strong><small>展示概率 ${h(p.displayProbability??p.probability)}%${p.stockLimitType==='LIMITED'?` · 限量 ${h(p.stockLimit)} 件`:' · 兜底不限'}</small></div>`;}).join('')||'<div class="empty">该抽奖活动暂未配置奖品</div>'}</div><div style="text-align:center;margin-top:16px"><button type="button" class="btn primary" data-tl-demo-draw>立即抽奖（演示）</button></div></section><section class="tl-preview-box"><div class="tl-preview-head"><h2>活动规则</h2></div><div class="tl-rules-copy">${h(lottery?.rulesText||TaskLottery.DEFAULT_LOTTERY_RULES).replaceAll('\n','<br>')}</div></section></div></div>`;
   modal(isTemplate?'任务抽奖模板预览':'任务抽奖专题页预览',html,'<button class="btn" data-action="close">关闭预览</button>',true);
  }
 
@@ -377,6 +389,13 @@ const ActivityPagesUI=(()=>{
  }
 
  document.addEventListener('click',event=>{
+  const demoTaskReward=event.target.closest('[data-tl-demo-task-reward]');
+  if(demoTaskReward){
+   event.preventDefault();
+   const t=window.__tlPreviewContext?.task,img=resolveTaskRewardAsset(t);
+   const rType=TaskLottery.REWARD_TYPES.find(x=>x.value===t?.rewardType)?.label||'任务奖励';
+   return modal('任务完成 · 获得奖励（弹窗素材复用演示）',`<div class="tl-reward-modal-box">${img?`<img src="${h(img)}" alt="任务奖励素材">`:`<div class="tl-reward-modal-fallback">${h(rType)}</div>`}<strong>${h(t?.name||'任务奖励')}</strong><p class="confirm-copy">奖励类型：${h(rType)}</p></div>`,'<button class="btn primary" data-action="close">我知道了</button>');
+  }
   const demoWins=event.target.closest('[data-tl-demo-wins]');
   if(demoWins){
    event.preventDefault();
@@ -388,7 +407,10 @@ const ActivityPagesUI=(()=>{
    const el=$('#tlPreviewChances'),left=Number(el?.textContent||0);
    if(left<=0)return toast('演示抽奖次数已用完，请先完成上方任务商品购买',true);
    if(el)el.textContent=String(left-1);
-   return toast('演示抽奖成功：消耗 1 次抽奖机会（实际按后台真实概率与库存上限结算）');
+   const list=window.__tlPreviewContext?.prizes||[],won=list[Math.floor(Math.random()*list.length)]||list[0];
+   if(!won)return toast('演示抽奖成功');
+   const img=resolvePrizeImage(won),typeName=TaskLottery.PRIZE_TYPES.find(x=>x.value===won.prizeType)?.label||won.prizeType;
+   return modal('恭喜抽中（中奖弹窗素材复用演示）',`<div class="tl-reward-modal-box">${img?`<img src="${h(img)}" alt="奖品素材">`:`<div class="tl-reward-modal-fallback">${h(typeName)}</div>`}<strong>${h(won.shortLabel||won.label||'奖品')}</strong><p class="confirm-copy">${h(won.label||'')}（${h(typeName)}）</p></div>`,'<button class="btn primary" data-action="close">收下奖品</button>');
   }
   const heroTab=event.target.closest('[data-preview-hero-tab]');
   if(heroTab){
