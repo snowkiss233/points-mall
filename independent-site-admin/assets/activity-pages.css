@@ -106,9 +106,13 @@
 .ap-rank-row.compact .ap-rank-meta strong{font-size:12px}
 @media(max-width:960px){.ranking-boards-grid.double,.ranking-boards-grid.triple,.ap-rank-grid.double,.ap-rank-grid.triple{grid-template-columns:1fr}.ap-multi-hero{grid-template-columns:1fr}.banner-mode-bar,.banner-slide-grid,.activity-ranking-row>.ranking-top-bar{grid-template-columns:1fr!important}}
 /* 任务与抽奖配置及预览样式 */
-.tl-prize-row{display:grid;grid-template-columns:72px 116px minmax(150px,1.3fr) 104px 104px 86px 90px auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;margin-bottom:8px}
+.tl-prize-row{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;margin-bottom:8px}
+.tl-prize-line{display:grid;gap:8px;align-items:end}
+.tl-prize-line-1{grid-template-columns:72px 124px minmax(160px,1.5fr) minmax(130px,1fr)}
+.tl-prize-line-2{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
 .tl-prize-row .field{min-width:0}
 .tl-prize-row .field input,.tl-prize-row .field select{width:100%;min-width:0}
+.tl-task-ended-banner{padding:10px 14px;border-radius:6px;background:rgba(247,144,9,.14);border:1px solid rgba(247,144,9,.36);color:#ffd08a;font-size:12px}
 .tl-preview{background:#1C1C1C;color:#fff;border-radius:8px;overflow:hidden;min-height:560px}
 .tl-preview-hero{padding:34px 36px;background:radial-gradient(ellipse at 75% 25%,rgba(247,144,9,.32),transparent 55%),linear-gradient(135deg,#181920,#261b17 55%,#14151a);border-bottom:1px solid #ffffff14}
 .tl-preview-hero small{display:inline-block;padding:2px 8px;border-radius:3px;background:#ffffff18;color:#ffd08a;font-size:11px;margin-bottom:8px}
@@ -126,4 +130,4 @@
 .tl-wheel-cell strong{font-size:13px;color:#fff}
 .tl-wheel-cell small{font-size:11px;color:#ffffff80}
 .tl-rules-copy{font-size:12px;line-height:1.8;color:#ffffffb0}
-@media(max-width:960px){.tl-prize-row{grid-template-columns:1fr 1fr}.tl-wheel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.tl-prize-line-1,.tl-prize-line-2{grid-template-columns:1fr 1fr}.tl-wheel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

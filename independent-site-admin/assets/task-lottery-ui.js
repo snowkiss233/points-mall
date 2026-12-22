@@ -72,6 +72,10 @@ const TaskLotteryUI=(()=>{
   if(!lotteryActivityId)return toast('请选择关联的抽奖活动',true);
   if(!Number.isInteger(grantCount)||grantCount<1)return toast('单次发放抽奖次数须为大于 0 的整数',true);
   if(tasks().some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('任务活动名称已存在',true);
+  if(id){
+   const conflictPages=linkedPagesByTask(id).filter(p=>p.lotteryActivityId&&p.lotteryActivityId!==lotteryActivityId);
+   if(conflictPages.length)return toast(`当前任务已被专题页「${conflictPages.map(p=>p.name).join('、')}」关联，修改后的抽奖活动与专题页配置不一致，请先调整专题页关联`,true);
+  }
   const old=findTask(id),nowStr=TaskLottery.now();
   const saved={...(old||TaskLottery.makeTask('task-'+Date.now().toString(36))),name,description:get('description').value.trim(),metricType:get('metricType').value,metricConfig:{productIds:pids,minOrderAmount:null},limitType,maxCompletions,rewardType:get('rewardType').value,rewardConfig:{lotteryActivityId,grantCount,couponPlanId:''},grantMode:'AUTO',status:old?.status||'启用',createdAt:old?.createdAt||nowStr,updatedAt:nowStr,refs:old?.refs||{}};
   if(commit(old?'编辑任务活动':'新建任务活动',()=>{if(old)db.taskActivities=db.taskActivities.map(x=>x.id===old.id?saved:x);else db.taskActivities.unshift(saved);})){
@@ -100,16 +104,21 @@ const TaskLotteryUI=(()=>{
   const prodOpts=validProducts().filter(x=>x['状态']==='上架'||x.uid===p.productId).map(x=>`<option value="${h(x.uid)}" ${p.productId===x.uid?'selected':''}>${h(x['商品名称'])}（¥${Number(x['人民币售价']||0).toFixed(0)}）</option>`).join('');
   const cpnOpts=couponTemplates().map(c=>`<option value="${h(c.id)}" ${p.couponTemplateId===c.id?'selected':''}>${h(c.name)}</option>`).join('');
   return `<div class="tl-prize-row" data-lp-row data-id="${h(p.id||'lp-'+Math.random().toString(36).slice(2,8))}">
-   <label class="field"><span>排序 *</span><input data-lp-order type="number" min="1" step="1" required value="${h(p.order||i+1)}"></label>
-   <label class="field"><span>奖品类型 *</span><select data-lp-type>${TaskLottery.PRIZE_TYPES.map(t=>`<option value="${h(t.value)}" ${type===t.value?'selected':''}>${h(t.label)}</option>`).join('')}</select></label>
-   <label class="field" data-lp-prod-wrap ${type==='PRODUCT'?'':'hidden'}><span>关联商城商品 *</span><select data-lp-prod><option value="">请选择商品</option>${prodOpts}</select></label>
-   <label class="field" data-lp-cpn-wrap ${type==='COUPON'?'':'hidden'}><span>关联优惠券模板 *</span><select data-lp-cpn><option value="">请选择优惠券模板</option>${cpnOpts}</select></label>
-   <label class="field" data-lp-label-wrap ${type==='THANKS'?'':'hidden'}><span>展示名称 *</span><input data-lp-label maxlength="24" value="${h(p.label||'谢谢参与')}" placeholder="例如：谢谢参与"></label>
-   <label class="field"><span>真实概率(%) *</span><input data-lp-prob type="number" min="0.01" max="100" step="0.01" required value="${h(p.probability??'')}"></label>
-   <label class="field"><span>展示概率(%) *</span><input data-lp-dprob type="number" min="0.01" max="100" step="0.01" required value="${h(p.displayProbability??p.probability??'')}"></label>
-   <label class="field"><span>库存上限</span><select data-lp-stock-type><option value="UNLIMITED" ${!limited?'selected':''}>不限</option><option value="LIMITED" ${limited?'selected':''}>限量</option></select></label>
-   <label class="field" data-lp-stock-wrap ${limited?'':'hidden'}><span>限量件数 *</span><input data-lp-stock type="number" min="1" step="1" value="${h(p.stockLimit||10)}"></label>
-   <button type="button" class="btn small danger" data-tl="remove-lp">移除</button>
+   <div class="tl-prize-line tl-prize-line-1">
+    <label class="field"><span>排序 *</span><input data-lp-order type="number" min="1" step="1" required value="${h(p.order||i+1)}"></label>
+    <label class="field"><span>奖品类型 *</span><select data-lp-type>${TaskLottery.PRIZE_TYPES.map(t=>`<option value="${h(t.value)}" ${type===t.value?'selected':''}>${h(t.label)}</option>`).join('')}</select></label>
+    <label class="field" data-lp-prod-wrap ${type==='PRODUCT'?'':'hidden'}><span>关联商城商品 *</span><select data-lp-prod><option value="">请选择商品</option>${prodOpts}</select></label>
+    <label class="field" data-lp-cpn-wrap ${type==='COUPON'?'':'hidden'}><span>关联优惠券模板 *</span><select data-lp-cpn><option value="">请选择优惠券模板</option>${cpnOpts}</select></label>
+    <label class="field" data-lp-label-wrap ${type==='THANKS'?'':'hidden'}><span>展示名称 *</span><input data-lp-label maxlength="12" value="${h(p.label||'谢谢参与')}" placeholder="例如：谢谢参与"></label>
+    <label class="field" data-lp-short-wrap ${type==='THANKS'?'hidden':''}><span>轮盘简称（选填）</span><input data-lp-short maxlength="12" value="${h(p.shortLabel||'')}" placeholder="留空默认读商品/券名"></label>
+   </div>
+   <div class="tl-prize-line tl-prize-line-2">
+    <label class="field"><span>真实概率(%) *</span><input data-lp-prob type="number" min="0.01" max="100" step="0.01" required value="${h(p.probability??'')}"></label>
+    <label class="field"><span>展示概率(%) *</span><input data-lp-dprob type="number" min="0.01" max="100" step="0.01" required value="${h(p.displayProbability??p.probability??'')}"></label>
+    <label class="field"><span>库存上限</span><select data-lp-stock-type><option value="UNLIMITED" ${!limited?'selected':''}>不限</option><option value="LIMITED" ${limited?'selected':''}>限量</option></select></label>
+    <label class="field" data-lp-stock-wrap ${limited?'':'hidden'}><span>限量件数 *</span><input data-lp-stock type="number" min="1" step="1" value="${h(p.stockLimit||10)}"></label>
+    <button type="button" class="btn small danger" data-tl="remove-lp">移除</button>
+   </div>
   </div>`;
  }
 
@@ -119,37 +128,42 @@ const TaskLotteryUI=(()=>{
   const rSum=rows.reduce((s,r)=>s+Number(r.querySelector('[data-lp-prob]')?.value||0),0);
   const dSum=rows.reduce((s,r)=>s+Number(r.querySelector('[data-lp-dprob]')?.value||0),0);
   const el=$('#lotteryProbTotal');
-  if(el)el.textContent=`真实概率总和：${rSum.toFixed(2)}%（后端强校验，须为 100%） ｜ 展示概率总和：${dSum.toFixed(2)}%（仅前端展示，不校验总和）`;
+  if(el)el.textContent=`当前 ${rows.length} / 8 项（4～8 项） ｜ 真实概率总和：${rSum.toFixed(2)}%（须为 100%） ｜ 展示概率总和：${dSum.toFixed(2)}%（仅前端展示）`;
  }
 
  function lotteryForm(row=null){
   const l=row?TaskLottery.copy(row):TaskLottery.makeLottery('',{name:''});
   const fid='lottery-form-'+Date.now(),prizes=(l.prizes||[]).sort((a,b)=>Number(a.order||0)-Number(b.order||0));
   const rSum=prizes.reduce((s,p)=>s+Number(p.probability||0),0),dSum=prizes.reduce((s,p)=>s+Number((p.displayProbability??p.probability)||0),0);
-  const body=`<form id="${fid}" class="activity-editor" data-id="${h(row?.id||'')}"><div class="notice">抽奖活动独立维护轮盘奖品池、真实/展示概率及库存上限。抽奖机会由关联的「任务活动」发放。</div><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3></div><label class="field span2"><span>抽奖活动名称 *</span><input name="name" required maxlength="60" value="${h(l.name)}" placeholder="例如：冬日幸运大轮盘"></label><div class="form-section-title"><h3>轮盘奖品池</h3><p>支持配置商城商品（走现有履约）、优惠券（走现有发券）与谢谢参与；限量奖品抽完后不再中出。</p></div><div class="field span2"><div id="lotteryPrizeRows">${prizes.map((p,i)=>lotteryPrizeRowHtml(p,i)).join('')}</div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-tl="add-lp">＋ 添加奖品项</button></div><p class="field-help" id="lotteryProbTotal">真实概率总和：${rSum.toFixed(2)}%（后端强校验，须为 100%） ｜ 展示概率总和：${dSum.toFixed(2)}%（仅前端展示，不校验总和）</p></div><div class="form-section-title"><h3>活动规则说明</h3></div><label class="field span2"><span>规则文本 *</span><textarea name="rulesText" required maxlength="3000" rows="4">${h(l.rulesText||TaskLottery.DEFAULT_LOTTERY_RULES)}</textarea></label></div></form>`;
+  const body=`<form id="${fid}" class="activity-editor" data-id="${h(row?.id||'')}"><div class="notice">抽奖活动独立维护轮盘奖品池、真实/展示概率及库存上限。抽奖机会由关联的「任务活动」发放；任务停用后已获次数的用户仍可抽完剩余次数。</div><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3></div><label class="field span2"><span>抽奖活动名称 *</span><input name="name" required maxlength="60" value="${h(l.name)}" placeholder="例如：冬日幸运大轮盘"></label><div class="form-section-title"><h3>轮盘奖品池（4～8 项）</h3><p>支持商城商品（走现有履约）、优惠券（走现有发券）与谢谢参与；优惠券/谢谢参与前端使用统一默认图标。须至少保留 1 项「库存不限」兜底奖品，限量奖品抽完后概率自动归入兜底项。</p></div><div class="field span2"><div id="lotteryPrizeRows">${prizes.map((p,i)=>lotteryPrizeRowHtml(p,i)).join('')}</div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-tl="add-lp">＋ 添加奖品项（最多 8 项）</button></div><p class="field-help" id="lotteryProbTotal">当前 ${prizes.length} / 8 项（4～8 项） ｜ 真实概率总和：${rSum.toFixed(2)}%（须为 100%） ｜ 展示概率总和：${dSum.toFixed(2)}%（仅前端展示）</p></div><div class="form-section-title"><h3>活动规则说明</h3></div><label class="field span2"><span>规则文本 *</span><textarea name="rulesText" required maxlength="3000" rows="4">${h(l.rulesText||TaskLottery.DEFAULT_LOTTERY_RULES)}</textarea></label></div></form>`;
   modal(row?'配置抽奖活动':'新建抽奖活动',body,`<button class="btn" data-action="close">取消</button><button class="btn primary" data-tl="save-lottery" data-form="${fid}">保存抽奖活动</button>`,true);
  }
 
  function saveLottery(fid){
   const form=$('#'+fid),id=form.dataset.id||'',name=form.elements.namedItem('name').value.trim(),rulesText=form.elements.namedItem('rulesText').value.trim();
   if(!name||!rulesText)return toast('请填写抽奖活动名称和活动规则',true);
+  const old=findLottery(id);
+  const oldPrizeMap=new Map((old?.prizes||[]).map(x=>[x.id,x]));
   const prizes=[...form.querySelectorAll('[data-lp-row]')].map(r=>{
    const prizeType=r.querySelector('[data-lp-type]').value,productId=r.querySelector('[data-lp-prod]').value,couponTemplateId=r.querySelector('[data-lp-cpn]').value;
    const stockLimitType=r.querySelector('[data-lp-stock-type]').value,stockLimit=stockLimitType==='LIMITED'?Number(r.querySelector('[data-lp-stock]').value):null;
    const label=prizeType==='PRODUCT'?(findProduct(productId)?.['商品名称']||''):(prizeType==='COUPON'?(findCouponTpl(couponTemplateId)?.name||''):(r.querySelector('[data-lp-label]').value.trim()||'谢谢参与'));
-   return {id:r.dataset.id,order:Number(r.querySelector('[data-lp-order]').value),prizeType,productId:prizeType==='PRODUCT'?productId:'',couponTemplateId:prizeType==='COUPON'?couponTemplateId:'',label,stockLimitType,stockLimit,stockUsed:0,probability:Number(r.querySelector('[data-lp-prob]').value),displayProbability:Number(r.querySelector('[data-lp-dprob]').value)};
+   const shortLabel=prizeType==='THANKS'?'':(r.querySelector('[data-lp-short]')?.value.trim()||'');
+   const prev=oldPrizeMap.get(r.dataset.id);
+   return {id:r.dataset.id,order:Number(r.querySelector('[data-lp-order]').value),prizeType,productId:prizeType==='PRODUCT'?productId:'',couponTemplateId:prizeType==='COUPON'?couponTemplateId:'',label,shortLabel,stockLimitType,stockLimit,stockUsed:Number(prev?.stockUsed||0),probability:Number(r.querySelector('[data-lp-prob]').value),displayProbability:Number(r.querySelector('[data-lp-dprob]').value)};
   }).sort((a,b)=>a.order-b.order);
-  if(prizes.length<2)return toast('轮盘至少需配置 2 个奖品项',true);
+  if(prizes.length<4||prizes.length>8)return toast('轮盘奖品项须配置 4～8 项',true);
   if(prizes.some(p=>!Number.isInteger(p.order)||p.order<1))return toast('奖品排序须为大于 0 的整数',true);
   if(new Set(prizes.map(p=>p.order)).size!==prizes.length)return toast('奖品排序不能重复',true);
   if(prizes.some(p=>p.prizeType==='PRODUCT'&&!p.productId))return toast('请为商城商品奖品选择关联商品',true);
   if(prizes.some(p=>p.prizeType==='COUPON'&&!p.couponTemplateId))return toast('请为优惠券奖品选择关联优惠券模板',true);
   if(prizes.some(p=>!(p.probability>0)||!(p.displayProbability>0)||p.displayProbability>100))return toast('请填写有效的真实概率与展示概率（0.01~100%）',true);
   if(prizes.some(p=>p.stockLimitType==='LIMITED'&&(!Number.isInteger(p.stockLimit)||p.stockLimit<1)))return toast('限量奖品库存上限须为大于 0 的整数',true);
+  if(!prizes.some(p=>p.stockLimitType==='UNLIMITED'))return toast('轮盘至少需包含 1 个库存不限的兜底奖品（如谢谢参与），避免限量奖品抽完后无法中出',true);
   const sum=prizes.reduce((s,p)=>s+p.probability,0);
   if(Math.abs(sum-100)>0.01)return toast(`真实概率总和须为 100%，当前为 ${sum.toFixed(2)}%`,true);
   if(lotteries().some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('抽奖活动名称已存在',true);
-  const old=findLottery(id),nowStr=TaskLottery.now();
+  const nowStr=TaskLottery.now();
   const saved={...(old||TaskLottery.makeLottery('lottery-'+Date.now().toString(36))),name,rulesText,prizes,status:old?.status||'启用',createdAt:old?.createdAt||nowStr,updatedAt:nowStr,refs:old?.refs||{}};
   if(commit(old?'编辑抽奖活动':'新建抽奖活动',()=>{if(old)db.lotteryActivities=db.lotteryActivities.map(x=>x.id===old.id?saved:x);else db.lotteryActivities.unshift(saved);})){
    closeModal(form.closest('.overlay').id);renderLotteryActivities();toast('抽奖活动已保存');
@@ -179,12 +193,12 @@ const TaskLotteryUI=(()=>{
   if(a==='edit-task')return taskForm(findTask(id));
   if(a==='pick-task-products')return openTaskProductPicker(btn.closest('[data-task-products]'));
   if(a==='save-task')return saveTask(btn.dataset.form);
-  if(a==='toggle-task'){const t=findTask(id);if(!t)return;const next=t.status==='启用'?'停用':'启用';if(commit(next+'任务活动',()=>{t.status=next;t.updatedAt=TaskLottery.now();})){renderTaskActivities();toast('任务活动已'+next);}return;}
+  if(a==='toggle-task'){const t=findTask(id);if(!t)return;const next=t.status==='启用'?'停用':'启用';if(commit(next+'任务活动',()=>{t.status=next;t.updatedAt=TaskLottery.now();})){renderTaskActivities();toast(next==='停用'?'任务活动已停用（不再发放新次数，已获次数的用户仍可完成剩余抽奖）':'任务活动已启用');}return;}
   if(a==='go-task-records'){actFilter=id||'';q='';statusF='';location.hash='#'+ROUTES.taskRecords;return;}
   if(a==='new-lottery')return lotteryForm();
   if(a==='edit-lottery')return lotteryForm(findLottery(id));
-  if(a==='add-lp'){const host=$('#lotteryPrizeRows');if(!host)return;const count=host.querySelectorAll('[data-lp-row]').length;host.insertAdjacentHTML('beforeend',lotteryPrizeRowHtml({order:count+1,prizeType:'THANKS',label:'谢谢参与',stockLimitType:'UNLIMITED',probability:'',displayProbability:''},count));syncLotteryProbTotal();return;}
-  if(a==='remove-lp'){const host=$('#lotteryPrizeRows');if(host&&host.querySelectorAll('[data-lp-row]').length<=2)return toast('轮盘至少保留 2 个奖品项',true);btn.closest('[data-lp-row]')?.remove();syncLotteryProbTotal();return;}
+  if(a==='add-lp'){const host=$('#lotteryPrizeRows');if(!host)return;const count=host.querySelectorAll('[data-lp-row]').length;if(count>=8)return toast('轮盘最多配置 8 个奖品项',true);host.insertAdjacentHTML('beforeend',lotteryPrizeRowHtml({order:count+1,prizeType:'THANKS',label:'谢谢参与',shortLabel:'',stockLimitType:'UNLIMITED',probability:'',displayProbability:''},count));syncLotteryProbTotal();return;}
+  if(a==='remove-lp'){const host=$('#lotteryPrizeRows');if(host&&host.querySelectorAll('[data-lp-row]').length<=4)return toast('轮盘至少保留 4 个奖品项',true);btn.closest('[data-lp-row]')?.remove();syncLotteryProbTotal();return;}
   if(a==='save-lottery')return saveLottery(btn.dataset.form);
   if(a==='toggle-lottery'){const l=findLottery(id);if(!l)return;const next=l.status==='启用'?'停用':'启用';if(commit(next+'抽奖活动',()=>{l.status=next;l.updatedAt=TaskLottery.now();})){renderLotteryActivities();toast('抽奖活动已'+next);}return;}
   if(a==='go-lottery-records'){actFilter=id||'';q='';statusF='';lotteryTab='wins';location.hash='#'+ROUTES.lotteryRecords;return;}
@@ -206,6 +220,7 @@ const TaskLotteryUI=(()=>{
    row.querySelector('[data-lp-prod-wrap]').hidden=v!=='PRODUCT';
    row.querySelector('[data-lp-cpn-wrap]').hidden=v!=='COUPON';
    row.querySelector('[data-lp-label-wrap]').hidden=v!=='THANKS';
+   const sw=row.querySelector('[data-lp-short-wrap]');if(sw)sw.hidden=v==='THANKS';
    return;
   }
   if(e.target.matches('[data-lp-stock-type]')){

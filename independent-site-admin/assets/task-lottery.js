@@ -42,7 +42,7 @@ const TaskLottery=(()=>{
   {value:'COUPON',label:'优惠券'},
   {value:'THANKS',label:'谢谢参与'}
  ];
- const DEFAULT_LOTTERY_RULES='1、购买专题页展示的任意指定活动商品，单笔订单支付成功后系统自动发放对应抽奖机会，单用户参与次数以任务上限为准。\n2、每次抽奖消耗 1 次抽奖机会；抽中商城商品将自动生成履约订单（可在个人中心查看并提取卡密），抽中优惠券自动发放至「我的优惠券」。\n3、限量奖品抽完后不再中出；虚拟数字商品除质量问题外不支持退款，业务口径不支持已参与抽奖订单退款。';
+ const DEFAULT_LOTTERY_RULES='1、购买专题页展示的任意指定活动商品，单笔订单支付成功后系统自动发放对应抽奖机会，单用户参与次数以任务上限为准。\n2、每次抽奖消耗 1 次抽奖机会；抽中商城商品将自动生成履约订单（可在个人中心查看并提取卡密），抽中优惠券自动发放至「我的优惠券」。\n3、限量奖品抽完后不再中出，其概率自动归入不限量兜底项；任务活动停用后不再发放新次数，但抽奖活动仍启用时已获次数的用户可继续抽完剩余次数。\n4、虚拟数字商品除质量问题外不支持退款，业务口径不支持已参与抽奖订单退款。';
 
  function makeLottery(id='lottery-activity-demo-1',overrides={}){
   const base={
@@ -51,10 +51,10 @@ const TaskLottery=(()=>{
    status:'启用',
    rulesText:DEFAULT_LOTTERY_RULES,
    prizes:[
-    {id:'lp-1',order:1,prizeType:'PRODUCT',productId:'4',couponTemplateId:'',label:'黑神话：悟空 豪华版',stockLimitType:'LIMITED',stockLimit:5,stockUsed:1,probability:2,displayProbability:5},
-    {id:'lp-2',order:2,prizeType:'PRODUCT',productId:'1',couponTemplateId:'',label:'战争雷霆-T29礼包',stockLimitType:'LIMITED',stockLimit:20,stockUsed:4,probability:8,displayProbability:12},
-    {id:'lp-3',order:3,prizeType:'COUPON',productId:'',couponTemplateId:'',label:'优惠券奖励',stockLimitType:'LIMITED',stockLimit:100,stockUsed:18,probability:30,displayProbability:33},
-    {id:'lp-4',order:4,prizeType:'THANKS',productId:'',couponTemplateId:'',label:'谢谢参与',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:42,probability:60,displayProbability:50}
+    {id:'lp-1',order:1,prizeType:'PRODUCT',productId:'4',couponTemplateId:'',label:'黑神话：悟空 豪华版',shortLabel:'悟空豪华版',stockLimitType:'LIMITED',stockLimit:5,stockUsed:1,probability:2,displayProbability:5},
+    {id:'lp-2',order:2,prizeType:'PRODUCT',productId:'1',couponTemplateId:'',label:'战争雷霆-T29礼包',shortLabel:'T29 礼包',stockLimitType:'LIMITED',stockLimit:20,stockUsed:4,probability:8,displayProbability:12},
+    {id:'lp-3',order:3,prizeType:'COUPON',productId:'',couponTemplateId:'',label:'优惠券奖励',shortLabel:'满减优惠券',stockLimitType:'LIMITED',stockLimit:100,stockUsed:18,probability:30,displayProbability:33},
+    {id:'lp-4',order:4,prizeType:'THANKS',productId:'',couponTemplateId:'',label:'谢谢参与',shortLabel:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:42,probability:60,displayProbability:50}
    ],
    createdAt:now(),
    updatedAt:now(),
