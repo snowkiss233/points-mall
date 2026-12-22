@@ -69,7 +69,7 @@ const ActivityPagesUI=(()=>{
   const isFortune=template?.layout==='fortune-bag';
   const mode=!isFortune&&source.bannerMode==='multiGame'?'multiGame':'static';
   const slides=Array.isArray(source.bannerSlides)&&source.bannerSlides.length?source.bannerSlides:[{id:'slide-'+(++slideSeq),order:1,productId:'',image:'',imageName:'',cardAction:'quick-buy'}];
-  if(isFortune)return `<div class="field span2" data-banner-config>${assetField('heroImage','主视觉 Banner 图片 *','必填；仅作顶部主视觉横幅展示，支持 JPG / JPEG / PNG / WebP，最大 1 MB；建议尺寸 1920 × 480 px。',editorAssets.heroImage?.value||'',editorAssets.heroImage?.name||'')}</div>`;
+  if(isFortune)return `<div class="field span2" data-banner-config>${assetField('heroImage','主视觉 Banner 图片（选填）','选填；留空时使用福袋模板默认顶部主视觉背景。支持 JPG / JPEG / PNG / WebP，最大 1 MB；建议尺寸 1920 × 480 px。',editorAssets.heroImage?.value||'',editorAssets.heroImage?.name||'')}</div>`;
   return `<div class="field span2 banner-config-wrap" data-banner-config><div class="banner-mode-bar"><label class="field"><span>顶部 Banner 类型 *</span><select name="bannerMode"><option value="static" ${mode==='static'?'selected':''}>静态主视觉图（默认）</option><option value="multiGame" ${mode==='multiGame'?'selected':''}>多游戏切换大图 Banner（替换现有 Banner）</option></select></label><p class="field-help">选择「多游戏切换大图 Banner」可替换顶部静态横幅，支持多款游戏切换展示并直接购买；轮播切换间隔沿用现有数据字典配置。</p></div><div data-banner-static ${mode==='static'?'':'hidden'}>${assetField('heroImage','主视觉 Banner 图片 *','必填；仅作顶部主视觉横幅展示，支持 JPG / JPEG / PNG / WebP，最大 1 MB；建议尺寸 1920 × 480 px。',editorAssets.heroImage?.value||'',editorAssets.heroImage?.name||'')}</div><div data-banner-multigame ${mode==='multiGame'?'':'hidden'}><div class="banner-slides-list" data-banner-slides>${slides.map((s,i)=>bannerSlideRow(s,i)).join('')}</div><div class="banner-slide-actions"><button type="button" class="btn small" data-activity="add-banner-slide">＋ 添加游戏 Banner</button><span class="muted">系统自动读取所选商品的名称、平台、售价/原价/折扣叠加展示；点击行为默认「在专题页拉起支付」。</span></div></div></div>`;
  }
 
@@ -133,9 +133,9 @@ const ActivityPagesUI=(()=>{
  function contentConfig(template,source={},sections=[]){
   if(template?.layout==='fortune-bag'){
    const activityId=source.fortuneActivityId||'',enabledList=activities().filter(a=>a.status==='启用'||(activityId&&a.id===activityId));
-   return `<div class="activity-content-config" data-content-config><div class="form-section-title"><h3>关联福袋活动</h3><p>奖品、概率、购买规则和交换规则由福袋活动独立维护；支持多个专题页关联同一福袋活动（共享交换匹配池）。</p></div><label class="field span2"><span>福袋活动 *</span><select name="fortuneActivityId"><option value="">请选择已启用的福袋活动</option>${enabledList.map(a=>`<option value="${h(a.id)}" ${a.id===activityId?'selected':''} ${a.status!=='启用'?'disabled':''}>${h(a.name)}（${h(a.status)}） · ${a.prizes.length} 个奖品</option>`).join('')}</select><small class="field-help">仅展示「启用」状态的福袋活动。还没有可用活动？<a href="#${ROUTES.fortuneActivities}" target="_blank">前往福袋活动配置</a></small></label></div>`;
+   return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>关联福袋活动</h3><p>奖品、概率、购买规则和交换规则由福袋活动独立维护；支持多个专题页关联同一福袋活动（共享交换匹配池）。</p></div><label class="field span2"><span>福袋活动 *</span><select name="fortuneActivityId"><option value="">请选择已启用的福袋活动</option>${enabledList.map(a=>`<option value="${h(a.id)}" ${a.id===activityId?'selected':''} ${a.status!=='启用'?'disabled':''}>${h(a.name)}（${h(a.status)}） · ${a.prizes.length} 个奖品</option>`).join('')}</select><small class="field-help">仅展示「启用」状态的福袋活动。还没有可用活动？<a href="#${ROUTES.fortuneActivities}" target="_blank">前往福袋活动配置</a></small></label></div>`;
   }
-  return `<div class="activity-content-config" data-content-config><div class="form-section-title"><h3>商品配置</h3><p>页面按区域排序展示，可添加商品分区、单商品卡片或商品排行榜（一行 1 个 / 一行 3 个）；分别设置点击行为。</p></div><div class="field span2">${sectionEditor(sections)}</div></div>`;
+  return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>商品配置</h3><p>页面按区域排序展示，可添加商品分区、单商品卡片或商品排行榜（一行 1 个 / 一行 3 个）；分别设置点击行为。</p></div><div class="field span2">${sectionEditor(sections)}</div></div>`;
  }
 
  function editor(row=null){
@@ -186,7 +186,6 @@ const ActivityPagesUI=(()=>{
   if(!selectedTemplate)return '所选模板不存在';
   const isFortune=selectedTemplate.layout==='fortune-bag';
   if(isFortune){
-   if(!data.heroImage)return '请上传主视觉 Banner 图片';
    const activity=activities().find(a=>a.id===data.fortuneActivityId);
    if(!activity)return '请选择已启用的福袋活动';
    if(activity.status!=='启用')return '仅支持关联启用状态的福袋活动，请先启用活动或更换关联';

@@ -61,9 +61,8 @@ const ActivityPages=(()=>{
   refs:{}
  });
  const defaultTemplates=()=>[
-  {id:'tpl-hero-grid',name:'主视觉 + 普通分区',description:'包含顶部主视觉和普通商品分区，不提供锚点导航；各分区内的卡片布局单独配置。',layout:'hero-grid',sections:[{id:'sec-hot',title:'热门精选',layout:'grid',productIds:['1','3','4','5']},{id:'sec-more',title:'更多好物',layout:'grid',productIds:['6','8','11']}],status:'启用',builtIn:true,updatedAt:'2026-11-01 10:00:00'},
-  {id:'tpl-anchor',name:'主视觉 + 分区锚点导航',description:'包含顶部主视觉和分区锚点导航，点击锚点可跳转至对应分区；各分区内的卡片布局单独配置。',layout:'anchor-sections',sections:[{id:'sec-best',title:'人气榜单',layout:'grid',productIds:['1','3','5','6']},{id:'sec-special',title:'限时特惠',layout:'grid',productIds:['2','4','8','10']}],status:'启用',builtIn:true,updatedAt:'2026-11-01 10:00:00'},
-  {id:'tpl-fortune-bag',name:'福袋抽选 + 奖品交换',description:'展示关联福袋活动的奖品概率、购买入口、交换入口和活动规则；活动规则在「福袋活动」独立配置。',layout:'fortune-bag',sections:[],status:'启用',builtIn:true,updatedAt:'2026-12-11 10:00:00'}
+  {id:'tpl-hero-grid',name:'商品专题模板',description:'支持顶部静态主视觉或可切换多游戏大图 Banner，下方可自由组合商品分区、单商品卡片与商品排行榜（一行 1 个 / 一行 3 个）。',layout:'hero-grid',sections:[{id:'sec-hot',title:'热门精选',layout:'grid',productIds:['1','3','4','5']},{id:'sec-more',title:'更多好物',layout:'grid',productIds:['6','8','11']}],status:'启用',builtIn:true,updatedAt:'2026-12-22 10:00:00'},
+  {id:'tpl-fortune-bag',name:'福袋活动模板',description:'用于承接福袋抽选与奖品交换活动，展示关联活动的奖品概率、购买入口、交换入口和活动规则；顶部主视觉 Banner 可选填。',layout:'fortune-bag',sections:[],status:'启用',builtIn:true,updatedAt:'2026-12-22 10:00:00'}
  ];
  function makeActivity(id='fortune-activity-demo-1',overrides={}){
   const exchange={enabled:true,maxExchanges:2,validDays:7,unmatchedPolicy:'AUTO_GRANT_ORIGINAL',confirmation:'AUTO_MATCH',noticeText:DEFAULT_EXCHANGE_NOTICE,...(overrides.exchange||{})};
@@ -85,8 +84,11 @@ const ActivityPages=(()=>{
  }
  function ensureMenu(db,parent,key,page){let row=db.permissions.find(item=>item['路径']===page.path);if(!row){row={uid:'perm-'+key,'权限名称':page.name,'菜单类型':'子菜单','父级菜单':'营销管理','组件':key,'路径':page.path,'状态':'启用','创建时间':now(),refs:{'父级菜单':parent.uid}};db.permissions.push(row);}else{row['权限名称']=page.name;row['组件']=key;row['状态']='启用';row.refs||={};row.refs['父级菜单']=parent.uid;}return row.uid;}
  function seed(db){
-  db.activityTemplates||=defaultTemplates();for(const template of defaultTemplates())if(!db.activityTemplates.some(row=>row.id===template.id))db.activityTemplates.push(copy(template));
-  db.activityPages||=[{id:'act-demo-1111',name:'好游戏不落单 · 双十一精选',slug:'double-eleven-demo',templateId:'tpl-anchor',status:'启用',bannerMode:'static',heroImage:'',sections:[{id:'demo-sec-1',title:'热门榜单',layout:'grid',productIds:['1','3','5','6']},{id:'demo-sec-2',title:'限时特惠',layout:'grid',productIds:['2','4','8','10']}],createdAt:'2026-11-01 10:00:00',updatedAt:'2026-11-10 16:30:00',publishedAt:'2026-11-10 16:30:00'}];
+  db.activityTemplates||=defaultTemplates();
+  db.activityTemplates=db.activityTemplates.filter(row=>row.id!=='tpl-anchor');
+  for(const template of defaultTemplates()){const existing=db.activityTemplates.find(row=>row.id===template.id);if(!existing)db.activityTemplates.push(copy(template));else{existing.name=template.name;existing.description=template.description;existing.layout=template.layout;}}
+  db.activityPages||=[{id:'act-demo-1111',name:'好游戏不落单 · 双十一精选',slug:'double-eleven-demo',templateId:'tpl-hero-grid',status:'启用',bannerMode:'static',heroImage:'',sections:[{id:'demo-sec-1',title:'热门榜单',layout:'grid',productIds:['1','3','5','6']},{id:'demo-sec-2',title:'限时特惠',layout:'grid',productIds:['2','4','8','10']}],createdAt:'2026-11-01 10:00:00',updatedAt:'2026-11-10 16:30:00',publishedAt:'2026-11-10 16:30:00'}];
+  for(const page of db.activityPages){if(page.templateId==='tpl-anchor')page.templateId='tpl-hero-grid';}
   if(!db.activityPages.some(page=>page.id==='act-demo-v130-showcase'))db.activityPages.unshift(defaultV130ShowcasePage());
   db.fortuneActivities||=[];db.exchangeRecords||=[];db.fortunePrizeRecords||=[];db.fortuneMatchRecords||=[];
   const oldTpl=db.activityTemplates.find(row=>row.id==='tpl-fortune-bag');
@@ -114,7 +116,7 @@ const ActivityPages=(()=>{
    delete act.startAt;delete act.endAt;delete act.activationRegion;
    act.prizes=(act.prizes||[]).map((p,i)=>({...p,order:Number.isInteger(Number(p.order))&&Number(p.order)>=1?Number(p.order):i+1,displayProbability:p.displayProbability!==undefined&&p.displayProbability!==''?Number(p.displayProbability):Number(p.probability||0)}));
   }
-  if(oldTpl){oldTpl.name='福袋抽选 + 奖品交换';oldTpl.description='展示关联福袋活动的奖品概率、购买入口、交换入口和活动规则；活动规则在「福袋活动」独立配置。';oldTpl.layout='fortune-bag';oldTpl.sections=[];for(const key of ['drawPrice','purchaseLimit','exchangeLimit','activityEndAt','rulesText'])delete oldTpl[key];}
+  if(oldTpl){oldTpl.name='福袋活动模板';oldTpl.description='用于承接福袋抽选与奖品交换活动，展示关联活动的奖品概率、购买入口、交换入口和活动规则；顶部主视觉 Banner 可选填。';oldTpl.layout='fortune-bag';oldTpl.sections=[];for(const key of ['drawPrice','purchaseLimit','exchangeLimit','activityEndAt','rulesText'])delete oldTpl[key];}
   const a=db.fortuneActivities[0],products=db.products||[],p=id=>products.find(x=>x.uid===id)?.['商品名称']||'演示奖品';
   if(a){
    const phoneByUid={U100028:'13800010028',U100041:'13800010041',U100033:'13800010033',U100052:'13800010052',U100019:'13800010019',U100026:'13800010026',U100044:'13800010044'};
