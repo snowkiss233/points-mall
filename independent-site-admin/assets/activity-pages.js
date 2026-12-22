@@ -63,7 +63,7 @@ const ActivityPages=(()=>{
  const defaultTemplates=()=>[
   {id:'tpl-hero-grid',name:'商品专题模板',description:'支持顶部静态主视觉或可切换多游戏大图 Banner，下方可自由组合商品分区、单商品卡片与商品排行榜（一行 1 个 / 一行 2 个 / 一行 3 个）。',layout:'hero-grid',sections:[{id:'sec-hot',title:'热门精选',layout:'grid',productIds:['1','3','4','5']},{id:'sec-more',title:'更多好物',layout:'grid',productIds:['6','8','11']}],status:'启用',builtIn:true,updatedAt:'2026-12-22 10:00:00'},
   {id:'tpl-fortune-bag',name:'福袋活动模板',description:'用于承接福袋抽选与奖品交换活动，展示关联活动的奖品概率、购买入口、交换入口和活动规则；顶部主视觉 Banner 可选填。',layout:'fortune-bag',sections:[],status:'启用',builtIn:true,updatedAt:'2026-12-22 10:00:00'},
-  {id:'tpl-task-lottery',name:'任务抽奖模板',description:'关联独立的「任务活动」与「抽奖活动」：上方固定网格自动展示任务参与商品（买任一即送抽奖次数），下方展示抽奖轮盘与规则；顶部主视觉 Banner 可选填。',layout:'task-lottery',sections:[],status:'启用',builtIn:true,updatedAt:'2026-12-22 11:30:00'}
+  {id:'tpl-task-lottery',name:'任务抽奖模板',description:'关联独立的「任务活动」与「抽奖活动」（抽奖活动选填）：上方固定网格自动展示任务参与商品，下方按需展示九宫格抽奖与规则；顶部主视觉 Banner 可选填。',layout:'task-lottery',sections:[],status:'启用',builtIn:true,updatedAt:'2026-12-22 11:30:00'}
  ];
  const defaultTaskLotteryPage=()=>({
   id:'act-demo-task-lottery',
