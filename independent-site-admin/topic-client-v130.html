@@ -105,6 +105,7 @@ button{cursor:pointer}
 /* Ranking Boards — matching .fortune-pool-box (#1d1d1f, 1px rgba(255,255,255,0.1), 4px radius) */
 .rank-grid{display:grid;gap:20px}
 .rank-grid.single{grid-template-columns:1fr}
+.rank-grid.double{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rank-grid.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rank-board{background:var(--color-gray-2);border:1px solid var(--border-strong);border-radius:var(--radius-card);padding:18px 20px 20px}
 .rank-board-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--border)}
@@ -174,7 +175,7 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   .site-header-inner,.topic-main{padding-inline:16px}
   .site-search{display:none}
   .hero-multi{grid-template-columns:1fr}
-  .rank-grid.triple{grid-template-columns:1fr}
+  .rank-grid.double,.rank-grid.triple{grid-template-columns:1fr}
   .prod-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .rank-item-wide{grid-template-columns:28px 86px minmax(0,1fr) auto}
   .rank-buy-btn{grid-column:1/-1}
@@ -199,8 +200,9 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
       </label>
       <label class="demo-ctrl">演示范围
         <select id="sectionFilter">
-          <option value="all" selected>全部区域（单榜 + 三榜 + 分区）</option>
+          <option value="all" selected>全部区域（单榜 + 双榜 + 三榜 + 分区）</option>
           <option value="single">仅看：一行 1 个排行榜</option>
+          <option value="double">仅看：一行 2 个排行榜</option>
           <option value="triple">仅看：一行 3 个排行榜</option>
         </select>
       </label>
@@ -251,12 +253,16 @@ const FALLBACK_PAGE = {
   ],
   sections:[
     {id:'r1',type:'ranking',order:1,rankingLayout:'single',cardAction:'quick-buy',boards:[{id:'b1',title:'本周热销 TOP 榜',productIds:['3','4','1','6','5']}]},
-    {id:'r3',type:'ranking',order:2,rankingLayout:'triple',cardAction:'detail',boards:[
+    {id:'r2',type:'ranking',order:2,rankingLayout:'double',cardAction:'quick-buy',boards:[
+      {id:'d1',title:'新品飙升榜',productIds:['3','4','2','6']},
+      {id:'d2',title:'玩家好评榜',productIds:['1','6','5','8']}
+    ]},
+    {id:'r3',type:'ranking',order:3,rankingLayout:'triple',cardAction:'detail',boards:[
       {id:'t1',title:'人气热销榜',productIds:['3','1','5','8']},
       {id:'t2',title:'高分必玩榜',productIds:['4','6','2','9']},
       {id:'t3',title:'超值特惠榜',productIds:['11','9','5','8']}
     ]},
-    {id:'g1',type:'products',order:3,title:'更多特惠好物',layout:'grid',cardAction:'detail',productIds:['1','2','3','6']}
+    {id:'g1',type:'products',order:4,title:'更多特惠好物',layout:'grid',cardAction:'detail',productIds:['1','2','3','6']}
   ]
 };
 
@@ -366,28 +372,31 @@ function renderBody(){
   const mount = document.getElementById('bodyMount');
   const sections = (PAGE.sections||[]).slice().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
   const filtered = sections.filter(s=>{
-    if(state.sectionFilter==='single') return s.type==='ranking' && s.rankingLayout!=='triple';
+    if(state.sectionFilter==='single') return s.type==='ranking' && (!s.rankingLayout || s.rankingLayout==='single');
+    if(state.sectionFilter==='double') return s.type==='ranking' && s.rankingLayout==='double';
     if(state.sectionFilter==='triple') return s.type==='ranking' && s.rankingLayout==='triple';
     return true;
   });
   mount.innerHTML = filtered.map(sec=>{
     if(sec.type==='ranking'){
-      const isTriple = sec.rankingLayout==='triple';
+      const layout = ['single','double','triple'].includes(sec.rankingLayout)?sec.rankingLayout:'single';
+      const isCompact = layout!=='single';
       const action = sec.cardAction==='quick-buy'?'quick-buy':'detail';
       const validBoards = (sec.boards||[]).map(b=>({...b,items:(b.productIds||[]).map(prodById).filter(Boolean).slice(0,10)})).filter(b=>b.items.length);
       if(!validBoards.length) return '';
+      const heading = layout==='triple'?'多维商品排行榜（一行 3 个）':(layout==='double'?'双榜商品排行（一行 2 个）':esc(validBoards[0].title)+'（一行 1 个排行榜）');
       return `<section>
         <div class="section-head">
-          <h2>${isTriple?'多维商品排行榜（一行 3 个）':esc(validBoards[0].title)+'（一行 1 个排行榜）'}</h2>
+          <h2>${heading}</h2>
           <span class="section-meta">人工精选榜单（最多 10 条） · 点击行为：${action==='quick-buy'?'专题页拉起支付':'跳转商品详情页'}</span>
         </div>
-        <div class="rank-grid ${isTriple?'triple':'single'}">
+        <div class="rank-grid ${layout}">
           ${validBoards.map(board=>`<div class="rank-board">
             <div class="rank-board-head"><h3>${esc(board.title)}</h3><span class="tnum">TOP ${board.items.length}</span></div>
             <div class="rank-list">
               ${board.items.map((p,idx)=>{
                 const disc=calcDisc(p.price,p.orig), rCls=idx===0?'r1':idx===1?'r2':idx===2?'r3':'';
-                if(isTriple){
+                if(isCompact){
                   return `<article class="rank-item-compact" data-buy-action="${action}" data-product-id="${esc(p.uid)}">
                     <span class="rank-num tnum ${rCls}">${idx+1}</span>
                     <div class="rank-thumb-sm" style="background-image:url(&quot;${esc(p.art)}&quot;)"></div>

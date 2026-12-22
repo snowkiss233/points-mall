@@ -37,9 +37,12 @@
 .banner-slide-grid{display:grid;grid-template-columns:100px minmax(0,1.4fr) minmax(170px,.8fr);gap:12px;align-items:end}
 .banner-slide-grid .field{min-width:0}
 .banner-slide-actions{display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap;font-size:12px}
-.activity-ranking-row>.ranking-top-bar{display:grid!important;grid-template-columns:120px minmax(180px,1fr) minmax(180px,1fr)!important;gap:12px;align-items:end}
+.activity-ranking-row>.ranking-top-bar{display:grid!important;grid-template-columns:120px minmax(0,1fr) minmax(0,1fr)!important;gap:14px;align-items:end}
+.activity-ranking-row>.ranking-top-bar>.field{width:auto!important;min-width:0}
+.activity-ranking-row>.ranking-top-bar>.field>select{flex:1;min-width:0;width:100%}
 .ranking-boards-grid{display:grid;gap:12px;margin-top:12px}
 .ranking-boards-grid.single{grid-template-columns:1fr}
+.ranking-boards-grid.double{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ranking-boards-grid.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ranking-board-card{border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:10px;min-width:0}
 .ranking-board-head{display:flex;align-items:center;justify-content:space-between;font-size:13px}
@@ -75,6 +78,7 @@
 .ap-hero-tab small{font-size:11px;color:#9da3b0;margin-top:2px}
 .ap-rank-grid{display:grid;gap:14px}
 .ap-rank-grid.single{grid-template-columns:1fr}
+.ap-rank-grid.double{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ap-rank-grid.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ap-rank-board{background:#17181d;border:1px solid #ffffff16;border-radius:8px;padding:14px}
 .ap-rank-board-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #ffffff14}
@@ -100,4 +104,4 @@
 .ap-rank-row.compact{gap:8px;padding:7px 8px}
 .ap-rank-row.compact .ap-rank-badge{width:20px;height:20px;font-size:11px}
 .ap-rank-row.compact .ap-rank-meta strong{font-size:12px}
-@media(max-width:960px){.ranking-boards-grid.triple,.ap-rank-grid.triple{grid-template-columns:1fr}.ap-multi-hero{grid-template-columns:1fr}.banner-mode-bar,.banner-slide-grid,.activity-ranking-row>.ranking-top-bar{grid-template-columns:1fr!important}}
+@media(max-width:960px){.ranking-boards-grid.double,.ranking-boards-grid.triple,.ap-rank-grid.double,.ap-rank-grid.triple{grid-template-columns:1fr}.ap-multi-hero{grid-template-columns:1fr}.banner-mode-bar,.banner-slide-grid,.activity-ranking-row>.ranking-top-bar{grid-template-columns:1fr!important}}

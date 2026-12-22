@@ -44,9 +44,10 @@ const ActivityPagesUI=(()=>{
  function sectionRow(section){
   const kind=section.type==='ranking'?'ranking':(['singleProduct','game'].includes(section.type)?'singleProduct':'products');
   if(kind==='ranking'){
-   const layout=section.rankingLayout==='triple'?'triple':'single',need=layout==='triple'?3:1,rawBoards=Array.isArray(section.boards)?section.boards:[];
-   const boards=Array.from({length:need},(_,idx)=>({id:rawBoards[idx]?.id||'board-'+(++boardSeq),title:rawBoards[idx]?.title||(layout==='triple'?['人气热销榜','高分必玩榜','超值特惠榜'][idx]:'本周热销 TOP 榜'),productIds:Array.isArray(rawBoards[idx]?.productIds)?rawBoards[idx].productIds.slice(0,10):[]}));
-   return `<div class="activity-section-row activity-ranking-row" data-section="${h(section.id||'section-'+(++sectionSeq))}" data-section-kind="ranking"><div class="inline ranking-top-bar"><label class="field order-field"><span>区域排序</span><input data-section-order type="number" min="1" step="1" required value="${h(section.order||1)}"></label><label class="field"><span>排行榜排布 *</span><select data-ranking-layout><option value="single" ${layout==='single'?'selected':''}>一行 1 个排行榜</option><option value="triple" ${layout==='triple'?'selected':''}>一行 3 个排行榜</option></select></label><label class="field"><span>点击商品后</span><select data-section-action><option value="detail" ${section.cardAction!=='quick-buy'?'selected':''}>跳转商品详情页</option><option value="quick-buy" ${section.cardAction==='quick-buy'?'selected':''}>在专题页拉起支付</option></select></label></div><p class="field-help">由运营手动配置上榜商品及顺序，每个排行榜最多 10 条；客户端自动过滤下架或已删除商品并顺位递补。</p><div class="ranking-boards-grid ${layout}" data-ranking-boards>${boards.map((b,i)=>rankingBoardCard(b,i)).join('')}</div><div class="activity-section-remove-row"><button type="button" class="btn small danger" data-activity="remove-section">移除区域</button></div></div>`;
+   const layout=['single','double','triple'].includes(section.rankingLayout)?section.rankingLayout:'single',need=layout==='triple'?3:(layout==='double'?2:1),rawBoards=Array.isArray(section.boards)?section.boards:[];
+   const defaultTitles=layout==='triple'?['人气热销榜','高分必玩榜','超值特惠榜']:(layout==='double'?['人气热销榜','高分必玩榜']:['本周热销 TOP 榜']);
+   const boards=Array.from({length:need},(_,idx)=>({id:rawBoards[idx]?.id||'board-'+(++boardSeq),title:rawBoards[idx]?.title||defaultTitles[idx],productIds:Array.isArray(rawBoards[idx]?.productIds)?rawBoards[idx].productIds.slice(0,10):[]}));
+   return `<div class="activity-section-row activity-ranking-row" data-section="${h(section.id||'section-'+(++sectionSeq))}" data-section-kind="ranking"><div class="inline ranking-top-bar"><label class="field order-field"><span>区域排序</span><input data-section-order type="number" min="1" step="1" required value="${h(section.order||1)}"></label><label class="field"><span>排行榜排布 *</span><select data-ranking-layout><option value="single" ${layout==='single'?'selected':''}>一行 1 个排行榜</option><option value="double" ${layout==='double'?'selected':''}>一行 2 个排行榜</option><option value="triple" ${layout==='triple'?'selected':''}>一行 3 个排行榜</option></select></label><label class="field"><span>点击商品后</span><select data-section-action><option value="detail" ${section.cardAction!=='quick-buy'?'selected':''}>跳转商品详情页</option><option value="quick-buy" ${section.cardAction==='quick-buy'?'selected':''}>在专题页拉起支付</option></select></label></div><p class="field-help">由运营手动配置上榜商品及顺序，每个排行榜最多 10 条；客户端自动过滤下架或已删除商品并顺位递补。</p><div class="ranking-boards-grid ${layout}" data-ranking-boards>${boards.map((b,i)=>rankingBoardCard(b,i)).join('')}</div><div class="activity-section-remove-row"><button type="button" class="btn small danger" data-activity="remove-section">移除区域</button></div></div>`;
   }
   const ids=section.productIds||[];
   if(kind==='singleProduct')return `<div class="activity-section-row activity-single-product-row" data-section="${h(section.id||'section-'+(++sectionSeq))}" data-section-kind="singleProduct" data-product-ids="${h(JSON.stringify(ids.slice(0,1)))}"><div class="inline"><label class="field order-field"><span>区域排序</span><input data-section-order type="number" min="1" step="1" required value="${h(section.order||1)}"></label><div class="field"><span>展示商品 *</span><div class="product-picker-summary"><span data-product-summary>${ids.length?`已选 ${h(productTitle(ids[0]))}`:'尚未选择商品'}</span><button type="button" class="btn small" data-activity="pick-products" data-single="true">选择商品</button></div></div></div><div class="inline activity-game-options"><label class="field"><span>点击商品卡片后</span><select data-section-action><option value="detail" ${section.cardAction!=='quick-buy'?'selected':''}>跳转商品详情页</option><option value="quick-buy" ${section.cardAction==='quick-buy'?'selected':''}>在专题页拉起支付</option></select></label><p class="field-help">单商品卡片展示商品图片、名称、商品类型、平台、售价及原价/折扣；商品简介读取商品详情。</p></div><div class="activity-section-remove-row"><button type="button" class="btn small danger" data-activity="remove-section">移除区域</button></div></div>`;
@@ -135,7 +136,7 @@ const ActivityPagesUI=(()=>{
    const activityId=source.fortuneActivityId||'',enabledList=activities().filter(a=>a.status==='启用'||(activityId&&a.id===activityId));
    return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>关联福袋活动</h3><p>奖品、概率、购买规则和交换规则由福袋活动独立维护；支持多个专题页关联同一福袋活动（共享交换匹配池）。</p></div><label class="field span2"><span>福袋活动 *</span><select name="fortuneActivityId"><option value="">请选择已启用的福袋活动</option>${enabledList.map(a=>`<option value="${h(a.id)}" ${a.id===activityId?'selected':''} ${a.status!=='启用'?'disabled':''}>${h(a.name)}（${h(a.status)}） · ${a.prizes.length} 个奖品</option>`).join('')}</select><small class="field-help">仅展示「启用」状态的福袋活动。还没有可用活动？<a href="#${ROUTES.fortuneActivities}" target="_blank">前往福袋活动配置</a></small></label></div>`;
   }
-  return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>商品配置</h3><p>页面按区域排序展示，可添加商品分区、单商品卡片或商品排行榜（一行 1 个 / 一行 3 个）；分别设置点击行为。</p></div><div class="field span2">${sectionEditor(sections)}</div></div>`;
+  return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>商品配置</h3><p>页面按区域排序展示，可添加商品分区、单商品卡片或商品排行榜（一行 1 个 / 一行 2 个 / 一行 3 个）；分别设置点击行为。</p></div><div class="field span2">${sectionEditor(sections)}</div></div>`;
  }
 
  function editor(row=null){
@@ -145,7 +146,7 @@ const ActivityPagesUI=(()=>{
   editorAssets={heroImage:{value:source.heroImage||'',name:source.heroImageName||''}};
   for(const slide of (source.bannerSlides||[]))editorAssets['slide:'+slide.id]={value:slide.image||'',name:slide.imageName||''};
   editorId='activity-editor-'+Date.now();
-  const body=`<form id="${editorId}" data-id="${h(source.id||'')}" class="activity-editor" novalidate><div class="notice">${template?.layout==='fortune-bag'?'页面模板负责展示；福袋奖品和交换规则在独立活动中配置。':'顶部支持静态主视觉图或可切换多游戏大图 Banner；下方可组合商品分区、单商品卡片与商品排行榜（一行 1 个或一行 3 个）。'}</div><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3><p>选择页面模板并配置专题页基本信息。</p></div><label class="field"><span>页面模板 *</span><div class="template-select-row"><select name="templateId">${templateData().filter(t=>t.status==='启用'||t.id===templateId).map(t=>`<option value="${h(t.id)}" ${t.id===templateId?'selected':''}>${h(t.name)}</option>`).join('')}</select><button type="button" class="btn small" data-activity="preview-selected-template">预览</button></div><small class="field-help">模板决定展示结构；活动奖品与规则不保存在模板中。</small></label><label class="field"><span>专题页名称 *</span><input name="name" required maxlength="60" value="${h(source.name||'')}" placeholder="请输入专题页名称"><small class="field-help">客户端页面主标题默认展示专题页名称（不同渠道落地页可配置独立推广标题）。</small></label><label class="field"><span>页面路径 *</span><div class="inline"><input name="slug" required pattern="[a-zA-Z0-9\\-]+" value="${h(source.slug||'')}" placeholder="event-name"></div></label><div class="form-section-title"><h3>素材与顶部 Banner 配置</h3></div>${bannerConfigSection(template,source)}<label class="field"><span>页面背景色号（选填）</span><input name="backgroundColor" value="${h(source.backgroundColor||'')}" maxlength="7" pattern="#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})" placeholder="#AABBCC"><small class="field-help">选填；填写 HEX 色号作为页面底色，未填写时使用模板默认背景色。</small></label>${contentConfig(template,source,sections)}</div></form>`;
+  const body=`<form id="${editorId}" data-id="${h(source.id||'')}" class="activity-editor" novalidate><div class="notice">${template?.layout==='fortune-bag'?'页面模板负责展示；福袋奖品和交换规则在独立活动中配置。':'顶部支持静态主视觉图或可切换多游戏大图 Banner；下方可组合商品分区、单商品卡片与商品排行榜（一行 1 个 / 一行 2 个 / 一行 3 个）。'}</div><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3><p>选择页面模板并配置专题页基本信息。</p></div><label class="field"><span>页面模板 *</span><div class="template-select-row"><select name="templateId">${templateData().filter(t=>t.status==='启用'||t.id===templateId).map(t=>`<option value="${h(t.id)}" ${t.id===templateId?'selected':''}>${h(t.name)}</option>`).join('')}</select><button type="button" class="btn small" data-activity="preview-selected-template">预览</button></div><small class="field-help">模板决定展示结构；活动奖品与规则不保存在模板中。</small></label><label class="field"><span>专题页名称 *</span><input name="name" required maxlength="60" value="${h(source.name||'')}" placeholder="请输入专题页名称"><small class="field-help">客户端页面主标题默认展示专题页名称（不同渠道落地页可配置独立推广标题）。</small></label><label class="field"><span>页面路径 *</span><div class="inline"><input name="slug" required pattern="[a-zA-Z0-9\\-]+" value="${h(source.slug||'')}" placeholder="event-name"></div></label><div class="form-section-title"><h3>素材与顶部 Banner 配置</h3></div>${bannerConfigSection(template,source)}<label class="field"><span>页面背景色号（选填）</span><input name="backgroundColor" value="${h(source.backgroundColor||'')}" maxlength="7" pattern="#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})" placeholder="#AABBCC"><small class="field-help">选填；填写 HEX 色号作为页面底色，未填写时使用模板默认背景色。</small></label>${contentConfig(template,source,sections)}</div></form>`;
   modal(row?'编辑专题页':'新建专题页',body,`<button class="btn" data-action="close">取消</button><button class="btn" data-activity="preview-draft">预览效果</button><button class="btn primary" data-activity="save">保存</button>`,true);
  }
 
@@ -154,7 +155,7 @@ const ActivityPagesUI=(()=>{
   const sections=[...form.querySelectorAll('[data-section]')].map(row=>{
    const kind=row.dataset.sectionKind||'products';
    if(kind==='ranking'){
-    const rankingLayout=row.querySelector('[data-ranking-layout]')?.value==='triple'?'triple':'single';
+    const rawLayout=row.querySelector('[data-ranking-layout]')?.value,rankingLayout=['single','double','triple'].includes(rawLayout)?rawLayout:'single';
     const boards=[...row.querySelectorAll('[data-ranking-board]')].map(b=>({
      id:b.dataset.rankingBoard,
      title:b.querySelector('[data-board-title]')?.value.trim()||'',
@@ -209,7 +210,7 @@ const ActivityPagesUI=(()=>{
   if(new Set(orders).size!==orders.length)return '区域排序不能重复';
   for(const section of data.sections){
    if(section.type==='ranking'){
-    const need=section.rankingLayout==='triple'?3:1,boards=section.boards||[];
+    const need=section.rankingLayout==='triple'?3:(section.rankingLayout==='double'?2:1),boards=section.boards||[];
     if(boards.length!==need)return `排行榜区域配置异常，应包含 ${need} 个排行榜`;
     for(const board of boards){
      if(!board.title||!(board.productIds||[]).length)return '请完善每个排行榜的标题及上榜商品';
@@ -285,8 +286,8 @@ const ActivityPagesUI=(()=>{
   const singleProduct=section=>['singleProduct','game'].includes(section.type);
   const renderSection=(section,i)=>{
    if(section.type==='ranking'){
-    const isTriple=section.rankingLayout==='triple';
-    return `<section id="preview-section-${i}" class="activity-preview-section ap-rank-section"><div class="ap-rank-grid ${isTriple?'triple':'single'}">${section.boards.map(b=>renderRankingBoard(b,section.cardAction||'detail',isTriple)).join('')}</div></section>`;
+    const layout=['single','double','triple'].includes(section.rankingLayout)?section.rankingLayout:'single',isCompact=layout!=='single';
+    return `<section id="preview-section-${i}" class="activity-preview-section ap-rank-section"><div class="ap-rank-grid ${layout}">${section.boards.map(b=>renderRankingBoard(b,section.cardAction||'detail',isCompact)).join('')}</div></section>`;
    }
    if(singleProduct(section)){const product=findProduct(section.productIds[0])||{},cover=product['横图样式']||product['商品图片']||'',platform=product['生效平台']||'平台信息',category=product['商品分类']||'',price=Number(product['人民币售价']||0),original=Number(product['人民币原价']||0),discount=calcDiscount(price,original),coverStyle=cover?`style="background-image:url(&quot;${h(cover)}&quot;)"`:'';return `<section id="preview-section-${i}" class="activity-preview-single-product" data-preview-card data-preview-action="${h(section.cardAction||'detail')}" data-preview-product="${h(section.productIds[0])}"><div class="activity-preview-product-cover" ${coverStyle}></div><div class="activity-preview-product-info"><h2>${h(product['商品名称']||'请选择商品')}</h2><div class="activity-preview-tags"><span>${h(platform)}</span>${category&&category!=='游戏本体'?`<span>${h(category)}</span>`:''}</div><div class="activity-preview-game-price">¥ ${price.toFixed(2)} ${original>price?`<del>¥ ${original.toFixed(2)}</del> ${discount?`<b>-${discount}%</b>`:''}`:''}</div><p>${h(product['商品详情']||product['商品子标题']||'商品介绍')}</p><div class="activity-preview-thumbs" aria-label="商品截图"><i class="shot shot-1" role="img" aria-label="游戏截图 1"></i><i class="shot shot-2" role="img" aria-label="游戏截图 2"></i><i class="shot shot-3" role="img" aria-label="游戏截图 3"></i></div></div></section>`;}
    return `<section id="preview-section-${i}" class="activity-preview-section"><h2>${h(section.title)}</h2><div class="activity-preview-products ${section.layout==='carousel'?'carousel':''}">${(section.productIds||[]).map(id=>{const product=findProduct(id);return product?`<article class="activity-product-card" data-preview-card data-preview-action="${h(section.cardAction||'detail')}" data-preview-product="${h(id)}"><div class="activity-product-cover">${h(product['商品名称'].slice(0,18))}</div><b>${h(product['商品名称'])}</b><strong>¥${Number(product['人民币售价']||0).toFixed(2)}</strong><small>${section.cardAction==='quick-buy'?'点击：专题页拉起支付':'点击：商品详情页'}</small></article>`:''}).join('')}</div></section>`;
@@ -419,13 +420,14 @@ const ActivityPagesUI=(()=>{
   if(event.target.matches('[data-ranking-layout]')){
    const select=event.target,sectionEl=select.closest('[data-section]'),grid=sectionEl?.querySelector('[data-ranking-boards]');
    if(!grid)return;
-   const layout=select.value==='triple'?'triple':'single',need=layout==='triple'?3:1;
+   const layout=['single','double','triple'].includes(select.value)?select.value:'single',need=layout==='triple'?3:(layout==='double'?2:1);
    const existing=[...grid.querySelectorAll('[data-ranking-board]')].map(b=>({
     id:b.dataset.rankingBoard,
     title:b.querySelector('[data-board-title]')?.value.trim()||'',
     productIds:JSON.parse(b.dataset.productIds||'[]').slice(0,10)
    }));
-   const nextBoards=Array.from({length:need},(_,idx)=>existing[idx]||{id:'board-'+(++boardSeq),title:layout==='triple'?['人气热销榜','高分必玩榜','超值特惠榜'][idx]:'本周热销 TOP 榜',productIds:[]});
+   const defaultTitles=layout==='triple'?['人气热销榜','高分必玩榜','超值特惠榜']:(layout==='double'?['人气热销榜','高分必玩榜']:['本周热销 TOP 榜']);
+   const nextBoards=Array.from({length:need},(_,idx)=>existing[idx]||{id:'board-'+(++boardSeq),title:defaultTitles[idx],productIds:[]});
    grid.className=`ranking-boards-grid ${layout}`;
    grid.innerHTML=nextBoards.map((b,i)=>rankingBoardCard(b,i)).join('');
    return;
@@ -440,7 +442,7 @@ const ActivityPagesUI=(()=>{
    const host=document.querySelector('[data-content-config]');
    if(host)host.outerHTML=contentConfig(template,{},template.layout==='fortune-bag'?[]:ActivityPages.copy(template.sections||[]));
    const notice=document.querySelector('#'+editorId+' .notice');
-   if(notice)notice.textContent=template.layout==='fortune-bag'?'页面模板负责展示；福袋奖品和交换规则在独立活动中配置。':'顶部支持静态主视觉图或可切换多游戏大图 Banner；下方可组合商品分区、单商品卡片与商品排行榜（一行 1 个或一行 3 个）。';
+   if(notice)notice.textContent=template.layout==='fortune-bag'?'页面模板负责展示；福袋奖品和交换规则在独立活动中配置。':'顶部支持静态主视觉图或可切换多游戏大图 Banner；下方可组合商品分区、单商品卡片与商品排行榜（一行 1 个 / 一行 2 个 / 一行 3 个）。';
    activeTemplateId=nextId;
   }
  });
