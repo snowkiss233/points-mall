@@ -9,10 +9,10 @@ for(const [key,page] of Object.entries(TASK_LOTTERY_KEYS)){
  ROUTES[key]=page.path;
  SCHEMA[key]={
   name:page.name,
-  desc:key==='taskActivities'?'独立配置购物任务指标与任务奖励（本期实现买任一指定商品送抽奖次数，预留指标与奖励拓展字段）。'
-   :key==='taskRecords'?'查询用户任务完成记录及奖励发放明细（按订单ID+任务ID幂等）。'
-   :key==='lotteryActivities'?'独立配置抽奖轮盘奖品池、真实/展示概率、奖品库存上限及活动规则。'
-   :'查询用户中奖记录与抽奖次数变动流水。'
+  desc:key==='taskActivities'?'管理购物任务指标与奖励配置。'
+   :key==='taskRecords'?'查询用户任务完成与奖励发放明细。'
+   :key==='lotteryActivities'?'管理抽奖轮盘奖品池、概率与库存。'
+   :'查询用户中奖记录与抽奖次数流水。'
  };
 }
 {
@@ -29,13 +29,10 @@ const TaskLottery=(()=>{
  const copy=v=>JSON.parse(JSON.stringify(v));
  const now=()=>new Date().toLocaleString('sv-SE');
  const METRIC_TYPES=[
-  {value:'BUY_SPECIFIED_PRODUCTS',label:'购买任一指定商品',enabled:true},
-  {value:'ORDER_PAID_AMOUNT',label:'单笔订单实付满额（后续拓展）',enabled:false},
-  {value:'DAILY_CHECKIN',label:'每日签到（后续拓展）',enabled:false}
+  {value:'BUY_SPECIFIED_PRODUCTS',label:'购买任一指定商品',enabled:true}
  ];
  const REWARD_TYPES=[
-  {value:'LOTTERY_CHANCE',label:'抽奖机会（指定抽奖活动）',enabled:true},
-  {value:'COUPON_GRANT',label:'发放优惠券（后续拓展）',enabled:false}
+  {value:'LOTTERY_CHANCE',label:'抽奖机会',enabled:true}
  ];
  const PRIZE_TYPES=[
   {value:'PRODUCT',label:'商城商品'},
