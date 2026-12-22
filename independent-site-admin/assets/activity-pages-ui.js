@@ -67,7 +67,7 @@ const ActivityPagesUI=(()=>{
   const sid=slide.id||'slide-'+(++slideSeq),assetKey='slide:'+sid,pid=slide.productId||'';
   if(!editorAssets[assetKey])editorAssets[assetKey]={value:slide.image||'',name:slide.imageName||''};
   const imgVal=editorAssets[assetKey]?.value||'',imgName=editorAssets[assetKey]?.name||'';
-  return `<div class="banner-slide-row" data-banner-slide="${h(sid)}" data-product-ids="${h(JSON.stringify(pid?[pid]:[]))}"><div class="banner-slide-head"><strong>游戏 Banner #${index+1}</strong><button type="button" class="link-btn danger" data-activity="remove-banner-slide">移除</button></div><div class="banner-slide-grid"><label class="field order-field"><span>排序 *</span><input data-slide-order type="number" min="1" step="1" required value="${h(slide.order||index+1)}"></label><div class="field"><span>关联商品 *</span><div class="product-picker-summary"><span data-product-summary>${pid?`已选 ${h(productTitle(pid))}`:'请选择商品'}</span><button type="button" class="btn small" data-activity="pick-slide-product">选择商品</button></div></div><label class="field"><span>点击后行为</span><select data-slide-action><option value="quick-buy" ${slide.cardAction!=='detail'?'selected':''}>在专题页拉起支付</option><option value="detail" ${slide.cardAction==='detail'?'selected':''}>跳转商品详情页</option></select></label></div><div class="field activity-asset-field" style="margin-top:10px"><span>Banner 底图 *</span><input type="file" data-asset-field="${h(assetKey)}" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="field-help">JPG / PNG / WebP，≤ 1 MB，建议 1920 × 480 px</small><div class="activity-asset-preview" data-asset-preview="${h(assetKey)}">${imgVal?`<img src="${h(imgVal)}" alt="Banner 底图预览"><span>${h(imgName||'已上传素材')}</span><button type="button" class="link-btn danger" data-activity="clear-asset" data-name="${h(assetKey)}">移除素材</button>`:'<span class="muted">尚未上传</span>'}</div></div></div>`;
+  return `<div class="banner-slide-row" data-banner-slide="${h(sid)}" data-product-ids="${h(JSON.stringify(pid?[pid]:[]))}"><div class="banner-slide-head"><strong>游戏 Banner #${index+1}</strong><button type="button" class="link-btn danger" data-activity="remove-banner-slide">移除</button></div><div class="banner-slide-grid"><label class="field order-field"><span>排序 *</span><input data-slide-order type="number" min="1" step="1" required value="${h(slide.order||index+1)}"></label><div class="field"><span>关联商品 *</span><div class="product-picker-summary"><span data-product-summary>${pid?`已选 ${h(productTitle(pid))}`:'请选择商品'}</span><button type="button" class="btn small" data-activity="pick-slide-product">选择商品</button></div></div><label class="field"><span>点击后行为</span><select data-slide-action><option value="quick-buy" ${slide.cardAction!=='detail'?'selected':''}>在专题页拉起支付</option><option value="detail" ${slide.cardAction==='detail'?'selected':''}>跳转商品详情页</option></select></label></div><div class="inline" style="margin-top:10px"><label class="field"><span>Banner 主标题 *</span><input data-slide-title maxlength="24" required value="${h(slide.title||'')}" placeholder="例如：黑神话：悟空"></label><label class="field"><span>Banner 副标题</span><input data-slide-subtitle maxlength="36" value="${h(slide.subtitle||'')}" placeholder="例如：国产动作史诗 · 限时特惠"></label></div><div class="field activity-asset-field" style="margin-top:10px"><span>Banner 底图 *</span><input type="file" data-asset-field="${h(assetKey)}" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><small class="field-help">JPG / PNG / WebP，≤ 1 MB，建议 1920 × 480 px</small><div class="activity-asset-preview" data-asset-preview="${h(assetKey)}">${imgVal?`<img src="${h(imgVal)}" alt="Banner 底图预览"><span>${h(imgName||'已上传素材')}</span><button type="button" class="link-btn danger" data-activity="clear-asset" data-name="${h(assetKey)}">移除素材</button>`:'<span class="muted">尚未上传</span>'}</div></div></div>`;
  }
 
  function bannerConfigSection(template,source={}){
@@ -180,7 +180,7 @@ const ActivityPagesUI=(()=>{
   const bannerMode=get('bannerMode')==='multiGame'?'multiGame':'static';
   const bannerSlides=[...form.querySelectorAll('[data-banner-slide]')].map(row=>{
    const sid=row.dataset.bannerSlide,asset=editorAssets['slide:'+sid]||{},pids=JSON.parse(row.dataset.productIds||'[]');
-   return {id:sid,order:Number(row.querySelector('[data-slide-order]')?.value),productId:pids[0]||'',image:asset.value||'',imageName:asset.name||'',cardAction:row.querySelector('[data-slide-action]')?.value==='detail'?'detail':'quick-buy'};
+   return {id:sid,order:Number(row.querySelector('[data-slide-order]')?.value),productId:pids[0]||'',title:row.querySelector('[data-slide-title]')?.value.trim()||'',subtitle:row.querySelector('[data-slide-subtitle]')?.value.trim()||'',image:asset.value||'',imageName:asset.name||'',cardAction:row.querySelector('[data-slide-action]')?.value==='detail'?'detail':'quick-buy'};
   });
   const data={id:form.dataset.id||'',name:get('name').trim(),slug:get('slug').trim(),templateId:get('templateId'),bannerMode,bannerSlides,sections,fortuneActivityId:get('fortuneActivityId'),taskActivityId:get('taskActivityId'),lotteryActivityId:get('lotteryActivityId'),taskCardAction:get('taskCardAction')==='detail'?'detail':'quick-buy'};
   data.backgroundColor=get('backgroundColor').trim();
@@ -223,7 +223,7 @@ const ActivityPagesUI=(()=>{
    const sOrders=slides.map(s=>Number(s.order));
    if(sOrders.some(o=>!Number.isInteger(o)||o<1))return 'Banner 排序须为大于 0 的整数';
    if(new Set(sOrders).size!==sOrders.length)return 'Banner 排序不能重复';
-   if(slides.some(s=>!s.productId||!s.image))return '请为每条游戏 Banner 上传展示大图并选择关联商品';
+   if(slides.some(s=>!s.productId||!s.image||!s.title))return '请为每条游戏 Banner 填写主标题、上传底图并选择关联商品';
    if(!skipProductAvailability&&slides.some(s=>!isAvailableProduct(s.productId)))return 'Banner 关联商品已下架或不可用，请更换后再保存或启用';
   }
   if(!data.sections.length)return '至少保留一个内容区域';
@@ -312,7 +312,7 @@ const ActivityPagesUI=(()=>{
   previewSlides=validSlides;
   let heroHtml='';
   if(isMultiBanner&&validSlides.length){
-   heroHtml=`<div class="ap-multi-hero" data-preview-multi-hero><div data-preview-hero-stage>${renderMultiHeroStage(validSlides[0])}</div><aside class="ap-multi-hero-tabs">${validSlides.map((s,idx)=>{const p=findProduct(s.productId)||{};return `<button type="button" class="ap-hero-tab ${idx===0?'active':''}" data-preview-hero-tab="${idx}"><span>0${idx+1}</span><div><strong>${h(p['商品名称']||'商品')}</strong><small>¥${Number(p['人民币售价']||0).toFixed(2)} · ${s.cardAction==='detail'?'跳商详':'点击购买'}</small></div></button>`;}).join('')}</aside></div>`;
+   heroHtml=`<div class="ap-multi-hero" data-preview-multi-hero><div data-preview-hero-stage>${renderMultiHeroStage(validSlides[0])}</div><aside class="ap-multi-hero-tabs">${validSlides.map((s,idx)=>{const p=findProduct(s.productId)||{};return `<button type="button" class="ap-hero-tab ${idx===0?'active':''}" data-preview-hero-tab="${idx}"><div><strong>${h(s.title||p['商品名称']||'商品')}</strong><small>${h(s.subtitle||`¥${Number(p['人民币售价']||0).toFixed(2)}`)}</small></div></button>`;}).join('')}</aside></div>`;
   }else{
    heroHtml=`<div class="activity-preview-hero">${data.heroImage?`<img src="${h(data.heroImage)}" alt="活动主视觉">`:`<div class="activity-preview-placeholder"><span>专题页主视觉</span></div>`}</div>`;
   }
@@ -446,7 +446,14 @@ const ActivityPagesUI=(()=>{
    return;
   }
   if(action==='pick-products')return openProductPicker(button.closest('[data-section]'),{single:button.dataset.single==='true'});
-  if(action==='pick-slide-product')return openProductPicker(button.closest('[data-banner-slide]'),{single:true});
+  if(action==='pick-slide-product'){
+   const slideEl=button.closest('[data-banner-slide]');
+   return openProductPicker(slideEl,{single:true,onConfirm:ids=>{
+    slideEl.querySelector('[data-product-summary]').textContent=ids.length?`已选 ${productTitle(ids[0])}`:'请选择商品';
+    const titleInp=slideEl.querySelector('[data-slide-title]');
+    if(ids.length&&titleInp&&!titleInp.value.trim())titleInp.value=productTitle(ids[0]).slice(0,24);
+   }});
+  }
   if(action==='pick-ranking-products'){
    const boardEl=button.closest('[data-ranking-board]');
    return openProductPicker(boardEl,{single:false,maxCount:10,onConfirm:ids=>syncRankingBoard(boardEl,ids)});
