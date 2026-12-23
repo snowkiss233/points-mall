@@ -35,6 +35,7 @@ function makeSeed(){
   ];
  db.sources=db.products.filter(p=>p['商品类型']==='独立商品').map((p,i)=>({uid:String(i+1),parentId:i%3===1?'2':'1','商品ID':p['商品ID'],'商品名称':p['商品名称'],'商品库存':p['库存'],'商品类型':p['账号类型'],'商品折扣':'—','折扣时间':'—','状态':'上架'}));
  db.batches=db.sources.filter(s=>s.parentId==='1').map((s,i)=>({uid:String(i+1),parentId:s.uid,'ID':'BATCH'+String(101+i),'不含税进价(元)':Math.round(db.products.find(p=>p['商品ID']===s['商品ID'])['人民币售价']*.7*100)/100,'是否破价':i===0?'否':i===1?'是':'','商品库存':s['商品库存'],'状态':'上架'}));
+ db.batches.push({uid:'batch-3-2',parentId:'3','ID':'BATCH102-B','不含税进价(元)':192,'是否破价':'否','商品库存':25,'状态':'上架'},{uid:'batch-3-3',parentId:'3','ID':'BATCH102-C','不含税进价(元)':179.5,'是否破价':'','商品库存':0,'状态':'下架'});
  db.stock=db.batches.flatMap(b=>Array.from({length:Number(b['商品库存'])},(_,i)=>({uid:b.uid+'-'+i,parentId:b.uid,sourceId:b.parentId,'CDKEY':'DEMO-NOT-VALID-'+b.uid+'-'+String(i+1).padStart(4,'0'),'状态':'未使用'})));
  db.productSuppliers=db.sources.map(s=>({uid:'bind-'+s.uid,productId:db.products.find(p=>p['商品ID']===s['商品ID']).uid,supplierId:s.parentId,sourceId:s.uid,'排序':0,'状态':'启用'}));
  db.promotions=rows(['活动ID','活动名称','供应商','关联货源','折扣','关联成本价','活动时间','状态'],[['EV001','周末礼包优惠','商店自营',['战争雷霆-T29礼包'],0.9,'否',['2026-09-01T00:00','2027-09-30T23:59'],'执行中'],['EV002','秋季游戏折扣','接口供货商 A',['战争雷霆-J-7D包'],0.85,'是',['2026-08-01T00:00','2026-08-31T23:59'],'已过期']]);

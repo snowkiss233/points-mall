@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 64;
+  const VERSION = 65;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -249,7 +249,7 @@ const Model = (() => {
 
   function envelope(db) {
     const errors = [];
-    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,VERSION].includes(db.version)) return ['不支持的备份版本'];
+    if (!object(db) || ![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,VERSION].includes(db.version)) return ['不支持的备份版本'];
     if (db.version < 12 && db.searchHints !== undefined && !Array.isArray(db.searchHints)) errors.push('旧搜索底纹数据必须是数组');
     const collections = [...Object.keys(SCHEMA).filter(k => SCHEMA[k].columns && (k !== 'searchPlaceholder' || db.version >= 23) && (!['gifts','bundles'].includes(k) || db.version >= 25) && (k !== 'activationRegions' || db.version >= 40)), 'productSuppliers'];
     for (const key of collections) {
@@ -688,6 +688,16 @@ const Model = (() => {
     if (db.version < 64) {
       if (typeof InventoryRecords !== 'undefined') InventoryRecords.upgrade(db);
       db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'商品管理新增「库存记录」菜单（基于 t_mall_source_out_storage_detail 扩展 business_type 活动出库枚举）'});
+    }
+    if (db.version < 65) {
+      if (get(db, 'sources', '3') && !db.batches.some(b => b.uid === 'batch-3-2')) {
+        db.batches.push(
+          {uid:'batch-3-2',parentId:'3','ID':'BATCH102-B','不含税进价(元)':192,'是否破价':'否','商品库存':25,'状态':'上架',refs:{}},
+          {uid:'batch-3-3',parentId:'3','ID':'BATCH102-C','不含税进价(元)':179.5,'是否破价':'','商品库存':0,'状态':'下架',refs:{}}
+        );
+        for (let i = 0; i < 25; i++) db.stock.push({uid:'batch-3-2-'+i,parentId:'batch-3-2',sourceId:'3','CDKEY':'DEMO-NOT-VALID-B2-'+String(i+1).padStart(4,'0'),'状态':'未使用',refs:{}});
+      }
+      db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'商品供货商管理弹窗改用可展开/收起的批次明细推拉组件，支持逐条展示各批次成本价与是否破价'});
     }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};

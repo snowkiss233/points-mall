@@ -36,3 +36,14 @@
 .fortune-record-detail small{color:var(--muted);margin-bottom:5px}
 @media(max-width:760px){.activity-filter{grid-template-columns:1fr}.fortune-config-prize{grid-template-columns:80px 1fr}.fortune-config-prize button[data-fortune-action="remove-prize"]{grid-column:2;justify-self:end}.exchange-detail{grid-template-columns:1fr}}
 @media(max-width:760px){.fortune-record-detail{grid-template-columns:1fr}}
+/* 商品供货商管理弹窗：批次明细推拉展开组件 */
+.batch-expand-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid #cddbf4;border-radius:6px;background:#f4f8ff;color:var(--primary);font-size:12px;font-weight:500;white-space:nowrap}
+.batch-expand-btn:hover,.batch-expand-btn.open{background:#eaf2ff;border-color:var(--primary)}
+.batch-expand-row>td{padding:0 14px 14px;background:#f8fafd;border-bottom:1px solid var(--line)}
+.batch-expand-row:hover{background:#f8fafd}
+.batch-drawer{margin-top:6px;border:1px solid #dbe6f7;border-left:3px solid var(--primary);border-radius:7px;background:#fff;overflow:hidden}
+.batch-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;background:#f7faff;border-bottom:1px solid #e6edf8;font-size:12px}
+.batch-drawer-head>span{display:inline-flex;align-items:center;gap:8px}
+.batch-drawer-scroll{max-height:220px;overflow:auto}
+.batch-drawer-table th{background:#fbfcfe;padding:9px 14px;font-size:12px}
+.batch-drawer-table td{padding:9px 14px;font-size:12px}
