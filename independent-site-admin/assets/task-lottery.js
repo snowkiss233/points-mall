@@ -12,7 +12,7 @@ for(const [key,page] of Object.entries(TASK_LOTTERY_KEYS)){
   desc:key==='taskActivities'?'管理购物任务指标与奖励配置。'
    :key==='taskRecords'?'查询用户任务完成与奖励发放明细。'
    :key==='lotteryActivities'?'管理抽奖轮盘奖品池、概率与库存。'
-   :'查询用户中奖记录与抽奖次数流水。'
+   :'查询用户抽奖中奖与履约明细。'
  };
 }
 {
