@@ -30,15 +30,8 @@ const InventoryRecords=(()=>{
   {value:0,label:'已出售'},
   {value:1,label:'导出'}
  ];
- const CARD_PASSWORD_TYPES=[
-  {value:0,label:'CDK'},
-  {value:1,label:'卡号卡密'},
-  {value:2,label:'卡号卡密邮箱及地址'}
- ];
- const EXTRACT_STATES=[
-  {value:0,label:'未提取'},
-  {value:1,label:'已提取'}
- ];
+ const PRODUCT_TYPES=['独立商品','组合商品'];
+ const FULFILLMENT_TYPES=['CDK','账号','接口充值'];
  const now=()=>new Date().toISOString().slice(0,19).replace('T',' ');
 
  function sampleRows(){
@@ -47,43 +40,37 @@ const InventoryRecords=(()=>{
     id:481,flow_id:'90261223000101',storage_id:1024,batch_id:101,goods_source_id:3001,goods_name:'黑神话：悟空 标准版',
     out_storage_time:'2026-12-23 10:08:12',business_type:0,out_storage_type:0,
     out_order_no:'202612231008120001',plat_order_id:'YP-ORD-20261223-0001',
-    card_password_type:0,cdk:'WUKG-8X9K-2M4P-7Q1R',account_no:'',password:'',mail:'',mail_addr:'',mail_password:'',
-    sub_plate_id:1,sub_plate_name:'Steam',is_extract:1,import_by:'admin',update_by:'system',sn:''
+    product_type:'独立商品',fulfillment_type:'CDK'
    },
    {
     id:482,flow_id:'90261223000102',storage_id:1088,batch_id:102,goods_source_id:3002,goods_name:'战争雷霆-T29礼包',
     out_storage_time:'2026-12-23 10:15:32',business_type:3,out_storage_type:0,
     out_order_no:'202612231015320003',plat_order_id:'TR-DEMO-001',
-    card_password_type:0,cdk:'WTRN-5T29-9K8L-3N6V',account_no:'',password:'',mail:'',mail_addr:'',mail_password:'',
-    sub_plate_id:2,sub_plate_name:'Gaijin',is_extract:1,import_by:'ops_li',update_by:'task_service',sn:''
+    product_type:'独立商品',fulfillment_type:'CDK'
    },
    {
     id:483,flow_id:'90261223000103',storage_id:1105,batch_id:103,goods_source_id:3004,goods_name:'黑神话：悟空 豪华版',
     out_storage_time:'2026-12-23 10:22:09',business_type:4,out_storage_type:0,
     out_order_no:'202612231022090004',plat_order_id:'LR-DEMO-001',
-    card_password_type:0,cdk:'WUKD-9P3X-4C7M-8Z2W',account_no:'',password:'',mail:'',mail_addr:'',mail_password:'',
-    sub_plate_id:1,sub_plate_name:'Steam',is_extract:0,import_by:'admin',update_by:'lottery_service',sn:''
+    product_type:'独立商品',fulfillment_type:'CDK'
    },
    {
     id:484,flow_id:'90261223000104',storage_id:1150,batch_id:105,goods_source_id:3010,goods_name:'雷神加速器 24 小时（可暂停时长）',
     out_storage_time:'2026-12-23 10:35:40',business_type:4,out_storage_type:0,
     out_order_no:'202612231035400008',plat_order_id:'LR-DEMO-002',
-    card_password_type:1,cdk:'',account_no:'LS24H-99812034',password:'PASS-884210',mail:'',mail_addr:'',mail_password:'',
-    sub_plate_id:9,sub_plate_name:'雷神加速器',is_extract:1,import_by:'ops_wang',update_by:'lottery_service',sn:'SN-LS-2026122301'
+    product_type:'独立商品',fulfillment_type:'接口充值'
    },
    {
-    id:485,flow_id:'90261223000105',storage_id:1202,batch_id:108,goods_source_id:3006,goods_name:'赛博朋克 2077 终极版',
+    id:485,flow_id:'90261223000105',storage_id:1202,batch_id:108,goods_source_id:3006,goods_name:'赛博朋克 2077 终极版（组合包）',
     out_storage_time:'2026-12-23 11:02:18',business_type:2,out_storage_type:0,
     out_order_no:'202612231102180012',plat_order_id:'FB-ORD-20261223-0012',
-    card_password_type:2,cdk:'',account_no:'cp2077_acc09',password:'Cp@992817',mail:'cp09@mail.demo',mail_addr:'https://mail.demo',mail_password:'Mp@331029',
-    sub_plate_id:1,sub_plate_name:'Steam',is_extract:1,import_by:'admin',update_by:'fortune_service',sn:''
+    product_type:'组合商品',fulfillment_type:'账号'
    },
    {
     id:486,flow_id:'90261223000106',storage_id:1260,batch_id:110,goods_source_id:3001,goods_name:'黑神话：悟空 标准版',
     out_storage_time:'2026-12-23 11:18:55',business_type:1,out_storage_type:1,
     out_order_no:'202612231118550099',plat_order_id:'PO-20261223-0099',
-    card_password_type:0,cdk:'WUKG-3H6J-1K9N-4B2D',account_no:'',password:'',mail:'',mail_addr:'',mail_password:'',
-    sub_plate_id:1,sub_plate_name:'Steam',is_extract:0,import_by:'buyer_chen',update_by:'buyer_chen',sn:''
+    product_type:'独立商品',fulfillment_type:'CDK'
    }
   ];
  }
@@ -107,22 +94,29 @@ const InventoryRecords=(()=>{
   ensureMenu(db);
  }
 
- return {BUSINESS_TYPES,OUT_STORAGE_TYPES,CARD_PASSWORD_TYPES,EXTRACT_STATES,seed,upgrade:seed};
+ return {BUSINESS_TYPES,OUT_STORAGE_TYPES,PRODUCT_TYPES,FULFILLMENT_TYPES,seed,upgrade:seed};
 })();
 
 const InventoryRecordsUI=(()=>{
  const h=s=>esc(s);
- let q='',bizF='',outTypeF='',cardTypeF='',dateStart='',dateEnd='';
+ let q='',bizF='',outTypeF='',prodTypeF='',fulfillF='',dateStart='',dateEnd='';
  const rowsData=()=>db.inventoryOutRecords||[];
  const bizInfo=v=>InventoryRecords.BUSINESS_TYPES.find(x=>x.value===Number(v))||{label:String(v),short:String(v),tone:'muted'};
  const outTypeLabel=v=>InventoryRecords.OUT_STORAGE_TYPES.find(x=>x.value===Number(v))?.label||String(v);
- const cardTypeLabel=v=>InventoryRecords.CARD_PASSWORD_TYPES.find(x=>x.value===Number(v))?.label||String(v);
+ const resolveProductType=r=>r.product_type||(Number(r.id)===485?'组合商品':'独立商品');
+ const resolveFulfillmentType=r=>{
+  if(r.fulfillment_type)return r.fulfillment_type;
+  if(Number(r.id)===484)return '接口充值';
+  if(Number(r.card_password_type)===2)return '账号';
+  return 'CDK';
+ };
 
  function render(){
   const list=rowsData().filter(r=>{
    if(bizF!==''&&Number(r.business_type)!==Number(bizF))return false;
    if(outTypeF!==''&&Number(r.out_storage_type)!==Number(outTypeF))return false;
-   if(cardTypeF!==''&&Number(r.card_password_type)!==Number(cardTypeF))return false;
+   if(prodTypeF!==''&&resolveProductType(r)!==prodTypeF)return false;
+   if(fulfillF!==''&&resolveFulfillmentType(r)!==fulfillF)return false;
    if(dateStart&&String(r.out_storage_time).slice(0,10)<dateStart)return false;
    if(dateEnd&&String(r.out_storage_time).slice(0,10)>dateEnd)return false;
    if(q){
@@ -139,7 +133,8 @@ const InventoryRecordsUI=(()=>{
    <section class="panel activity-filter">
     <label class="field"><span>业务类型</span><select data-inv-f="biz"><option value="">全部业务类型</option>${InventoryRecords.BUSINESS_TYPES.map(b=>`<option value="${b.value}" ${bizF===String(b.value)?'selected':''}>${b.value} - ${h(b.label)}</option>`).join('')}</select></label>
     <label class="field"><span>出库类型</span><select data-inv-f="outType"><option value="">全部</option>${InventoryRecords.OUT_STORAGE_TYPES.map(o=>`<option value="${o.value}" ${outTypeF===String(o.value)?'selected':''}>${o.value} - ${h(o.label)}</option>`).join('')}</select></label>
-    <label class="field"><span>卡密类型</span><select data-inv-f="cardType"><option value="">全部</option>${InventoryRecords.CARD_PASSWORD_TYPES.map(c=>`<option value="${c.value}" ${cardTypeF===String(c.value)?'selected':''}>${h(c.label)}</option>`).join('')}</select></label>
+    <label class="field"><span>商品类型</span><select data-inv-f="prodType"><option value="">全部</option>${InventoryRecords.PRODUCT_TYPES.map(p=>`<option value="${h(p)}" ${prodTypeF===p?'selected':''}>${h(p)}</option>`).join('')}</select></label>
+    <label class="field"><span>履约方式</span><select data-inv-f="fulfill"><option value="">全部</option>${InventoryRecords.FULFILLMENT_TYPES.map(f=>`<option value="${h(f)}" ${fulfillF===f?'selected':''}>${h(f)}</option>`).join('')}</select></label>
     <label class="field"><span>单号 / 流水 / 货源</span><input data-inv-q value="${h(q)}" placeholder="出库订单号 / 平台单号 / 流水ID / 商品"></label>
     <label class="field"><span>出库日期起</span><input type="date" data-inv-f="dateStart" value="${h(dateStart)}"></label>
     <label class="field"><span>出库日期止</span><input type="date" data-inv-f="dateEnd" value="${h(dateEnd)}"></label>
@@ -156,7 +151,8 @@ const InventoryRecordsUI=(()=>{
         <th>出库类型</th>
         <th>出库订单号 / 平台单号</th>
         <th>货源 / 批次</th>
-        <th>卡密类型</th>
+        <th>商品类型</th>
+        <th>履约方式</th>
         <th>出库时间</th>
        </tr>
       </thead>
@@ -169,10 +165,11 @@ const InventoryRecordsUI=(()=>{
          <td>${h(outTypeLabel(r.out_storage_type))}</td>
          <td><strong>${h(r.out_order_no||'—')}</strong><small class="muted" style="display:block">${h(r.plat_order_id||'—')}</small></td>
          <td><strong>${h(r.goods_name||'货源 '+r.goods_source_id)}</strong><small class="muted" style="display:block">货源 ${h(r.goods_source_id)} · 批次 ${h(r.batch_id)}</small></td>
-         <td>${h(cardTypeLabel(r.card_password_type))}</td>
+         <td>${h(resolveProductType(r))}</td>
+         <td>${h(resolveFulfillmentType(r))}</td>
          <td>${h(r.out_storage_time)}</td>
         </tr>`;
-       }).join('')||'<tr><td colspan="7" class="empty">暂无符合条件的库存出库记录</td></tr>'}
+       }).join('')||'<tr><td colspan="8" class="empty">暂无符合条件的库存出库记录</td></tr>'}
       </tbody>
      </table>
     </div>
@@ -182,7 +179,7 @@ const InventoryRecordsUI=(()=>{
  document.addEventListener('click',e=>{
   const btn=e.target.closest('[data-inv]');if(!btn)return;
   e.preventDefault();
-  if(btn.dataset.inv==='reset'){q='';bizF='';outTypeF='';cardTypeF='';dateStart='';dateEnd='';return render();}
+  if(btn.dataset.inv==='reset'){q='';bizF='';outTypeF='';prodTypeF='';fulfillF='';dateStart='';dateEnd='';return render();}
  });
  document.addEventListener('input',e=>{
   if(e.target.matches('[data-inv-q]')){q=e.target.value;const pos=e.target.selectionStart;render();const el=$('[data-inv-q]');el?.focus();el?.setSelectionRange(pos,pos);}
@@ -191,7 +188,8 @@ const InventoryRecordsUI=(()=>{
   const f=e.target.dataset?.invF;if(!f)return;
   if(f==='biz')bizF=e.target.value;
   else if(f==='outType')outTypeF=e.target.value;
-  else if(f==='cardType')cardTypeF=e.target.value;
+  else if(f==='prodType')prodTypeF=e.target.value;
+  else if(f==='fulfill')fulfillF=e.target.value;
   else if(f==='dateStart')dateStart=e.target.value;
   else if(f==='dateEnd')dateEnd=e.target.value;
   render();
