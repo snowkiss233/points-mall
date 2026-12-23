@@ -112,33 +112,21 @@ const InventoryRecords=(()=>{
 
 const InventoryRecordsUI=(()=>{
  const h=s=>esc(s);
- let q='',bizF='',outTypeF='',cardTypeF='',extractF='',dateStart='',dateEnd='';
+ let q='',bizF='',outTypeF='',cardTypeF='',dateStart='',dateEnd='';
  const rowsData=()=>db.inventoryOutRecords||[];
  const bizInfo=v=>InventoryRecords.BUSINESS_TYPES.find(x=>x.value===Number(v))||{label:String(v),short:String(v),tone:'muted'};
  const outTypeLabel=v=>InventoryRecords.OUT_STORAGE_TYPES.find(x=>x.value===Number(v))?.label||String(v);
  const cardTypeLabel=v=>InventoryRecords.CARD_PASSWORD_TYPES.find(x=>x.value===Number(v))?.label||String(v);
- const maskSecret=s=>{
-  if(!s)return '—';
-  const str=String(s);
-  if(str.length<=6)return str.slice(0,2)+'****';
-  return str.slice(0,4)+'****'+str.slice(-4);
- };
- const credentialSummary=r=>{
-  if(Number(r.card_password_type)===0)return maskSecret(r.cdk);
-  if(Number(r.card_password_type)===1)return `${maskSecret(r.account_no)} / ${maskSecret(r.password)}`;
-  return `${maskSecret(r.account_no)} / ${maskSecret(r.mail)}`;
- };
 
  function render(){
   const list=rowsData().filter(r=>{
    if(bizF!==''&&Number(r.business_type)!==Number(bizF))return false;
    if(outTypeF!==''&&Number(r.out_storage_type)!==Number(outTypeF))return false;
    if(cardTypeF!==''&&Number(r.card_password_type)!==Number(cardTypeF))return false;
-   if(extractF!==''&&Number(r.is_extract)!==Number(extractF))return false;
    if(dateStart&&String(r.out_storage_time).slice(0,10)<dateStart)return false;
    if(dateEnd&&String(r.out_storage_time).slice(0,10)>dateEnd)return false;
    if(q){
-    const hay=`${r.id} ${r.flow_id} ${r.out_order_no} ${r.plat_order_id} ${r.goods_source_id} ${r.batch_id} ${r.goods_name} ${r.sub_plate_name}`.toLowerCase();
+    const hay=`${r.id} ${r.flow_id} ${r.out_order_no} ${r.plat_order_id} ${r.goods_source_id} ${r.batch_id} ${r.goods_name}`.toLowerCase();
     if(!hay.includes(q.toLowerCase()))return false;
    }
    return true;
@@ -146,13 +134,12 @@ const InventoryRecordsUI=(()=>{
 
   $('#content').innerHTML=`
    <div class="page-head">
-    <div><h1>库存记录</h1><p>基于商品出库记录表（t_mall_source_out_storage_detail）查询各业务调用库存服务的出库明细。</p></div>
+    <div><h1>库存记录</h1><p>查询各业务调用库存服务的商品出库明细。</p></div>
    </div>
    <section class="panel activity-filter">
     <label class="field"><span>业务类型</span><select data-inv-f="biz"><option value="">全部业务类型</option>${InventoryRecords.BUSINESS_TYPES.map(b=>`<option value="${b.value}" ${bizF===String(b.value)?'selected':''}>${b.value} - ${h(b.label)}</option>`).join('')}</select></label>
     <label class="field"><span>出库类型</span><select data-inv-f="outType"><option value="">全部</option>${InventoryRecords.OUT_STORAGE_TYPES.map(o=>`<option value="${o.value}" ${outTypeF===String(o.value)?'selected':''}>${o.value} - ${h(o.label)}</option>`).join('')}</select></label>
     <label class="field"><span>卡密类型</span><select data-inv-f="cardType"><option value="">全部</option>${InventoryRecords.CARD_PASSWORD_TYPES.map(c=>`<option value="${c.value}" ${cardTypeF===String(c.value)?'selected':''}>${h(c.label)}</option>`).join('')}</select></label>
-    <label class="field"><span>是否提取</span><select data-inv-f="extract"><option value="">全部</option><option value="1" ${extractF==='1'?'selected':''}>已提取</option><option value="0" ${extractF==='0'?'selected':''}>未提取</option></select></label>
     <label class="field"><span>单号 / 流水 / 货源</span><input data-inv-q value="${h(q)}" placeholder="出库订单号 / 平台单号 / 流水ID / 商品"></label>
     <label class="field"><span>出库日期起</span><input type="date" data-inv-f="dateStart" value="${h(dateStart)}"></label>
     <label class="field"><span>出库日期止</span><input type="date" data-inv-f="dateEnd" value="${h(dateEnd)}"></label>
@@ -169,12 +156,8 @@ const InventoryRecordsUI=(()=>{
         <th>出库类型</th>
         <th>出库订单号 / 平台单号</th>
         <th>货源 / 批次</th>
-        <th>所属子平台</th>
         <th>卡密类型</th>
-        <th>出库凭证（脱敏）</th>
-        <th>是否提取</th>
         <th>出库时间</th>
-        <th class="actions-cell">操作</th>
        </tr>
       </thead>
       <tbody>
@@ -186,57 +169,20 @@ const InventoryRecordsUI=(()=>{
          <td>${h(outTypeLabel(r.out_storage_type))}</td>
          <td><strong>${h(r.out_order_no||'—')}</strong><small class="muted" style="display:block">${h(r.plat_order_id||'—')}</small></td>
          <td><strong>${h(r.goods_name||'货源 '+r.goods_source_id)}</strong><small class="muted" style="display:block">货源 ${h(r.goods_source_id)} · 批次 ${h(r.batch_id)}</small></td>
-         <td>${h(r.sub_plate_name||'—')}</td>
          <td>${h(cardTypeLabel(r.card_password_type))}</td>
-         <td><code>${h(credentialSummary(r))}</code></td>
-         <td><span class="badge ${Number(r.is_extract)===1?'good':'muted'}">${Number(r.is_extract)===1?'已提取':'未提取'}</span></td>
          <td>${h(r.out_storage_time)}</td>
-         <td class="actions-cell"><button class="link-btn" data-inv="detail" data-id="${h(r.id)}">详情</button></td>
         </tr>`;
-       }).join('')||'<tr><td colspan="11" class="empty">暂无符合条件的库存出库记录</td></tr>'}
+       }).join('')||'<tr><td colspan="7" class="empty">暂无符合条件的库存出库记录</td></tr>'}
       </tbody>
      </table>
     </div>
    </section>`;
  }
 
- function openDetail(id){
-  const r=rowsData().find(x=>String(x.id)===String(id));if(!r)return;
-  const biz=bizInfo(r.business_type);
-  const kv=(k,v)=>`<div class="field"><span>${h(k)}</span><div style="padding:6px 0"><strong>${h(v||'—')}</strong></div></div>`;
-  const body=`<div class="form-grid">
-   <div class="form-section-title"><h3>出库基础信息</h3></div>
-   ${kv('出库记录主键 ID (id)',r.id)}
-   ${kv('关联库存流水 ID (flow_id)',r.flow_id)}
-   ${kv('库存主键 ID (storage_id)',r.storage_id)}
-   ${kv('批次 ID (batch_id)',r.batch_id)}
-   ${kv('货源 ID / 商品',`${r.goods_source_id} · ${r.goods_name||'—'}`)}
-   ${kv('所属子平台 (sub_plate_name)',`${r.sub_plate_name||'—'}（ID: ${r.sub_plate_id??'—'}）`)}
-   ${kv('业务类型 (business_type)',`${r.business_type} - ${biz.label}`)}
-   ${kv('出库类型 (out_storage_type)',`${r.out_storage_type} - ${outTypeLabel(r.out_storage_type)}`)}
-   ${kv('出库订单号 (out_order_no)',r.out_order_no)}
-   ${kv('平台订单号 (plat_order_id)',r.plat_order_id)}
-   ${kv('是否提取 (is_extract)',Number(r.is_extract)===1?'1 - 已提取':'0 - 未提取')}
-   ${kv('出库时间 (out_storage_time)',r.out_storage_time)}
-   <div class="form-section-title"><h3>卡密与凭证信息（脱敏展示）</h3></div>
-   ${kv('卡密类型 (card_password_type)',`${r.card_password_type} - ${cardTypeLabel(r.card_password_type)}`)}
-   ${kv('CDK 码 (cdk)',maskSecret(r.cdk))}
-   ${kv('账号 (account_no)',maskSecret(r.account_no))}
-   ${kv('密码 (password)',maskSecret(r.password))}
-   ${kv('邮箱 / 邮箱地址',r.mail?`${maskSecret(r.mail)} (${r.mail_addr||'—'})`:'—')}
-   ${kv('序列号 (sn)',r.sn||'—')}
-   <div class="form-section-title"><h3>操作追溯</h3></div>
-   ${kv('导入人 (import_by)',r.import_by)}
-   ${kv('更新人 (update_by)',r.update_by)}
-  </div>`;
-  modal(`出库记录详情 #${r.id}`,body,'<button class="btn primary" data-action="close">关闭</button>',true);
- }
-
  document.addEventListener('click',e=>{
   const btn=e.target.closest('[data-inv]');if(!btn)return;
   e.preventDefault();
-  if(btn.dataset.inv==='reset'){q='';bizF='';outTypeF='';cardTypeF='';extractF='';dateStart='';dateEnd='';return render();}
-  if(btn.dataset.inv==='detail')return openDetail(btn.dataset.id);
+  if(btn.dataset.inv==='reset'){q='';bizF='';outTypeF='';cardTypeF='';dateStart='';dateEnd='';return render();}
  });
  document.addEventListener('input',e=>{
   if(e.target.matches('[data-inv-q]')){q=e.target.value;const pos=e.target.selectionStart;render();const el=$('[data-inv-q]');el?.focus();el?.setSelectionRange(pos,pos);}
@@ -246,7 +192,6 @@ const InventoryRecordsUI=(()=>{
   if(f==='biz')bizF=e.target.value;
   else if(f==='outType')outTypeF=e.target.value;
   else if(f==='cardType')cardTypeF=e.target.value;
-  else if(f==='extract')extractF=e.target.value;
   else if(f==='dateStart')dateStart=e.target.value;
   else if(f==='dateEnd')dateEnd=e.target.value;
   render();
