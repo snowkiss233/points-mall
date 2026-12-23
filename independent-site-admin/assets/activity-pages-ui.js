@@ -520,14 +520,6 @@ const ActivityPagesUI=(()=>{
    return;
   }
   if(event.target.matches('[data-activity-status]')){statusFilter=event.target.value;renderPage();return;}
-  if(event.target.matches('[name="taskActivityId"]')){
-   const t=taskList().find(x=>x.id===event.target.value),form=event.target.closest('form');
-   const summary=form?.querySelector('[data-tl-task-summary]');
-   if(summary){const pids=t?.metricConfig?.productIds||[];summary.textContent=t?`已关联 ${pids.length} 件商品：${pids.map(productTitle).join('、')}`:'选择任务活动后自动读取参与商品';}
-   const lotSel=form?.elements.namedItem('lotteryActivityId');
-   if(t?.rewardConfig?.lotteryActivityId&&lotSel)lotSel.value=t.rewardConfig.lotteryActivityId;
-   return;
-  }
   if(event.target.matches('[name="templateId"]')){
    const select=event.target,nextId=select.value;if(nextId===activeTemplateId)return;
    const template=templateData().find(row=>row.id===nextId);if(!template){select.value=activeTemplateId;return;}

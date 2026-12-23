@@ -124,7 +124,7 @@ const TaskLottery=(()=>{
   db.lotteryChanceLogs||=[];
   const apiCouponBatches=(db.couponData?.batches||[]).filter(b=>b.method==='SYSTEM'&&(typeof Coupons!=='undefined'?Coupons.batchState(b)==='ENABLED':b.status==='ENABLED'));
   const firstApiBatch=apiCouponBatches[0]||(db.couponData?.batches||[]).find(b=>b.method==='SYSTEM');
-  if(!db.lotteryActivities.length){
+  if(!db.lotteryActivities.some(x=>x.id==='lottery-activity-demo-1')){
    const l=makeLottery('lottery-activity-demo-1');
    if(firstApiBatch){
     const cPrize=l.prizes.find(p=>p.prizeType==='COUPON_PLAN');
@@ -132,14 +132,56 @@ const TaskLottery=(()=>{
    }
    db.lotteryActivities.push(l);
   }
+  if(!db.lotteryActivities.some(x=>x.id==='lottery-activity-demo-2')){
+   db.lotteryActivities.push(makeLottery('lottery-activity-demo-2',{
+    name:'元旦狂欢九宫格抽奖（演示）',
+    prizes:[
+     {id:'lp2-1',order:1,prizeType:'PRODUCT',productId:'3',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'黑神话：悟空 标准版',shortLabel:'悟空标准版',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:10,stockUsed:2,probability:5,displayProbability:8},
+     {id:'lp2-2',order:2,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:48,label:'雷神加速器 48 小时（可暂停时长）',shortLabel:'雷神 48 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:20,stockUsed:3,probability:10,displayProbability:15},
+     {id:'lp2-3',order:3,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'不可暂停时长',durationHours:12,label:'雷神加速器 12 小时（不可暂停时长）',shortLabel:'雷神 12 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:50,stockUsed:9,probability:15,displayProbability:20},
+     {id:'lp2-4',order:4,prizeType:'COUPON_PLAN',productId:'',couponBatchId:firstApiBatch?.id||'',durationType:'可暂停时长',durationHours:null,label:firstApiBatch?.name||'活动奖品计划（演示）',shortLabel:'满减优惠券',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:100,stockUsed:12,probability:25,displayProbability:27},
+     {id:'lp2-5',order:5,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:18,probability:45,displayProbability:30}
+    ]
+   }));
+  }
+  if(!db.lotteryActivities.some(x=>x.id==='lottery-activity-demo-3')){
+   db.lotteryActivities.push(makeLottery('lottery-activity-demo-3',{
+    name:'会员回馈好礼抽不停（演示）',
+    prizes:[
+     {id:'lp3-1',order:1,prizeType:'PRODUCT',productId:'1',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'战争雷霆-T29礼包',shortLabel:'T29 礼包',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:8,stockUsed:0,probability:5,displayProbability:10},
+     {id:'lp3-2',order:2,prizeType:'PRODUCT',productId:'6',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'城市：天际线',shortLabel:'天际线',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:15,stockUsed:1,probability:10,displayProbability:15},
+     {id:'lp3-3',order:3,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:72,label:'雷神加速器 72 小时（可暂停时长）',shortLabel:'雷神 72 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:30,stockUsed:2,probability:15,displayProbability:20},
+     {id:'lp3-4',order:4,prizeType:'COUPON_PLAN',productId:'',couponBatchId:firstApiBatch?.id||'',durationType:'可暂停时长',durationHours:null,label:firstApiBatch?.name||'活动奖品计划（演示）',shortLabel:'专属优惠券',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:11,probability:30,displayProbability:25},
+     {id:'lp3-5',order:5,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:20,probability:40,displayProbability:30}
+    ]
+   }));
+  }
   for(const l of db.lotteryActivities){
    for(const p of (l.prizes||[])){
     if(p.prizeType==='COUPON'){p.prizeType='COUPON_PLAN';p.couponBatchId||=firstApiBatch?.id||'';if(firstApiBatch&&!p.label)p.label=firstApiBatch.name;}
     p.image??='';p.imageName??='';p.shortLabel??='';p.durationType||='可暂停时长';
    }
   }
-  if(!db.taskActivities.length){
+  if(!db.taskActivities.some(x=>x.id==='task-activity-demo-1')){
    db.taskActivities.push(makeTask('task-activity-demo-1',{rewardConfig:{lotteryActivityId:db.lotteryActivities[0].id,grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:''}}));
+  }
+  if(!db.taskActivities.some(x=>x.id==='task-activity-demo-2')){
+   db.taskActivities.push(makeTask('task-activity-demo-2',{
+    name:'新游首购送雷神时长（演示）',
+    metricConfig:{productIds:['3','4','5'],minOrderAmount:null},
+    limitType:'LIMITED',maxCompletions:2,
+    rewardType:'ACCELERATOR_DURATION',
+    rewardConfig:{lotteryActivityId:'',grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:''}
+   }));
+  }
+  if(!db.taskActivities.some(x=>x.id==='task-activity-demo-3')){
+   db.taskActivities.push(makeTask('task-activity-demo-3',{
+    name:'热销大作购游送满减券（演示）',
+    metricConfig:{productIds:['1','6'],minOrderAmount:null},
+    limitType:'UNLIMITED',maxCompletions:null,
+    rewardType:'COUPON_PLAN',
+    rewardConfig:{lotteryActivityId:'',grantCount:1,productId:'',couponBatchId:firstApiBatch?.id||'',durationType:'可暂停时长',durationHours:null,rewardImage:'',rewardImageName:''}
+   }));
   }
   for(const t of db.taskActivities){
    t.rewardConfig||={};
