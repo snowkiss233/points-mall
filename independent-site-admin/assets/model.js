@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 63;
+  const VERSION = 64;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -684,6 +684,10 @@ const Model = (() => {
       if (typeof TaskLottery !== 'undefined') TaskLottery.upgrade(db);
       if (typeof ActivityPages !== 'undefined') ActivityPages.upgrade(db);
       db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'新增独立「任务活动 / 任务记录」与「抽奖活动 / 抽奖记录」菜单，并在专题页管理新增第 3 个模板「任务抽奖模板」'});
+    }
+    if (db.version < 64) {
+      if (typeof InventoryRecords !== 'undefined') InventoryRecords.upgrade(db);
+      db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'商品管理新增「库存记录」菜单（基于 t_mall_source_out_storage_detail 扩展 business_type 活动出库枚举）'});
     }
     db.version = VERSION;
     for (const item of db.trash) if (item.key === 'dict') item.row.refs = {};

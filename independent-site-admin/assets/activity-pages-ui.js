@@ -22,7 +22,7 @@ const ActivityPagesUI=(()=>{
    const linkedCell=tpl?.layout==='fortune-bag'
     ?(linked?`<strong>${h(linked.name)}</strong><small class="muted" style="display:block">${h(linked.status)} · ${linked.prizes.length} 个奖品</small>`:'<span class="muted">未关联 / 已删除</span>')
     :tpl?.layout==='task-lottery'
-     ?`<strong>任务：${h(linkedTask?.name||'未关联')}</strong><small class="muted" style="display:block">抽奖：${h(linkedLottery?.name||'未配置')}</small>`
+     ?`<strong>任务：${h(linkedTask?.name||'未配置')}</strong><small class="muted" style="display:block">抽奖：${h(linkedLottery?.name||'未配置')}</small>`
      :(badges.length?badges.map(b=>`<span class="badge info">${h(b)}</span>`).join(' '):'<span class="muted">—</span>');
    return `<tr><td><strong>${h(row.name)}</strong></td><td>/activity/${h(row.slug)}</td><td>${h(tpl?.name||'模板已删除')}</td><td>${linkedCell}</td><td>${statusBadge(row.status)}</td><td>${h(row.updatedAt)}</td><td class="actions-cell"><button class="link-btn" data-activity="preview" data-id="${h(row.id)}">预览</button><button class="link-btn" data-activity="edit" data-id="${h(row.id)}">编辑</button>${row.status==='启用'?`<button class="link-btn" data-activity="toggle-status" data-id="${h(row.id)}">停用</button>`:`<button class="link-btn" data-activity="toggle-status" data-id="${h(row.id)}">启用</button>`}<button class="link-btn danger" ${row.status==='启用'?'disabled title="请先停用专题页，再删除"':''} data-activity="delete" data-id="${h(row.id)}">删除</button></td></tr>`;
   }).join('')||'<tr><td colspan="7" class="empty">暂无专题页，可从预设模板创建。</td></tr>'}</tbody></table></div></section>`;
@@ -141,12 +141,10 @@ const ActivityPagesUI=(()=>{
    return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>关联福袋活动</h3><p>奖品、概率、购买规则和交换规则由福袋活动独立维护；支持多个专题页关联同一福袋活动（共享交换匹配池）。</p></div><label class="field span2"><span>福袋活动 *</span><select name="fortuneActivityId"><option value="">请选择已启用的福袋活动</option>${enabledList.map(a=>`<option value="${h(a.id)}" ${a.id===activityId?'selected':''} ${a.status!=='启用'?'disabled':''}>${h(a.name)}（${h(a.status)}） · ${a.prizes.length} 个奖品</option>`).join('')}</select><small class="field-help">仅展示「启用」状态的福袋活动。还没有可用活动？<a href="#${ROUTES.fortuneActivities}" target="_blank">前往福袋活动配置</a></small></label></div>`;
   }
   if(template?.layout==='task-lottery'){
-   const taskId=source.taskActivityId||'',lotteryId=source.lotteryActivityId||'',cardAction=source.taskCardAction==='detail'?'detail':'quick-buy';
+   const taskId=source.taskActivityId||'',lotteryId=source.lotteryActivityId||'';
    const enabledTasks=taskList().filter(t=>t.status==='启用'||(taskId&&t.id===taskId));
    const enabledLotteries=lotteryList().filter(l=>l.status==='启用'||(lotteryId&&l.id===lotteryId));
-   const chosenTask=taskList().find(t=>t.id===taskId);
-   const taskPids=chosenTask?.metricConfig?.productIds||[];
-   return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>关联任务与抽奖活动</h3></div><div class="form-grid" style="margin-top:8px"><label class="field"><span>任务活动 *</span><select name="taskActivityId"><option value="">请选择任务活动</option>${enabledTasks.map(t=>`<option value="${h(t.id)}" ${t.id===taskId?'selected':''} ${t.status!=='启用'?'disabled':''}>${h(t.name)}（${(t.metricConfig?.productIds||[]).length} 件商品）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.taskActivities}" target="_blank">前往任务活动配置</a></small></label><label class="field"><span>抽奖活动（选填）</span><select name="lotteryActivityId"><option value="">不关联抽奖活动</option>${enabledLotteries.map(l=>`<option value="${h(l.id)}" ${l.id===lotteryId?'selected':''} ${l.status!=='启用'?'disabled':''}>${h(l.name)}（${(l.prizes||[]).length} 项奖品）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.lotteryActivities}" target="_blank">前往抽奖活动配置</a></small></label><label class="field"><span>任务商品点击后</span><select name="taskCardAction"><option value="quick-buy" ${cardAction!=='detail'?'selected':''}>在专题页拉起支付</option><option value="detail" ${cardAction==='detail'?'selected':''}>跳转商品详情页</option></select></label><div class="field"><span>关联任务商品</span><div class="product-picker-summary"><span data-tl-task-summary>${chosenTask?`已关联 ${taskPids.length} 件：${h(taskPids.map(productTitle).join('、'))}`:'—'}</span></div></div><label class="field span2"><span>活动规则（选填）</span><textarea name="rulesText" maxlength="3000" rows="4" placeholder="请输入专题活动规则，留空时客户端不展示规则区块">${h(source.rulesText||'')}</textarea></label></div></div>`;
+   return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>关联任务与抽奖活动</h3></div><div class="form-grid" style="margin-top:8px"><label class="field"><span>任务活动（与抽奖至少配一项）</span><select name="taskActivityId"><option value="">不关联任务活动</option>${enabledTasks.map(t=>`<option value="${h(t.id)}" ${t.id===taskId?'selected':''} ${t.status!=='启用'?'disabled':''}>${h(t.name)}（${(t.metricConfig?.productIds||[]).length} 件商品）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.taskActivities}" target="_blank">前往任务活动配置</a></small></label><label class="field"><span>抽奖活动（与任务至少配一项）</span><select name="lotteryActivityId"><option value="">不关联抽奖活动</option>${enabledLotteries.map(l=>`<option value="${h(l.id)}" ${l.id===lotteryId?'selected':''} ${l.status!=='启用'?'disabled':''}>${h(l.name)}（${(l.prizes||[]).length} 项奖品）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.lotteryActivities}" target="_blank">前往抽奖活动配置</a></small></label><label class="field span2"><span>活动规则（选填）</span><textarea name="rulesText" maxlength="3000" rows="4" placeholder="请输入专题活动规则，留空时客户端不展示规则区块">${h(source.rulesText||'')}</textarea></label></div></div>`;
   }
   return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>商品配置</h3></div><div class="field span2">${sectionEditor(sections)}</div></div>`;
  }
@@ -182,7 +180,7 @@ const ActivityPagesUI=(()=>{
    const sid=row.dataset.bannerSlide,asset=editorAssets['slide:'+sid]||{},pids=JSON.parse(row.dataset.productIds||'[]');
    return {id:sid,order:Number(row.querySelector('[data-slide-order]')?.value),productId:pids[0]||'',title:row.querySelector('[data-slide-title]')?.value.trim()||'',subtitle:row.querySelector('[data-slide-subtitle]')?.value.trim()||'',image:asset.value||'',imageName:asset.name||'',cardAction:row.querySelector('[data-slide-action]')?.value==='detail'?'detail':'quick-buy'};
   });
-  const data={id:form.dataset.id||'',name:get('name').trim(),slug:get('slug').trim(),templateId:get('templateId'),bannerMode,bannerSlides,sections,fortuneActivityId:get('fortuneActivityId'),taskActivityId:get('taskActivityId'),lotteryActivityId:get('lotteryActivityId'),taskCardAction:get('taskCardAction')==='detail'?'detail':'quick-buy',rulesText:get('rulesText').trim()};
+  const data={id:form.dataset.id||'',name:get('name').trim(),slug:get('slug').trim(),templateId:get('templateId'),bannerMode,bannerSlides,sections,fortuneActivityId:get('fortuneActivityId'),taskActivityId:get('taskActivityId'),lotteryActivityId:get('lotteryActivityId'),taskCardAction:'quick-buy',rulesText:get('rulesText').trim()};
   data.backgroundColor=get('backgroundColor').trim();
   data.heroImage=editorAssets.heroImage?.value||'';
   data.heroImageName=editorAssets.heroImage?.name||'';
@@ -205,14 +203,18 @@ const ActivityPagesUI=(()=>{
    return '';
   }
   if(isTaskLottery){
-   const task=taskList().find(t=>t.id===data.taskActivityId),lottery=data.lotteryActivityId?lotteryList().find(l=>l.id===data.lotteryActivityId):null;
-   if(!task)return '请选择已启用的任务活动';
-   if(task.status!=='启用')return '仅支持关联启用状态的任务活动';
+   if(!data.taskActivityId&&!data.lotteryActivityId)return '任务活动与抽奖活动至少需关联一项';
+   const task=data.taskActivityId?taskList().find(t=>t.id===data.taskActivityId):null;
+   const lottery=data.lotteryActivityId?lotteryList().find(l=>l.id===data.lotteryActivityId):null;
+   if(data.taskActivityId){
+    if(!task)return '所选任务活动不存在';
+    if(task.status!=='启用')return '仅支持关联启用状态的任务活动';
+   }
    if(data.lotteryActivityId){
     if(!lottery)return '所选抽奖活动不存在';
     if(lottery.status!=='启用')return '仅支持关联启用状态的抽奖活动';
-    if(task.rewardType==='LOTTERY_CHANCE'&&task.rewardConfig?.lotteryActivityId&&task.rewardConfig.lotteryActivityId!==lottery.id)return '所选任务奖励指向的抽奖活动与当前关联抽奖活动不一致，请核对';
    }
+   if(task&&lottery&&task.rewardType==='LOTTERY_CHANCE'&&task.rewardConfig?.lotteryActivityId&&task.rewardConfig.lotteryActivityId!==lottery.id)return '所选任务奖励指向的抽奖活动与当前关联抽奖活动不一致，请核对';
    return '';
   }
   const bannerMode=data.bannerMode==='multiGame'?'multiGame':'static';
@@ -298,14 +300,15 @@ const ActivityPagesUI=(()=>{
   const lotteryHtml=lottery?`<section class="tl-preview-box"><div class="tl-preview-head"><h2>${h(lottery.name||'幸运九宫格')}（8 格，不足自动谢谢参与占位）</h2><span>剩余抽奖次数：<b id="tlPreviewChances">2</b> 次　<button type="button" class="link-btn" style="color:#ffd08a" data-tl-demo-wins>我的中奖记录</button></span></div><div class="tl-wheel-grid">${prizes.map(p=>{const img=resolvePrizeImage(p),typeName=TaskLottery.PRIZE_TYPES.find(x=>x.value===p.prizeType)?.label||p.prizeType;return `<div class="tl-wheel-cell"><div class="tl-wheel-thumb" ${img?`style="background-image:url('${h(img)}')"`:''}>${img?'':`<em>${h(typeName.slice(0,2))}</em>`}</div><span>${h(typeName)}</span><strong title="${h(p.label||'奖品')}">${h(p.shortLabel||p.label||'奖品')}</strong><small>${p._placeholder?'占位格':`展示概率 ${h(p.displayProbability??p.probability)}%${p.stockLimitType==='LIMITED'?` · 限量 ${h(p.stockLimit)} 件`:' · 兜底不限'}`}</small></div>`;}).join('')}</div><div style="text-align:center;margin-top:16px"><button type="button" class="btn primary" data-tl-demo-draw>立即抽奖（演示）</button></div></section>`:'';
   const rulesText=(data.rulesText||'').trim();
   const rulesHtml=rulesText?`<section class="tl-preview-box"><div class="tl-preview-head"><h2>活动规则</h2></div><div class="tl-rules-copy">${h(rulesText).replaceAll('\n','<br>')}</div></section>`:'';
-  const html=`<div class="tl-preview" style="${pageBg}"><div class="activity-preview-top"><b>YOPLAY</b><span>首页　 商城　 游戏　 活动</span><span>176****2323</span></div><section class="tl-preview-hero" style="${heroBg}"><small>任务抽奖专题</small><h1>${h(data.name||task?.name||'冬日购游赢大奖')}</h1></section><div class="tl-preview-body">${taskEnded?'<div class="tl-task-ended-banner">当前任务活动已停用，不再发放新奖励。</div>':''}<section class="tl-preview-box"><div class="tl-preview-head"><h2>${h(task?.name||'任务活动')}</h2><span><button type="button" class="link-btn" style="color:#ffd08a" data-tl-demo-task-reward>查看任务奖励弹窗</button></span></div><div class="activity-preview-products">${pids.map(id=>{const p=findProduct(id);return p?`<article class="activity-product-card" data-preview-card data-preview-action="${h(action)}" data-preview-product="${h(id)}"><div class="activity-product-cover">${h(p['商品名称'].slice(0,18))}</div><b>${h(p['商品名称'])}</b><strong>¥${Number(p['人民币售价']||0).toFixed(2)}</strong><small>${action==='quick-buy'?'点击：专题页拉起支付':'点击：跳转商品详情页'}</small></article>`:'';}).join('')||'<div class="empty">该任务活动暂未配置有效上架商品</div>'}</div></section>${lotteryHtml}${rulesHtml}</div></div>`;
+  const taskHtml=task?`<section class="tl-preview-box"><div class="tl-preview-head"><h2>${h(task.name||'任务活动')}</h2><span><button type="button" class="link-btn" style="color:#ffd08a" data-tl-demo-task-reward>查看任务奖励弹窗</button></span></div><div class="activity-preview-products">${pids.map(id=>{const p=findProduct(id);return p?`<article class="activity-product-card" data-preview-card data-preview-action="quick-buy" data-preview-product="${h(id)}"><div class="activity-product-cover">${h(p['商品名称'].slice(0,18))}</div><b>${h(p['商品名称'])}</b><strong>¥${Number(p['人民币售价']||0).toFixed(2)}</strong><small>点击：专题页拉起支付</small></article>`:'';}).join('')||'<div class="empty">该任务活动暂未配置有效上架商品</div>'}</div></section>`:'';
+  const html=`<div class="tl-preview" style="${pageBg}"><div class="activity-preview-top"><b>YOPLAY</b><span>首页　 商城　 游戏　 活动</span><span>176****2323</span></div><section class="tl-preview-hero" style="${heroBg}"><small>任务抽奖专题</small><h1>${h(data.name||task?.name||lottery?.name||'冬日购游赢大奖')}</h1></section><div class="tl-preview-body">${taskEnded?'<div class="tl-task-ended-banner">当前任务活动已停用，不再发放新奖励。</div>':''}${taskHtml}${lotteryHtml}${rulesHtml}</div></div>`;
   modal(isTemplate?'任务抽奖模板预览':'任务抽奖专题页预览',html,'<button class="btn" data-action="close">关闭预览</button>',true);
  }
 
  function preview(data,template=false){
   const chosenTemplate=template?data:templateData().find(t=>t.id===data.templateId),isFortune=chosenTemplate?.layout==='fortune-bag',isTaskLottery=chosenTemplate?.layout==='task-lottery';
   if(isFortune){const activity=template?(activities().find(a=>a.status==='启用')||activities()[0]):activities().find(a=>a.id===data.fortuneActivityId);if(!template&&!activity)return toast('请先选择关联的福袋活动后再预览',true);return previewFortune(data,template,chosenTemplate,activity);}
-  if(isTaskLottery){const task=template?(taskList().find(t=>t.status==='启用')||taskList()[0]):taskList().find(t=>t.id===data.taskActivityId),lottery=template?(lotteryList().find(l=>l.status==='启用')||lotteryList()[0]):(data.lotteryActivityId?lotteryList().find(l=>l.id===data.lotteryActivityId):null);if(!template&&!task)return toast('请先选择关联的任务活动后再预览',true);return previewTaskLottery(data,template,task,lottery);}
+  if(isTaskLottery){const task=template?(taskList().find(t=>t.status==='启用')||taskList()[0]):(data.taskActivityId?taskList().find(t=>t.id===data.taskActivityId):null),lottery=template?(lotteryList().find(l=>l.status==='启用')||lotteryList()[0]):(data.lotteryActivityId?lotteryList().find(l=>l.id===data.lotteryActivityId):null);if(!template&&!task&&!lottery)return toast('请至少选择关联的任务活动或抽奖活动后再预览',true);return previewTaskLottery(data,template,task,lottery);}
   const rawSections=(data.sections||[]).map((section,index)=>{
    if(section.type==='ranking'){
     const boards=(section.boards||[]).map(b=>({...b,productIds:(b.productIds||[]).filter(isAvailableProduct)})).filter(b=>b.productIds.length);
