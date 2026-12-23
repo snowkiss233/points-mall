@@ -191,13 +191,13 @@ const TaskLotteryUI=(()=>{
   tlAssets={};
   const fid='lottery-form-'+Date.now(),prizes=(l.prizes||[]).sort((a,b)=>Number(a.order||0)-Number(b.order||0));
   const rSum=prizes.reduce((s,p)=>s+Number(p.probability||0),0),dSum=prizes.reduce((s,p)=>s+Number((p.displayProbability??p.probability)||0),0);
-  const body=`<form id="${fid}" class="activity-editor" data-id="${h(row?.id||'')}"><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3></div><label class="field span2"><span>抽奖活动名称 *</span><input name="name" required maxlength="60" value="${h(l.name)}" placeholder="请输入抽奖活动名称"></label><div class="form-section-title"><h3>奖品池</h3></div><div class="field span2"><div id="lotteryPrizeRows">${prizes.map((p,i)=>lotteryPrizeRowHtml(p,i)).join('')}</div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-tl="add-lp">＋ 添加奖品项</button></div><p class="field-help" id="lotteryProbTotal">${prizes.length} / 8 项 ｜ 真实概率总和 ${rSum.toFixed(2)}% ｜ 展示概率总和 ${dSum.toFixed(2)}%</p></div><div class="form-section-title"><h3>活动规则</h3></div><label class="field span2"><span>规则文本 *</span><textarea name="rulesText" required maxlength="3000" rows="4">${h(l.rulesText||TaskLottery.DEFAULT_LOTTERY_RULES)}</textarea></label></div></form>`;
+  const body=`<form id="${fid}" class="activity-editor" data-id="${h(row?.id||'')}"><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3></div><label class="field span2"><span>抽奖活动名称 *</span><input name="name" required maxlength="60" value="${h(l.name)}" placeholder="请输入抽奖活动名称"></label><div class="form-section-title"><h3>奖品池</h3></div><div class="field span2"><div id="lotteryPrizeRows">${prizes.map((p,i)=>lotteryPrizeRowHtml(p,i)).join('')}</div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-tl="add-lp">＋ 添加奖品项</button></div><p class="field-help" id="lotteryProbTotal">${prizes.length} / 8 项 ｜ 真实概率总和 ${rSum.toFixed(2)}% ｜ 展示概率总和 ${dSum.toFixed(2)}%</p></div></div></form>`;
   modal(row?'配置抽奖活动':'新建抽奖活动',body,`<button class="btn" data-action="close">取消</button><button class="btn primary" data-tl="save-lottery" data-form="${fid}">保存</button>`,true);
  }
 
  function saveLottery(fid){
-  const form=$('#'+fid),id=form.dataset.id||'',name=form.elements.namedItem('name').value.trim(),rulesText=form.elements.namedItem('rulesText').value.trim();
-  if(!name||!rulesText)return toast('请填写抽奖活动名称和活动规则',true);
+  const form=$('#'+fid),id=form.dataset.id||'',name=form.elements.namedItem('name').value.trim();
+  if(!name)return toast('请填写抽奖活动名称',true);
   const old=findLottery(id);
   const oldPrizeMap=new Map((old?.prizes||[]).map(x=>[x.id,x]));
   const prizes=[...form.querySelectorAll('[data-lp-row]')].map(r=>{
@@ -225,7 +225,7 @@ const TaskLotteryUI=(()=>{
   if(Math.abs(sum-100)>0.01)return toast(`真实概率总和须为 100%，当前为 ${sum.toFixed(2)}%`,true);
   if(lotteries().some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('抽奖活动名称已存在',true);
   const nowStr=TaskLottery.now();
-  const saved={...(old||TaskLottery.makeLottery('lottery-'+Date.now().toString(36))),name,rulesText,prizes,status:old?.status||'启用',createdAt:old?.createdAt||nowStr,updatedAt:nowStr,refs:old?.refs||{}};
+  const saved={...(old||TaskLottery.makeLottery('lottery-'+Date.now().toString(36))),name,rulesText:'',prizes,status:old?.status||'启用',createdAt:old?.createdAt||nowStr,updatedAt:nowStr,refs:old?.refs||{}};
   if(commit(old?'编辑抽奖活动':'新建抽奖活动',()=>{if(old)db.lotteryActivities=db.lotteryActivities.map(x=>x.id===old.id?saved:x);else db.lotteryActivities.unshift(saved);})){
    closeModal(form.closest('.overlay').id);renderLotteryActivities();toast('抽奖活动已保存');
   }

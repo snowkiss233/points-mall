@@ -78,6 +78,7 @@ const ActivityPages=(()=>{
   taskActivityId:'task-activity-demo-1',
   lotteryActivityId:'lottery-activity-demo-1',
   taskCardAction:'quick-buy',
+  rulesText:'1. 购买专题页「任务活动商品」区内任意指定商品，单笔订单支付成功后系统自动发放对应任务奖励。\n2. 每次抽奖消耗 1 次抽奖机会；抽中商城商品自动生成履约订单，抽中加速器时长自动到账，抽中优惠券自动发放至「我的优惠券」。\n3. 限量奖品抽完后不再中出，其概率自动归入不限量兜底项；任务停用后不再发放新奖励，不影响已获次数继续抽奖。\n4. 虚拟数字商品除质量问题外不支持退款，业务口径不支持已参与抽奖订单退款。',
   sections:[],
   createdAt:'2026-12-22 11:30:00',
   updatedAt:'2026-12-22 11:30:00',
