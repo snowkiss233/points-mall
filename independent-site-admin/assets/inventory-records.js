@@ -6,11 +6,7 @@ Object.entries(INVENTORY_RECORD_KEYS).forEach(([key,cfg])=>{
  ROUTES[key]=cfg.path;
  SCHEMA[key]={
   name:cfg.name,
-  desc:'查询商品库存出库流水（涵盖正常订单、采购业务及福袋/任务/抽奖等活动出库调用）。',
-  columns:['出库ID','业务类型','出库订单号','货源ID','卡密类型','是否提取','出库时间'],
-  filters:[],
-  fields:[],
-  actions:[]
+  desc:'查询商品库存出库流水（涵盖正常订单、采购业务及福袋/任务/抽奖等活动出库调用）。'
  };
 });
 (()=>{
