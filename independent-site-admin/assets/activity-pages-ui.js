@@ -144,7 +144,7 @@ const ActivityPagesUI=(()=>{
    const taskId=source.taskActivityId||'',lotteryId=source.lotteryActivityId||'';
    const enabledTasks=taskList().filter(t=>t.status==='启用'||(taskId&&t.id===taskId));
    const enabledLotteries=lotteryList().filter(l=>l.status==='启用'||(lotteryId&&l.id===lotteryId));
-   return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>关联任务与抽奖活动</h3></div><div class="form-grid" style="margin-top:8px"><label class="field"><span>任务活动（与抽奖至少配一项）</span><select name="taskActivityId"><option value="">不关联任务活动</option>${enabledTasks.map(t=>`<option value="${h(t.id)}" ${t.id===taskId?'selected':''} ${t.status!=='启用'?'disabled':''}>${h(t.name)}（${(t.metricConfig?.productIds||[]).length} 件商品）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.taskActivities}" target="_blank">前往任务活动配置</a></small></label><label class="field"><span>抽奖活动（与任务至少配一项）</span><select name="lotteryActivityId"><option value="">不关联抽奖活动</option>${enabledLotteries.map(l=>`<option value="${h(l.id)}" ${l.id===lotteryId?'selected':''} ${l.status!=='启用'?'disabled':''}>${h(l.name)}（${(l.prizes||[]).length} 项奖品）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.lotteryActivities}" target="_blank">前往抽奖活动配置</a></small></label><label class="field span2"><span>活动规则（选填）</span><textarea name="rulesText" maxlength="3000" rows="4" placeholder="请输入专题活动规则，留空时客户端不展示规则区块">${h(source.rulesText||'')}</textarea></label></div></div>`;
+   return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>关联任务与抽奖活动</h3></div><div class="form-grid" style="margin-top:8px"><label class="field"><span>任务活动（与抽奖至少配一项）</span><select name="taskActivityId"><option value="">不关联任务活动</option>${enabledTasks.map(t=>`<option value="${h(t.id)}" ${t.id===taskId?'selected':''} ${t.status!=='启用'?'disabled':''}>${h(t.name)}（${(t.items||[]).length||1} 条子任务）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.taskActivities}" target="_blank">前往任务活动配置</a></small></label><label class="field"><span>抽奖活动（与任务至少配一项）</span><select name="lotteryActivityId"><option value="">不关联抽奖活动</option>${enabledLotteries.map(l=>`<option value="${h(l.id)}" ${l.id===lotteryId?'selected':''} ${l.status!=='启用'?'disabled':''}>${h(l.name)}（${(l.prizes||[]).length} 项奖品）</option>`).join('')}</select><small class="field-help"><a href="#${ROUTES.lotteryActivities}" target="_blank">前往抽奖活动配置</a></small></label><label class="field span2"><span>活动规则（选填）</span><textarea name="rulesText" maxlength="3000" rows="4" placeholder="请输入专题活动规则，留空时客户端不展示规则区块">${h(source.rulesText||'')}</textarea></label></div></div>`;
   }
   return `<div class="activity-content-config span2" data-content-config><div class="form-section-title"><h3>商品配置</h3></div><div class="field span2">${sectionEditor(sections)}</div></div>`;
  }
@@ -214,7 +214,11 @@ const ActivityPagesUI=(()=>{
     if(!lottery)return '所选抽奖活动不存在';
     if(lottery.status!=='启用')return '仅支持关联启用状态的抽奖活动';
    }
-   if(task&&lottery&&task.rewardType==='LOTTERY_CHANCE'&&task.rewardConfig?.lotteryActivityId&&task.rewardConfig.lotteryActivityId!==lottery.id)return '所选任务奖励指向的抽奖活动与当前关联抽奖活动不一致，请核对';
+   if(task&&lottery){
+    const subItems=task.items?.length?task.items:[task];
+    const mismatch=subItems.find(st=>st.rewardType==='LOTTERY_CHANCE'&&st.rewardConfig?.lotteryActivityId&&st.rewardConfig.lotteryActivityId!==lottery.id);
+    if(mismatch)return `子任务「${mismatch.name||task.name}」指向的抽奖活动与当前关联抽奖活动不一致，请核对`;
+   }
    return '';
   }
   const bannerMode=data.bannerMode==='multiGame'?'multiGame':'static';
@@ -289,7 +293,8 @@ const ActivityPagesUI=(()=>{
   return '';
  }
  function previewTaskLottery(data,isTemplate,task,lottery){
-  const pids=(task?.metricConfig?.productIds||[]).filter(isAvailableProduct);
+  const firstSub=task?.items?.[0]||task;
+  const pids=(firstSub?.metricConfig?.productIds||[]).filter(isAvailableProduct);
   const rawPrizes=(lottery?.prizes||[]).slice().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
   const prizes=lottery?Array.from({length:8},(_,i)=>rawPrizes[i]||{id:'pad-'+i,prizeType:'THANKS',label:'谢谢参与',shortLabel:'谢谢参与',image:'',probability:0,displayProbability:0,stockLimitType:'UNLIMITED',_placeholder:true}):[];
   const action=data.taskCardAction==='detail'?'detail':'quick-buy';

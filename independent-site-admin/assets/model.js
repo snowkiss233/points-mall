@@ -1,6 +1,6 @@
 /* 原型数据规则。仅处理本地演示数据，不连接真实业务接口。 */
 const Model = (() => {
-  const VERSION = 66;
+  const VERSION = 67;
   const ALL_CHANNELS = '__all_channels__';
   const copy = value => JSON.parse(JSON.stringify(value));
   const object = value => value && typeof value === 'object' && !Array.isArray(value);
@@ -700,6 +700,9 @@ const Model = (() => {
       db.audit.unshift({time:new Date().toISOString(),operator:'原型升级',action:'商品供货商管理弹窗改用可展开/收起的批次明细推拉组件，支持逐条展示各批次成本价与是否破价'});
     }
     if (db.version < 66) {
+      if (typeof TaskLottery !== 'undefined') TaskLottery.upgrade(db);
+    }
+    if (db.version < 67) {
       if (typeof TaskLottery !== 'undefined') TaskLottery.upgrade(db);
     }
     db.version = VERSION;

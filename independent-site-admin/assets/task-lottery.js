@@ -67,29 +67,35 @@ const TaskLottery=(()=>{
   return base;
  }
 
- function makeTask(id='task-activity-demo-1',overrides={}){
+ function makeSubTask(id='st-'+Math.random().toString(36).slice(2,7),overrides={}){
   const limitType=overrides.limitType==='UNLIMITED'?'UNLIMITED':'LIMITED';
   const maxCompletions=limitType==='UNLIMITED'?null:(Number.isInteger(Number(overrides.maxCompletions))&&Number(overrides.maxCompletions)>=1?Number(overrides.maxCompletions):3);
   return {
    id,
-   name:'冬日购游送抽奖任务（演示）',
-   status:'启用',
-   description:'购买任意指定活动游戏，单笔订单支付成功后自动获得 1 次大轮盘抽奖机会。',
-   metricType:'BUY_SPECIFIED_PRODUCTS',
+   order:Number(overrides.order||1),
+   name:overrides.name||'购买指定大作赢抽奖',
+   metricType:overrides.metricType||'BUY_SPECIFIED_PRODUCTS',
    metricConfig:{productIds:['3','4','1','6'],minOrderAmount:null,...(overrides.metricConfig||{})},
-   triggerMode:'PER_PAID_ORDER',
    limitType,
    maxCompletions,
-   rewardType:'LOTTERY_CHANCE',
-   rewardConfig:{lotteryActivityId:'lottery-activity-demo-1',grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:'',...(overrides.rewardConfig||{})},
+   rewardType:overrides.rewardType||'LOTTERY_CHANCE',
+   rewardConfig:{lotteryActivityId:'lottery-activity-demo-1',grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:'',...(overrides.rewardConfig||{})}
+  };
+ }
+
+ function makeTask(id='task-activity-demo-1',overrides={}){
+  const items=Array.isArray(overrides.items)&&overrides.items.length
+   ?overrides.items.map((st,idx)=>makeSubTask(st.id||`${id}-st-${idx+1}`,{...st,order:st.order||idx+1}))
+   :[makeSubTask(`${id}-st-1`,{order:1,name:overrides.subTaskName||overrides.name||'购买指定大作赢抽奖',metricType:overrides.metricType,metricConfig:overrides.metricConfig,limitType:overrides.limitType,maxCompletions:overrides.maxCompletions,rewardType:overrides.rewardType,rewardConfig:overrides.rewardConfig})];
+  return {
+   id,
+   name:overrides.name||'冬日购游任务活动（演示）',
+   status:overrides.status||'启用',
+   items,
    grantMode:'AUTO',
-   createdAt:now(),
-   updatedAt:now(),
-   refs:{},
-   ...overrides,
-   limitType,
-   maxCompletions,
-   id
+   createdAt:overrides.createdAt||now(),
+   updatedAt:overrides.updatedAt||now(),
+   refs:overrides.refs||{}
   };
  }
 
@@ -163,39 +169,53 @@ const TaskLottery=(()=>{
    }
   }
   if(!db.taskActivities.some(x=>x.id==='task-activity-demo-1')){
-   db.taskActivities.push(makeTask('task-activity-demo-1',{rewardConfig:{lotteryActivityId:db.lotteryActivities[0].id,grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:''}}));
+   db.taskActivities.push(makeTask('task-activity-demo-1',{
+    name:'冬日购游任务活动（演示）',
+    items:[
+     makeSubTask('st-demo-1',{order:1,name:'购买指定大作赢抽奖',metricConfig:{productIds:['3','4','1','6']},limitType:'LIMITED',maxCompletions:3,rewardType:'LOTTERY_CHANCE',rewardConfig:{lotteryActivityId:db.lotteryActivities[0].id,grantCount:1}}),
+     makeSubTask('st-demo-2',{order:2,name:'购游加赠雷神加速时长',metricConfig:{productIds:['5','6','1']},limitType:'LIMITED',maxCompletions:2,rewardType:'ACCELERATOR_DURATION',rewardConfig:{durationType:'可暂停时长',durationHours:24}})
+    ]
+   }));
   }
   if(!db.taskActivities.some(x=>x.id==='task-activity-demo-2')){
    db.taskActivities.push(makeTask('task-activity-demo-2',{
     name:'新游首购送雷神时长（演示）',
-    metricConfig:{productIds:['3','4','5'],minOrderAmount:null},
-    limitType:'LIMITED',maxCompletions:2,
-    rewardType:'ACCELERATOR_DURATION',
-    rewardConfig:{lotteryActivityId:'',grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:''}
+    items:[
+     makeSubTask('st-demo-3',{order:1,name:'首购指定新游送 24h 加速',metricConfig:{productIds:['3','4','5']},limitType:'LIMITED',maxCompletions:2,rewardType:'ACCELERATOR_DURATION',rewardConfig:{durationType:'可暂停时长',durationHours:24}})
+    ]
    }));
   }
   if(!db.taskActivities.some(x=>x.id==='task-activity-demo-3')){
    db.taskActivities.push(makeTask('task-activity-demo-3',{
     name:'热销大作购游送满减券（演示）',
-    metricConfig:{productIds:['1','6'],minOrderAmount:null},
-    limitType:'UNLIMITED',maxCompletions:null,
-    rewardType:'COUPON_PLAN',
-    rewardConfig:{lotteryActivityId:'',grantCount:1,productId:'',couponBatchId:firstApiBatch?.id||'',durationType:'可暂停时长',durationHours:null,rewardImage:'',rewardImageName:''}
+    items:[
+     makeSubTask('st-demo-4',{order:1,name:'购买热销大作送满减券',metricConfig:{productIds:['1','6']},limitType:'UNLIMITED',maxCompletions:null,rewardType:'COUPON_PLAN',rewardConfig:{couponBatchId:firstApiBatch?.id||''}})
+    ]
    }));
   }
   for(const t of db.taskActivities){
-   t.rewardConfig||={};
-   t.rewardConfig.rewardImage??='';t.rewardConfig.rewardImageName??='';
-   t.rewardConfig.durationType||='可暂停时长';
+   if(!Array.isArray(t.items)||!t.items.length){
+    t.items=[makeSubTask(`${t.id}-st-1`,{order:1,name:t.name||'购买指定商品任务',metricType:t.metricType||'BUY_SPECIFIED_PRODUCTS',metricConfig:t.metricConfig||{productIds:['3','4']},limitType:t.limitType||'LIMITED',maxCompletions:t.maxCompletions??3,rewardType:t.rewardType||'LOTTERY_CHANCE',rewardConfig:t.rewardConfig||{}})];
+   }
+   if(t.id==='task-activity-demo-1'&&t.items.length===1){
+    t.items[0].name='购买指定大作赢抽奖';
+    t.items.push(makeSubTask('st-demo-2',{order:2,name:'购游加赠雷神加速时长',metricConfig:{productIds:['5','6','1']},limitType:'LIMITED',maxCompletions:2,rewardType:'ACCELERATOR_DURATION',rewardConfig:{durationType:'可暂停时长',durationHours:24}}));
+   }
+   for(const st of t.items){
+    st.rewardConfig||={};
+    st.rewardConfig.rewardImage??='';st.rewardConfig.rewardImageName??='';
+    st.rewardConfig.durationType||='可暂停时长';
+   }
   }
   const t=db.taskActivities[0],l=db.lotteryActivities[0];
   if(t&&l&&!db.taskRecords.length){
    db.taskRecords.push(
-    {id:'TR-DEMO-001',taskId:t.id,taskName:t.name,userUid:'U100028',userPhone:'13800010028',orderId:'ORDER-DEMO-001',productId:'3',productName:'黑神话：悟空 标准版',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:08:12'},
-    {id:'TR-DEMO-002',taskId:t.id,taskName:t.name,userUid:'U100041',userPhone:'13800010041',orderId:'ORDER-DEMO-002',productId:'1',productName:'战争雷霆-T29礼包',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:15:30'},
-    {id:'TR-DEMO-003',taskId:t.id,taskName:t.name,userUid:'U100033',userPhone:'13800010033',orderId:'ORDER-DEMO-003',productId:'6',productName:'城市：天际线',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:22:05'}
+    {id:'TR-DEMO-001',taskId:t.id,taskName:t.name,subTaskId:t.items[0]?.id||'st-demo-1',subTaskName:t.items[0]?.name||'购买指定大作赢抽奖',userUid:'U100028',userPhone:'13800010028',orderId:'ORDER-DEMO-001',productId:'3',productName:'黑神话：悟空 标准版',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:08:12'},
+    {id:'TR-DEMO-002',taskId:t.id,taskName:t.name,subTaskId:t.items[0]?.id||'st-demo-1',subTaskName:t.items[0]?.name||'购买指定大作赢抽奖',userUid:'U100041',userPhone:'13800010041',orderId:'ORDER-DEMO-002',productId:'1',productName:'战争雷霆-T29礼包',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:`${l.name} +1 次`,status:'已发放',completedAt:'2026-12-22 10:15:30'},
+    {id:'TR-DEMO-003',taskId:t.id,taskName:t.name,subTaskId:t.items[1]?.id||'st-demo-2',subTaskName:t.items[1]?.name||'购游加赠雷神加速时长',userUid:'U100033',userPhone:'13800010033',orderId:'ORDER-DEMO-003',productId:'6',productName:'城市：天际线',metricType:'BUY_SPECIFIED_PRODUCTS',rewardSummary:'雷神加速器 24 小时（可暂停时长）',status:'已发放',completedAt:'2026-12-22 10:22:05'}
    );
   }
+  for(const rec of db.taskRecords)if(!rec.subTaskName)rec.subTaskName=t?.items?.[0]?.name||'购买指定大作赢抽奖';
   if(l&&!db.lotteryRecords.length){
    db.lotteryRecords.push(
     {id:'LR-DEMO-001',lotteryId:l.id,lotteryName:l.name,userUid:'U100028',userPhone:'13800010028',prizeType:'PRODUCT',prizeLabel:'黑神话：悟空 豪华版',fulfillStatus:'已发放',fulfillRef:'LO-20261222-0001',drawnAt:'2026-12-22 10:09:05'},
@@ -216,7 +236,7 @@ const TaskLottery=(()=>{
  }
 
  function upgrade(db){seed(db);ensureMenus(db);}
- return {METRIC_TYPES,REWARD_TYPES,PRIZE_TYPES,DURATION_TYPES,DEFAULT_LOTTERY_RULES,makeTask,makeLottery,seed,upgrade,ensureMenus,copy,now};
+ return {METRIC_TYPES,REWARD_TYPES,PRIZE_TYPES,DURATION_TYPES,DEFAULT_LOTTERY_RULES,makeSubTask,makeTask,makeLottery,seed,upgrade,ensureMenus,copy,now};
 })();
 const _makeSeedWithTaskLottery=makeSeed;
 makeSeed=function(){const db=_makeSeedWithTaskLottery();TaskLottery.seed(db);TaskLottery.ensureMenus(db);return db;};
