@@ -97,8 +97,8 @@ const TaskLotteryUI=(()=>{
     <label class="field" data-st-rw="ACCELERATOR_DURATION" ${rt==='ACCELERATOR_DURATION'?'':'hidden'}><span>时长（小时）*</span><input data-st-dur-hours type="number" min="1" step="1" value="${h(rc.durationHours||24)}"></label>
     <label class="field" data-st-rw="PRODUCT" ${rt==='PRODUCT'?'':'hidden'}><span>商城在售商品 *</span><select data-st-prod><option value="">请选择在售商品</option>${prodOpts}</select></label>
     <label class="field" data-st-rw="COUPON_PLAN" ${rt==='COUPON_PLAN'?'':'hidden'}><span>接口发放计划 *</span><select data-st-cpn><option value="">请选择可用的接口发放计划</option>${cpnOpts}</select></label>
-    <div class="span2">${assetBoxHtml('st:'+sid,'奖励素材图','JPG/PNG/WebP ≤1MB；商城商品留空默认读取商品封面')}</div>
-    <div class="span2">${assetBoxHtml('stbg:'+sid,'任务条右侧底图（选填）','JPG/PNG/WebP ≤1MB；留空使用客户端默认氛围底图')}</div>
+    <div class="span2">${assetBoxHtml('st:'+sid,'奖励素材图','JPG/PNG/WebP ≤1MB，建议 200×200 px（1:1，推荐透明底 PNG）；商城商品留空默认读取商品封面')}</div>
+    <div class="span2">${assetBoxHtml('stbg:'+sid,'任务条右侧底图（选填）','JPG/PNG/WebP ≤1MB，建议 960×180 px 或 1200×240 px（约 5:1，主体图标与文案靠右，左侧留渐隐区）；留空使用客户端默认氛围底图')}</div>
    </div>
   </div>`;
  }
@@ -107,7 +107,7 @@ const TaskLotteryUI=(()=>{
   const t=row?TaskLottery.copy(row):TaskLottery.makeTask('',{name:'',items:[TaskLottery.makeSubTask('st-new-1',{order:1,name:'',metricConfig:{productIds:[]},rewardConfig:{lotteryActivityId:lotteries().find(l=>l.status==='启用')?.id||'',grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:''}})]});
   const fid='task-form-'+Date.now(),items=(t.items||[]).slice().sort((a,b)=>Number(a.order||0)-Number(b.order||0));
   tlAssets={};
-  const body=`<form id="${fid}" class="activity-editor" data-id="${h(row?.id||'')}"><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3></div><label class="field span2"><span>任务活动名称 *</span><input name="name" required maxlength="60" value="${h(t.name)}" placeholder="请输入任务活动名称"></label><div class="form-section-title"><h3>子任务列表（1～6 项）</h3></div><div class="field span2"><div id="taskSubRows">${items.map((st,i)=>subTaskRowHtml(st,i)).join('')}</div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-tl="add-st">＋ 添加子任务</button></div></div></div></form>`;
+  const body=`<form id="${fid}" class="activity-editor" data-id="${h(row?.id||'')}"><div class="form-grid"><div class="form-section-title"><h3>基础信息</h3></div><label class="field span2"><span>任务活动名称 *</span><input name="name" required maxlength="60" value="${h(t.name)}" placeholder="请输入任务活动名称"></label><div class="form-section-title"><h3>子任务列表（1～10 项）</h3></div><div class="field span2"><div id="taskSubRows">${items.map((st,i)=>subTaskRowHtml(st,i)).join('')}</div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-tl="add-st">＋ 添加子任务</button></div></div></div></form>`;
   modal(row?'配置任务活动':'新建任务活动',body,`<button class="btn" data-action="close">取消</button><button class="btn primary" data-tl="save-task" data-form="${fid}">保存</button>`,true);
  }
 
@@ -117,7 +117,7 @@ const TaskLotteryUI=(()=>{
   if(!name)return toast('请填写任务活动名称',true);
   if(tasks().some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('任务活动名称已存在',true);
   const subRows=[...form.querySelectorAll('[data-st-row]')];
-  if(!subRows.length||subRows.length>6)return toast('子任务须配置 1～6 项',true);
+  if(!subRows.length||subRows.length>10)return toast('子任务须配置 1～10 项',true);
   const items=[];
   for(let i=0;i<subRows.length;i++){
    const r=subRows[i],sid=r.dataset.id;
@@ -226,7 +226,7 @@ const TaskLotteryUI=(()=>{
     <label class="field" data-lp-stock-wrap ${limited?'':'hidden'}><span>限量件数 *</span><input data-lp-stock type="number" min="1" step="1" value="${h(p.stockLimit||10)}"></label>
     <button type="button" class="btn small danger" data-tl="remove-lp">移除</button>
    </div>
-   <div class="tl-prize-line tl-prize-line-3">${assetBoxHtml(aKey,'奖品素材图','JPG/PNG/WebP ≤1MB；商城商品留空默认读取商品封面')}</div>
+   <div class="tl-prize-line tl-prize-line-3">${assetBoxHtml(aKey,'奖品素材图','JPG/PNG/WebP ≤1MB，建议 200×200 px（1:1，推荐透明底 PNG）；商城商品留空默认读取商品封面')}</div>
   </div>`;
  }
 
@@ -298,7 +298,7 @@ const TaskLotteryUI=(()=>{
   if(a==='reset'){q='';statusF='';actFilter='';return render();}
   if(a==='new-task')return taskForm();
   if(a==='edit-task')return taskForm(findTask(id));
-  if(a==='add-st'){const host=$('#taskSubRows');if(!host)return;const count=host.querySelectorAll('[data-st-row]').length;if(count>=6)return toast('单个任务活动最多配置 6 条子任务',true);host.insertAdjacentHTML('beforeend',subTaskRowHtml(TaskLottery.makeSubTask('st-'+Date.now().toString(36)+'-'+count,{order:count+1,name:'',metricConfig:{productIds:[]},rewardType:'ACCELERATOR_DURATION',rewardConfig:{durationType:'可暂停时长',durationHours:24}}),count));return;}
+  if(a==='add-st'){const host=$('#taskSubRows');if(!host)return;const count=host.querySelectorAll('[data-st-row]').length;if(count>=10)return toast('单个任务活动最多配置 10 条子任务',true);host.insertAdjacentHTML('beforeend',subTaskRowHtml(TaskLottery.makeSubTask('st-'+Date.now().toString(36)+'-'+count,{order:count+1,name:'',metricConfig:{productIds:[]},rewardType:'ACCELERATOR_DURATION',rewardConfig:{durationType:'可暂停时长',durationHours:24}}),count));return;}
   if(a==='remove-st'){const host=$('#taskSubRows');if(host&&host.querySelectorAll('[data-st-row]').length<=1)return toast('至少保留 1 条子任务',true);btn.closest('[data-st-row]')?.remove();return;}
   if(a==='pick-task-products')return openTaskProductPicker(btn.closest('[data-task-products]'));
   if(a==='save-task')return saveTask(btn.dataset.form);
