@@ -79,7 +79,9 @@ const TaskLottery=(()=>{
    limitType,
    maxCompletions,
    rewardType:overrides.rewardType||'LOTTERY_CHANCE',
-   rewardConfig:{lotteryActivityId:'lottery-activity-demo-1',grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:'',...(overrides.rewardConfig||{})}
+   rewardConfig:{lotteryActivityId:'lottery-activity-demo-1',grantCount:1,productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,rewardImage:'',rewardImageName:'',...(overrides.rewardConfig||{})},
+   bannerBgImage:overrides.bannerBgImage||'',
+   bannerBgImageName:overrides.bannerBgImageName||''
   };
  }
 

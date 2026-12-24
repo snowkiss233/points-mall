@@ -74,6 +74,7 @@ const TaskLotteryUI=(()=>{
   const sid=st.id||('st-'+Date.now().toString(36)+'-'+idx);
   const pids=st.metricConfig?.productIds||[],unlimited=st.limitType==='UNLIMITED',rc=st.rewardConfig||{},rt=st.rewardType||'LOTTERY_CHANCE';
   tlAssets['st:'+sid]={value:rc.rewardImage||'',name:rc.rewardImageName||''};
+  tlAssets['stbg:'+sid]={value:st.bannerBgImage||'',name:st.bannerBgImageName||''};
   const enabledLots=lotteries().filter(l=>l.status==='启用'||l.id===rc.lotteryActivityId);
   const prodOpts=onSaleProducts(rc.productId).map(x=>`<option value="${h(x.uid)}" ${rc.productId===x.uid?'selected':''}>${h(x['商品名称'])}（¥${Number(x['人民币售价']||0).toFixed(0)}）</option>`).join('');
   const cpnOpts=availableApiCouponBatches(rc.couponBatchId).map(b=>`<option value="${h(b.id)}" ${rc.couponBatchId===b.id?'selected':''}>${h(b.name)}（${h(b.ruleSnapshot?.name||'优惠券')}）</option>`).join('');
@@ -97,6 +98,7 @@ const TaskLotteryUI=(()=>{
     <label class="field" data-st-rw="PRODUCT" ${rt==='PRODUCT'?'':'hidden'}><span>商城在售商品 *</span><select data-st-prod><option value="">请选择在售商品</option>${prodOpts}</select></label>
     <label class="field" data-st-rw="COUPON_PLAN" ${rt==='COUPON_PLAN'?'':'hidden'}><span>接口发放计划 *</span><select data-st-cpn><option value="">请选择可用的接口发放计划</option>${cpnOpts}</select></label>
     <div class="span2">${assetBoxHtml('st:'+sid,'奖励素材图','JPG/PNG/WebP ≤1MB；商城商品留空默认读取商品封面')}</div>
+    <div class="span2">${assetBoxHtml('stbg:'+sid,'任务条右侧底图（选填）','JPG/PNG/WebP ≤1MB；留空使用客户端默认氛围底图')}</div>
    </div>
   </div>`;
  }
@@ -150,9 +152,10 @@ const TaskLotteryUI=(()=>{
     const b=availableApiCouponBatches().find(x=>x.id===couponBatchId);
     if(!b)return toast(`请为子任务「${stName}」选择可用的接口发放计划`,true);
    }
-   const img=tlAssets['st:'+sid]||{};
+   const img=tlAssets['st:'+sid]||{},bg=tlAssets['stbg:'+sid]||{};
    items.push({
     id:sid,order,name:stName,metricType,metricConfig:{productIds:pids,minOrderAmount:null},limitType,maxCompletions,rewardType,
+    bannerBgImage:bg.value||'',bannerBgImageName:bg.name||'',
     rewardConfig:{
      lotteryActivityId:rewardType==='LOTTERY_CHANCE'?lotteryActivityId:'',
      grantCount:rewardType==='LOTTERY_CHANCE'?grantCount:1,
