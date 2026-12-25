@@ -276,6 +276,8 @@ const TaskLotteryUI=(()=>{
   if(!prizes.some(p=>p.stockLimitType==='UNLIMITED'))return toast('轮盘至少需包含 1 个库存不限的兜底奖品（如谢谢参与）',true);
   const sum=prizes.reduce((s,p)=>s+p.probability,0);
   if(Math.abs(sum-100)>0.01)return toast(`真实概率总和须为 100%，当前为 ${sum.toFixed(2)}%`,true);
+  const dSum=prizes.reduce((s,p)=>s+p.displayProbability,0);
+  if(Math.abs(dSum-100)>0.01)return toast(`展示概率总和须为 100%，当前为 ${dSum.toFixed(2)}%`,true);
   if(lotteries().some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return toast('抽奖活动名称已存在',true);
   const nowStr=TaskLottery.now();
   const saved={...(old||TaskLottery.makeLottery('lottery-'+Date.now().toString(36))),name,rulesText:'',prizes,status:old?.status||'启用',createdAt:old?.createdAt||nowStr,updatedAt:nowStr,refs:old?.refs||{}};
