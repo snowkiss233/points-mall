@@ -46,18 +46,51 @@ const TaskLottery=(()=>{
  const DURATION_TYPES=['可暂停时长','不可暂停时长'];
  const DEFAULT_LOTTERY_RULES='1、购买专题页展示的任意指定活动商品，单笔订单支付成功后系统自动发放对应任务奖励，单用户参与次数以任务上限为准。\n2、每次抽奖消耗 1 次抽奖机会；抽中商城商品将自动生成履约订单（可在个人中心查看并提取卡密），抽中加速器时长自动充值至账户，抽中优惠券自动发放至「我的优惠券」。\n3、限量奖品抽完后不再中出，其概率自动归入不限量兜底项；任务活动停用后不再发放新奖励，但抽奖活动仍启用时已获次数的用户可继续抽完剩余次数。\n4、虚拟数字商品除质量问题外不支持退款，业务口径不支持已参与抽奖订单退款。';
 
+ function defaultDemoPrizes(demoKey='lottery-activity-demo-1',firstApiBatch=null){
+  const cpnId=firstApiBatch?.id||'',cpnName=firstApiBatch?.name||'活动奖品计划（演示）';
+  if(demoKey==='lottery-activity-demo-2'){
+   return [
+    {id:'lp2-1',order:1,prizeType:'PRODUCT',productId:'3',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'黑神话：悟空 标准版',shortLabel:'悟空标准版',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:10,stockUsed:2,probability:2,displayProbability:5},
+    {id:'lp2-2',order:2,prizeType:'PRODUCT',productId:'1',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'战争雷霆-T29礼包',shortLabel:'T29 礼包',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:15,stockUsed:1,probability:4,displayProbability:7},
+    {id:'lp2-3',order:3,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:72,label:'雷神加速器 72 小时（可暂停时长）',shortLabel:'雷神 72 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:15,stockUsed:1,probability:6,displayProbability:10},
+    {id:'lp2-4',order:4,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:48,label:'雷神加速器 48 小时（可暂停时长）',shortLabel:'雷神 48 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:20,stockUsed:3,probability:8,displayProbability:12},
+    {id:'lp2-5',order:5,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,label:'雷神加速器 24 小时（可暂停时长）',shortLabel:'雷神 24 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:40,stockUsed:6,probability:12,displayProbability:15},
+    {id:'lp2-6',order:6,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'不可暂停时长',durationHours:12,label:'雷神加速器 12 小时（不可暂停时长）',shortLabel:'雷神 12 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:60,stockUsed:9,probability:15,displayProbability:16},
+    {id:'lp2-7',order:7,prizeType:'COUPON_PLAN',productId:'',couponBatchId:cpnId,durationType:'可暂停时长',durationHours:null,label:cpnName,shortLabel:'满减优惠券',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:100,stockUsed:12,probability:20,displayProbability:15},
+    {id:'lp2-8',order:8,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:18,probability:33,displayProbability:20}
+   ];
+  }
+  if(demoKey==='lottery-activity-demo-3'){
+   return [
+    {id:'lp3-1',order:1,prizeType:'PRODUCT',productId:'4',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'黑神话：悟空 豪华版',shortLabel:'悟空豪华版',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:5,stockUsed:0,probability:2,displayProbability:5},
+    {id:'lp3-2',order:2,prizeType:'PRODUCT',productId:'1',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'战争雷霆-T29礼包',shortLabel:'T29 礼包',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:8,stockUsed:0,probability:4,displayProbability:8},
+    {id:'lp3-3',order:3,prizeType:'PRODUCT',productId:'6',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'城市：天际线',shortLabel:'天际线',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:15,stockUsed:1,probability:6,displayProbability:10},
+    {id:'lp3-4',order:4,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:72,label:'雷神加速器 72 小时（可暂停时长）',shortLabel:'雷神 72 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:30,stockUsed:2,probability:10,displayProbability:12},
+    {id:'lp3-5',order:5,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,label:'雷神加速器 24 小时（可暂停时长）',shortLabel:'雷神 24 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:50,stockUsed:5,probability:13,displayProbability:15},
+    {id:'lp3-6',order:6,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'不可暂停时长',durationHours:6,label:'雷神加速器 6 小时（不可暂停时长）',shortLabel:'雷神 6 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:100,stockUsed:8,probability:15,displayProbability:15},
+    {id:'lp3-7',order:7,prizeType:'COUPON_PLAN',productId:'',couponBatchId:cpnId,durationType:'可暂停时长',durationHours:null,label:cpnName,shortLabel:'专属优惠券',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:11,probability:20,displayProbability:15},
+    {id:'lp3-8',order:8,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:20,probability:30,displayProbability:20}
+   ];
+  }
+  return [
+   {id:'lp-1',order:1,prizeType:'PRODUCT',productId:'4',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'黑神话：悟空 豪华版',shortLabel:'悟空豪华版',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:5,stockUsed:1,probability:1,displayProbability:3},
+   {id:'lp-2',order:2,prizeType:'PRODUCT',productId:'3',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'黑神话：悟空 标准版',shortLabel:'悟空标准版',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:10,stockUsed:2,probability:2,displayProbability:5},
+   {id:'lp-3',order:3,prizeType:'PRODUCT',productId:'6',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'城市：天际线',shortLabel:'天际线',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:20,stockUsed:3,probability:5,displayProbability:8},
+   {id:'lp-4',order:4,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:48,label:'雷神加速器 48 小时（可暂停时长）',shortLabel:'雷神 48 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:25,stockUsed:3,probability:7,displayProbability:10},
+   {id:'lp-5',order:5,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,label:'雷神加速器 24 小时（可暂停时长）',shortLabel:'雷神 24 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:50,stockUsed:6,probability:12,displayProbability:14},
+   {id:'lp-6',order:6,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'不可暂停时长',durationHours:6,label:'雷神加速器 6 小时（不可暂停时长）',shortLabel:'雷神 6 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:100,stockUsed:14,probability:18,displayProbability:18},
+   {id:'lp-7',order:7,prizeType:'COUPON_PLAN',productId:'',couponBatchId:cpnId,durationType:'可暂停时长',durationHours:null,label:cpnName,shortLabel:'满200减10券',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:200,stockUsed:18,probability:20,displayProbability:17},
+   {id:'lp-8',order:8,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:42,probability:35,displayProbability:25}
+  ];
+ }
+
  function makeLottery(id='lottery-activity-demo-1',overrides={}){
   const base={
    id,
    name:'冬日幸运大轮盘（演示）',
    status:'启用',
    rulesText:DEFAULT_LOTTERY_RULES,
-   prizes:[
-    {id:'lp-1',order:1,prizeType:'PRODUCT',productId:'4',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'黑神话：悟空 豪华版',shortLabel:'悟空豪华版',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:5,stockUsed:1,probability:2,displayProbability:5},
-    {id:'lp-2',order:2,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:24,label:'雷神加速器 24 小时（可暂停时长）',shortLabel:'雷神 24 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:30,stockUsed:4,probability:10,displayProbability:15},
-    {id:'lp-3',order:3,prizeType:'COUPON_PLAN',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'活动奖品计划（演示）',shortLabel:'满200减10券',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:100,stockUsed:18,probability:28,displayProbability:30},
-    {id:'lp-4',order:4,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:42,probability:60,displayProbability:50}
-   ],
+   prizes:defaultDemoPrizes('lottery-activity-demo-1'),
    createdAt:now(),
    updatedAt:now(),
    refs:{},
@@ -133,38 +166,30 @@ const TaskLottery=(()=>{
   const apiCouponBatches=(db.couponData?.batches||[]).filter(b=>b.method==='SYSTEM'&&(typeof Coupons!=='undefined'?Coupons.batchState(b)==='ENABLED':b.status==='ENABLED'));
   const firstApiBatch=apiCouponBatches[0]||(db.couponData?.batches||[]).find(b=>b.method==='SYSTEM');
   if(!db.lotteryActivities.some(x=>x.id==='lottery-activity-demo-1')){
-   const l=makeLottery('lottery-activity-demo-1');
-   if(firstApiBatch){
-    const cPrize=l.prizes.find(p=>p.prizeType==='COUPON_PLAN');
-    if(cPrize){cPrize.couponBatchId=firstApiBatch.id;cPrize.label=firstApiBatch.name||cPrize.label;}
-   }
-   db.lotteryActivities.push(l);
+   db.lotteryActivities.push(makeLottery('lottery-activity-demo-1',{prizes:defaultDemoPrizes('lottery-activity-demo-1',firstApiBatch)}));
   }
   if(!db.lotteryActivities.some(x=>x.id==='lottery-activity-demo-2')){
    db.lotteryActivities.push(makeLottery('lottery-activity-demo-2',{
     name:'元旦狂欢九宫格抽奖（演示）',
-    prizes:[
-     {id:'lp2-1',order:1,prizeType:'PRODUCT',productId:'3',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'黑神话：悟空 标准版',shortLabel:'悟空标准版',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:10,stockUsed:2,probability:5,displayProbability:8},
-     {id:'lp2-2',order:2,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:48,label:'雷神加速器 48 小时（可暂停时长）',shortLabel:'雷神 48 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:20,stockUsed:3,probability:10,displayProbability:15},
-     {id:'lp2-3',order:3,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'不可暂停时长',durationHours:12,label:'雷神加速器 12 小时（不可暂停时长）',shortLabel:'雷神 12 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:50,stockUsed:9,probability:15,displayProbability:20},
-     {id:'lp2-4',order:4,prizeType:'COUPON_PLAN',productId:'',couponBatchId:firstApiBatch?.id||'',durationType:'可暂停时长',durationHours:null,label:firstApiBatch?.name||'活动奖品计划（演示）',shortLabel:'满减优惠券',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:100,stockUsed:12,probability:25,displayProbability:27},
-     {id:'lp2-5',order:5,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:18,probability:45,displayProbability:30}
-    ]
+    prizes:defaultDemoPrizes('lottery-activity-demo-2',firstApiBatch)
    }));
   }
   if(!db.lotteryActivities.some(x=>x.id==='lottery-activity-demo-3')){
    db.lotteryActivities.push(makeLottery('lottery-activity-demo-3',{
     name:'会员回馈好礼抽不停（演示）',
-    prizes:[
-     {id:'lp3-1',order:1,prizeType:'PRODUCT',productId:'1',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'战争雷霆-T29礼包',shortLabel:'T29 礼包',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:8,stockUsed:0,probability:5,displayProbability:10},
-     {id:'lp3-2',order:2,prizeType:'PRODUCT',productId:'6',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'城市：天际线',shortLabel:'天际线',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:15,stockUsed:1,probability:10,displayProbability:15},
-     {id:'lp3-3',order:3,prizeType:'ACCELERATOR_DURATION',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:72,label:'雷神加速器 72 小时（可暂停时长）',shortLabel:'雷神 72 小时',image:'',imageName:'',stockLimitType:'LIMITED',stockLimit:30,stockUsed:2,probability:15,displayProbability:20},
-     {id:'lp3-4',order:4,prizeType:'COUPON_PLAN',productId:'',couponBatchId:firstApiBatch?.id||'',durationType:'可暂停时长',durationHours:null,label:firstApiBatch?.name||'活动奖品计划（演示）',shortLabel:'专属优惠券',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:11,probability:30,displayProbability:25},
-     {id:'lp3-5',order:5,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:20,probability:40,displayProbability:30}
-    ]
+    prizes:defaultDemoPrizes('lottery-activity-demo-3',firstApiBatch)
    }));
   }
   for(const l of db.lotteryActivities){
+   if(['lottery-activity-demo-1','lottery-activity-demo-2','lottery-activity-demo-3'].includes(l.id)&&(l.prizes||[]).length!==8){
+    l.prizes=defaultDemoPrizes(l.id,firstApiBatch);
+   }else if((l.prizes||[]).length<8){
+    l.prizes=l.prizes||[];
+    while(l.prizes.length<8){
+     const idx=l.prizes.length;
+     l.prizes.push({id:`${l.id}-pad-${idx+1}`,order:idx+1,prizeType:'THANKS',productId:'',couponBatchId:'',durationType:'可暂停时长',durationHours:null,label:'谢谢参与',shortLabel:'',image:'',imageName:'',stockLimitType:'UNLIMITED',stockLimit:null,stockUsed:0,probability:0,displayProbability:0});
+    }
+   }
    for(const p of (l.prizes||[])){
     if(p.prizeType==='COUPON'){p.prizeType='COUPON_PLAN';p.couponBatchId||=firstApiBatch?.id||'';if(firstApiBatch&&!p.label)p.label=firstApiBatch.name;}
     p.image??='';p.imageName??='';p.shortLabel??='';p.durationType||='可暂停时长';

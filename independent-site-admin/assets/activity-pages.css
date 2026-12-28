@@ -109,7 +109,7 @@
 .tl-prize-row{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;margin-bottom:8px}
 .tl-prize-line{display:grid;gap:8px;align-items:end}
 .tl-prize-line-1{grid-template-columns:72px 132px minmax(180px,1.6fr) minmax(130px,1fr)}
-.tl-prize-line-2{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+.tl-prize-line-2{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tl-prize-line-3{grid-template-columns:1fr}
 .tl-acc-inline{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:0}
 .tl-acc-inline[hidden]{display:none}
